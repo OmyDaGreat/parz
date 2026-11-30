@@ -1,11 +1,6 @@
 (executables
  (names miniml tests)
- (libraries str CS51Utils)
- (flags
-  (:standard
-   -strict-sequence
-   -w +A-4-33-34-40-41-42-43-44-70
-   -warn-error -a)))
+ (libraries str CS51Utils))
 
 (rule (alias runtest) (action (run %{exe:tests.exe})))
 

@@ -158,27 +158,52 @@ let rec subst (var_name : varid) (repl : expr) (exp : expr) : expr =
 (*......................................................................
   String representations of expressions
  *)
-   
+
+(** Precedence values from miniml_parse *)
+let prec : expr -> int =
+  function
+  | Let _ | Letrec _ | Fun _ | Conditional _ -> 0
+  | Binop ((Equals | LessThan), _, _) -> 1
+  | Binop ((Plus | Minus), _, _) -> 2
+  | Binop (Times, _, _) -> 3
+  | Unop _ -> 4
+  | Int n when n < 0 -> 4
+  | App _ -> 5
+  | Var _ | Int _ | Bool _ | Raise | Unassigned -> 6
+
 (* exp_to_concrete_string exp -- Returns a string representation of
    the concrete syntax of the expression `exp` *)
-let rec exp_to_concrete_string : expr -> string =
-  function
-  | Var id -> id
-  | Int n -> string_of_int n
-  | Bool b -> string_of_bool b
-  | Unop (u, e) -> string_of_unop u ^ exp_to_concrete_string e
-  | Binop (b, e1, e2) ->
-    exp_to_concrete_string e1 ^ " " ^ string_of_binop b ^ " " ^ exp_to_concrete_string e2
-  | Conditional (cond, et, ef) ->
-    "if " ^ exp_to_concrete_string cond ^ " then " ^ exp_to_concrete_string et ^ " else " ^ exp_to_concrete_string ef
-  | Fun (id, e) -> "fun " ^ id ^ " -> " ^ exp_to_concrete_string e
-  | Let (id, ev, e) ->
-    "let " ^ id ^ " = " ^ exp_to_concrete_string ev ^ " in " ^ exp_to_concrete_string e
-  | Letrec (id, ev, e) ->
-    "let rec " ^ id ^ " = " ^ exp_to_concrete_string ev ^ " in " ^ exp_to_concrete_string e
-  | Raise -> "raise"
-  | Unassigned -> "unassigned"
-  | App (ef, ea) -> "(" ^ exp_to_concrete_string ef ^ " " ^ exp_to_concrete_string ea ^ ")"
+let exp_to_concrete_string (exp : expr) : string =
+  let buf = Buffer.create 64 in
+  let add = Buffer.add_string buf in
+  let rec aux (ctx : int) (e : expr) : unit =
+    let p = prec e in
+    let parens = p < ctx in
+    if parens then add "(" ;
+    (
+      match e with
+      | Var id -> add id
+      | Int n when n < 0 -> "~-" ^ string_of_int (~-n) |> add
+      | Int n -> string_of_int n |> add
+      | Bool b -> string_of_bool b |> add
+      | Raise -> add "raise"
+      | Unassigned -> add "unassigned"
+      | Unop (u, e1) -> string_of_unop u |> add ; aux 5 e1
+      | Binop (b, e1, e2) ->
+        aux p e1 ;
+        " " ^ string_of_binop b ^ " " |> add ;
+        aux (p + 1) e2
+      | App (ef, ea) -> aux 5 ef ; add " " ; aux 6 ea
+      | Conditional (cond, et, ef) ->
+        add "if " ; aux 0 cond ; add " then " ; aux 0 et ; add " else " ; aux 0 ef
+      | Fun (id, e) -> "fun " ^ id ^ " -> " |> add ; aux 0 e
+      | Let (id, ev, e) ->
+        "let " ^ id ^ " = " |> add ; aux 0 ev ; add " in " ; aux 0 e
+      | Letrec (id, ev, e) ->
+        "let rec " ^ id ^ " = " |> add ; aux 0 ev ; add " in " ; aux 0 e
+    ) ;
+    if parens then add ")"
+  in aux 0 exp ; Buffer.contents buf
 ;;
 
 (* exp_to_abstract_string exp -- Return a string representation of the

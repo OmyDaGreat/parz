@@ -168,10 +168,10 @@ let eval_s (exp : expr) (_env : Env.env) : Env.value =
   in Env.Val (eval exp)
 ;;
 
-(* A combined evaluator that handles all of the cases for both dynamical and
+(* A combined evaluator that handles all of the cases for both dynamic and
    lexical, consolidating the equal cases and branching the diff ones *)
 
-type scope = Dynamical | Lexical
+type scope = Dynamic | Lexical
 
 let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   let open Env in
@@ -183,7 +183,7 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   | Fun _ ->
     (
       match scope with
-      | Dynamical -> Val exp
+      | Dynamic -> Val exp
       | Lexical -> close exp env
     )
   | Var id ->
@@ -220,7 +220,7 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   | Letrec (id, ev, e) ->
     (
       match scope with
-      | Dynamical -> recur (Let (id, ev, e)) env
+      | Dynamic -> recur (Let (id, ev, e)) env
       | Lexical ->
         let v = Val Unassigned |> ref in
         let venv = extend env id v in
@@ -232,7 +232,7 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   | App (ef, ea) ->
     (
       match scope, pass ef with
-      | Dynamical, Val Fun (id, e) ->
+      | Dynamic, Val Fun (id, e) ->
         pass ea |> ref |> extend env id |> recur e
       | Lexical, Closure (Fun (id, e), fenv) ->
         pass ea |> ref |> extend fenv id |> recur e
@@ -241,7 +241,7 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
 
 (* The DYNAMICALLY-SCOPED ENVIRONMENT MODEL evaluator *)
 
-let eval_d : eval = eval_env Dynamical
+let eval_d : eval = eval_env Dynamic
 
 (* The LEXICALLY-SCOPED ENVIRONMENT MODEL evaluator *)
 

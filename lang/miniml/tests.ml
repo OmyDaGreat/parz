@@ -36,12 +36,18 @@ let free_vars_test (exp: string) (vars: string list) (name: string) : unit =
 
 let abstract_test (exp: string) (expected: string) (name: string) : unit =
   let open Expr in
-  unit_test (eval_str eval_t (exp ^ ";;") |> exp_to_abstract_string = expected)
+  unit_test (str_to_exp (exp ^ ";;") |> exp_to_abstract_string = expected)
                        ("abstract " ^ name)
 
 let subst_test id repl (exp: string) (expected: Expr.expr) name : unit =
   let open Expr in unit_test (subst id repl (exp ^ ";;" |> str_to_exp)
                         = expected) ("subst " ^ name)
+
+let round_trip (e : Expr.expr) : bool =
+  Expr.exp_to_concrete_string e ^ ";;" |> str_to_exp = e
+
+let round_trip_test (e : Expr.expr) : unit =
+  unit_test (round_trip e) ("round trip " ^ Expr.exp_to_concrete_string e)
 
 let () =
   (* free_vars *)
@@ -57,7 +63,15 @@ let () =
   subst_test "y" (Var "x") "fun x -> x + y"
                        (Fun ("var1", Binop(Plus, Var "var1", Var "x")))
                        "variable capture" ;
-  subst_test "x" (Var "x") "x" (Var "x") "nothing" ;
+  subst_test "x" (Int 3) "fun x -> x" (Fun ("x", Var "x")) "unchanged bound" ;
+  (* exp_to_concrete_string *)
+  Unop (Negate, Unop (Negate, Var "x")) |> round_trip_test ;
+  Binop (Times, Binop (Plus, Int 1, Int 2), Int 3) |> round_trip_test ;
+  Binop (Minus, Int 1, Binop (Minus, Int 2, Int 3)) |> round_trip_test ;
+  App (Var "f", Binop (Minus, Var "n", Int 1)) |> round_trip_test ;
+  App (Fun ("x", Var "x"), Int 3) |> round_trip_test ;
+  Binop (Plus, Conditional (Var "b", Int 1, Int 2), Int 1) |> round_trip_test ;
+  Unop (Negate, Binop (Plus, Var "a", Var "b")) |> round_trip_test ;
   (* exp_to_abstract_string *)
   abstract_test "3" "Int(3)" "int" ;
   abstract_test "3 4" "App(Int(3), Int(4))" "int appl" ;
@@ -74,7 +88,7 @@ let () =
   unit_test (env := Val (Int 3) |> ref |> extend !env "x" ;
                        lookup !env "x" = Val (Int 3)) "env extend" ;
   unit_test (env := Val (Int 5) |> ref |> extend !env "x" ;
-                       lookup !env "x" = Val (Int 5)) "env overwrite" ;
+                       lookup !env "x" = Val (Int 5)) "env shadow" ;
   (* eval *)
   [eval_s, "eval_s"; eval_d, "eval_d"; eval_l, "eval_l"]
   |> List.iter (fun (eval, tag) ->
