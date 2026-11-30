@@ -104,7 +104,7 @@ class IdsCodec {
         val text = encodeFile(value, prog, schema, schemaId)
         val (decoded, diagnostics) = decodeFile(text, schema, schemaId)
         assertEquals(emptyList(), diagnostics)
-        assertEquals(value, decoded)
+        assertEquals(DecodedFile(schemaId, prog, value), decoded)
     }
 
     @Test
@@ -142,8 +142,8 @@ class IdsCodec {
     @Test
     fun lenientDecodeKeepsTheValue() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras ()) (entry 0))\n"
-        val (value, diagnostics) = decodeFileLenient(text, schema, schemaId)
-        assertEquals(prog(entry = 0), value)
+        val (file, diagnostics) = decodeFileLenient(text, schema, schemaId)
+        assertEquals(DecodedFile(schemaId, prog, prog(entry = 0)), file)
         assertEquals(listOf("IDL223"), codes(diagnostics))
     }
 

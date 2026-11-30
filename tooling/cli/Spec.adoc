@@ -60,6 +60,9 @@ parz> type Money = decimal(9, 2)
 |`#load <file>`
 |run a file as an entry
 
+|`#check <file> [Root]`
+|check a value file against the session
+
 |`#quit`
 |exit
 |===

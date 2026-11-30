@@ -1,5 +1,10 @@
 package xyz.malefic.parz.tooling.cli
 
+import xyz.malefic.parz.idl.encoding.decodeFileLenient
+import xyz.malefic.parz.idl.encoding.encode
+import xyz.malefic.parz.idl.encoding.pretty
+import xyz.malefic.parz.idl.model.Schema
+import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.readText
@@ -31,6 +36,22 @@ val directives: Map<String, Directive> =
         Directive("load", "#load <file>", "Run a file as an entry") { args ->
             val path = Path(args.singleOrNull() ?: return@Directive println("usage: #load <file>"))
             if (path.exists()) run(path.readText()) else println("File not found: $path")
+        },
+        Directive("check", "#check <file> [Root]", "Check a value file against the session") { args ->
+            val text =
+                Path(args.firstOrNull() ?: return@Directive println("usage: #check <file> [Root]")).let {
+                    if (it.exists()) it.readText() else return@Directive println("File not found: $it")
+                }
+            val schema = Schema(decls.values.map { it.second })
+            val root = args.getOrNull(1)?.let(Type::Ref)
+            val (file, diags) = decodeFileLenient(text, schema, expected = root)
+            diags.sortedWith(compareBy(nullsLast()) { it.span?.start }).map { it.render(text) }.let { rendered ->
+                if (rendered.isNotEmpty()) {
+                    println(rendered.joinToString("\n\n"))
+                } else {
+                    println("ok: ${file!!.root.name} in schema ${file.id}\n${encode(file.value, file.root, schema).pretty()}")
+                }
+            }
         },
         Directive("quit", "#quit", "Exit") { running = false },
     ).associateBy { it.name }

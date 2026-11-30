@@ -17,9 +17,21 @@ const val FORMAT_VERSION = 1
  * A representation of an S Expression file
  */
 data class ParzFile(
+    val id: SchemaId,
     val root: Type.Ref,
     val rootSpan: SourceSpan?,
     val body: List<Sexp>,
+)
+
+/**
+ * A representation of a decoded S Expression file
+ *
+ * Importantly, distinct from [ParzFile] as the latter contains a variable amount of body S Expressions
+ */
+data class DecodedFile(
+    val id: SchemaId,
+    val root: Type.Ref,
+    val value: Value,
 )
 
 data class SchemaId(
@@ -62,7 +74,7 @@ private fun header(
 fun decodeFile(
     text: String,
     schema: Schema,
-    id: SchemaId,
+    id: SchemaId? = null,
     expected: Type.Ref? = null,
 ) = decodeFileLenient(text, schema, id, expected).let {
     if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
@@ -74,7 +86,7 @@ fun decodeFile(
 fun decodeFileLenient(
     text: String,
     schema: Schema,
-    id: SchemaId,
+    id: SchemaId? = null,
     expected: Type.Ref? = null,
 ) = collecting {
     val (file, errors) = readFile(text, schema, id)
@@ -92,16 +104,17 @@ fun decodeFileLenient(
     if (file.body.size != 1) {
         return@collecting reportNull(CodecErrorKind.ExpectedOneValue(file.body.size), null)
     }
-    decode(file.body.single(), file.root, schema)?.also { value ->
-        val bad = checkReferences(value, file.root, schema)
-        bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
-    }
+    decode(file.body.single(), file.root, schema)
+        ?.also { value ->
+            val bad = checkReferences(value, file.root, schema)
+            bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
+        }?.let { DecodedFile(file.id, file.root, it) }
 }
 
 fun readFile(
     text: String,
     schema: Schema,
-    id: SchemaId,
+    id: SchemaId? = null,
 ): Checked<ParzFile?, AnyDiagnostic> =
     collecting {
         fun fail(
@@ -128,9 +141,16 @@ fun readFile(
 
         val givenSchemaPart = parts.getOrNull(2) ?: return@collecting malformed()
         val givenSchema = givenSchemaPart as? Sexp.List ?: return@collecting malformed(givenSchemaPart.span)
-        if (givenSchema.items.map { (it as? Sexp.Atom)?.text } != listOf("schema", id.name, "${id.version}")) {
-            return@collecting fail(CodecErrorKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
-        }
+        val headerSchema = givenSchema.items.map { (it as? Sexp.Atom)?.text }
+        if (headerSchema.firstOrNull() != "schema") return@collecting malformed(givenSchema.span)
+        val headerId =
+            SchemaId(
+                headerSchema.getOrNull(1) ?: return@collecting malformed(givenSchema.items.getOrNull(1)?.span ?: givenSchema.span),
+                headerSchema.getOrNull(2)?.let { v -> v.toIntOrNull()?.takeIf { "$it" == v && it >= 0 } }
+                    ?: return@collecting malformed(givenSchema.items.getOrNull(2)?.span ?: givenSchema.span),
+            )
+        if (givenSchema.items.size != 3) return@collecting malformed(givenSchema.items.getOrNull(3)?.span ?: givenSchema.span)
+        if (id != null && headerId != id) return@collecting fail(CodecErrorKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
 
         val rootPart = parts.getOrNull(3) ?: return@collecting malformed()
         val root = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
@@ -140,5 +160,5 @@ fun readFile(
 
         if ((parts.getOrNull(4)) != null) return@collecting malformed(parts[4].span)
 
-        ParzFile(Type.Ref(root.text), root.span, sexps.drop(1))
+        ParzFile(headerId, Type.Ref(root.text), root.span, sexps.drop(1))
     }

@@ -36,6 +36,7 @@ class Headers {
     private fun headerError(
         text: String,
         at: String?,
+        id: SchemaId? = this.id,
     ): AnyDiagnostic {
         val (value, diagnostics) = readFile(text, shop, id)
         assertNull(value, "expected no file reading:\n$text")
@@ -48,9 +49,10 @@ class Headers {
         text: String,
         expected: Type.Ref? = null,
     ): Value {
-        val (value, diagnostics) = decodeFile(text, shop, id, expected)
+        val (file, diagnostics) = decodeFile(text, shop, id, expected)
         assertEquals(emptyList(), diagnostics, "unexpected errors decoding:\n$text")
-        return value!!
+        assertEquals(id, file!!.id, "id decoding:\n$text")
+        return file.value
     }
 
     @Test fun encodedFileText() = assertEquals(file(), encodeFile(lineValue(1234), line, shop, id))
@@ -79,6 +81,17 @@ class Headers {
         assertEquals(lineValue(1234), decodedFile(file()))
         assertEquals(pending, decodedFile(file("(parz 1 (schema shop 1) Status)", "pending")))
     }
+
+    @Test fun decodedFileCarriesTheHeader() {
+        assertEquals(DecodedFile(id, line, lineValue(1234)), decodeFile(file(), shop, id).value)
+        assertEquals(DecodedFile(id, status, pending), decodeFile(file("(parz 1 (schema shop 1) Status)", "pending"), shop).value)
+        assertEquals(
+            DecodedFile(SchemaId("other", 4), line, lineValue(1234)),
+            decodeFile(file("(parz 1 (schema other 4) Line)"), shop).value,
+        )
+    }
+
+    @Test fun decodedFileRootIsTheExpectedRoot() = assertEquals(line, decodeFile(file(), shop, id, expected = line).value!!.root)
 
     @Test fun wrongRootType() {
         val text = file()
@@ -121,9 +134,52 @@ class Headers {
     @Test fun unsupportedVersionMessage() = assertEquals("Unsupported format version '2'", UnsupportedVersion("2").message)
 
     @Test fun schemaMismatch() {
-        listOf("(schema other 1)", "(schema shop 2)", "(schema shop)", "(schema shop 1 x)", "(scheme shop 1)").forEach { given ->
+        listOf("(schema other 1)", "(schema shop 2)", "(schema shop 0)").forEach { given ->
             val text = "(parz 1 $given Line)"
             assertEquals(SchemaMismatch(id, given), headerError(text, at = given).kind, text)
+        }
+    }
+
+    @Test fun withoutAnExpectedIdAnySchemaIsAccepted() {
+        listOf("(schema shop 1)" to SchemaId("shop", 1), "(schema other 7)" to SchemaId("other", 7), "(schema ir 0)" to SchemaId("ir", 0))
+            .forEach { (given, expected) ->
+                val text = file("(parz 1 $given Line)")
+                val (file, diagnostics) = readFile(text, shop, id = null)
+                assertEquals(emptyList(), diagnostics, text)
+                assertEquals(expected, file!!.id, text)
+                assertEquals(lineValue(1234), decodeFile(text, shop, id = null).value?.value, text)
+            }
+    }
+
+    @Test fun readFileReportsTheHeaderId() = assertEquals(id, readFile(header, shop, id).value!!.id)
+
+    @Test fun malformedSchemaPartsAreMalformedWithOrWithoutAnExpectedId() {
+        listOf(
+            "(schema shop)" to "(schema shop)",
+            "(schema)" to "(schema)",
+            "()" to "()",
+            "(scheme shop 1)" to "(scheme shop 1)",
+            "(schema shop 1 x)" to "x",
+            "(schema \"shop\" 1)" to "\"shop\"",
+            "(schema (shop) 1)" to "(shop)",
+            "(schema shop x)" to "x",
+            "(schema shop -1)" to "-1",
+            "(schema shop 1.0)" to "1.0",
+            "(schema shop 99999999999)" to "99999999999",
+        ).forEach { (given, at) ->
+            val text = "(parz 1 $given Line)"
+            listOf(id, null).forEach { expected ->
+                assertIs<CodecErrorKind.Expected>(headerError(text, at, expected).kind, "$text, expecting $expected")
+            }
+        }
+    }
+
+    @Test fun nonCanonicalSchemaVersionsAreMalformed() {
+        listOf("01", "+1", "00").forEach { version ->
+            val text = "(parz 1 (schema shop $version) Line)"
+            listOf(id, null).forEach { expected ->
+                assertIs<CodecErrorKind.Expected>(headerError(text, version, expected).kind, "$text, expecting $expected")
+            }
         }
     }
 

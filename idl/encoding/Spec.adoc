@@ -251,7 +251,7 @@ Readers must reject a file:
 
 * whose first S-expression isn't a header of exactly the form above
 * whose format version they don't support
-* whose schema name and version aren't the ones they expect
+* whose schema name and version aren't the ones they expect (if they expect one)
 * whose root isn't declared in the schema, or isn't the root they expect (if they expect one)
 * whose body isn't exactly one value
 * whose value breaks the reference rules in link:../model/Spec.adoc#references[the model spec]
