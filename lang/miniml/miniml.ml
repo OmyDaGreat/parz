@@ -32,21 +32,15 @@ let repl () =
     (try
         (* prompt *)
         printf "<== %!";
-        
+
         (* READ and parse an expression from the input *)
         let exp = MP.input ML.token lexbuf in 
-        
+
         (* EVALuate it *)
         let res = Ev.evaluate exp env in
-         
-        (* PRINT the result; in this initial version, the trivial
-           evaluator just returns the expression unchanged as an
-           element of the `Env.value` type (found in `expr.ml`), so we
-           just extract the expression back out and print it *)
-        match res with
-        | Val resexp ->
-           printf "==> %s\n" (Ex.exp_to_abstract_string resexp)
-        | _ -> failwith "not handling other cases yet"
+
+        (* PRINT the result *)
+        printf "==> %s\n" (Ev.Env.value_to_string res)
       with
       | MP.Error -> printf "xx> parse error\n"
       | Ev.Eval_error msg -> printf "xx> evaluation error: %s\n" msg
@@ -56,7 +50,7 @@ let repl () =
     flush stdout
   done
 ;;
-        
+
 (* Run REPL if called from command line *)
 
 try

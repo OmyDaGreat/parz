@@ -18,7 +18,7 @@ let abst_string_of_unop : unop -> string =
 
 let string_of_unop : unop -> string = 
   function
-  | Negate -> "-"
+  | Negate -> "~-"
 
 type binop =
   | Plus
@@ -30,11 +30,11 @@ type binop =
 
 let abst_string_of_binop : binop -> string =
   function
-  | Plus -> "plus"
-  | Minus -> "minus"
-  | Times -> "times"
-  | Equals -> "equals"
-  | LessThan -> "less_than"
+  | Plus -> "Plus"
+  | Minus -> "Minus"
+  | Times -> "Times"
+  | Equals -> "Equals"
+  | LessThan -> "LessThan"
 ;;
 
 let string_of_binop : binop -> string =
@@ -62,7 +62,7 @@ type expr =
   | Unassigned                           (* (temporarily) unassigned *)
   | App of expr * expr                   (* function applications *)
 ;;
-  
+
 (*......................................................................
   Manipulation of variable names (varids) and sets of them
  *)
@@ -90,9 +90,9 @@ let vars_of_list : string list -> varidset =
 let free_vars : expr -> varidset = let open SS in
   let set = empty in
   let rec free_vars_given (unbound : varidset) (bound : varidset) : expr -> varidset =
-    let pass ?(bound : varidset = empty) : expr -> varidset = free_vars_given unbound bound in
+    let pass ?(bound : varidset = bound) : expr -> varidset = free_vars_given unbound bound in
     function
-    | Var id -> add id unbound
+    | Var id -> if mem id bound then unbound else add id unbound
     | Int _n -> unbound
     | Bool _b -> unbound
     | Unop (_u, e) -> pass e
@@ -113,11 +113,11 @@ let free_vars : expr -> varidset = let open SS in
    accidentally be the same as a generated variable name.) *)
 let new_varname : unit -> varid =
   let gensym = ref 0 in
-  fun () -> decr gensym ; "var" ^ string_of_int !gensym
+  fun () -> incr gensym ; "var" ^ string_of_int !gensym
 ;;
 
 (*......................................................................
-  Substitution 
+  Substitution
 
   Substitution of expressions for free occurrences of variables is the
   cornerstone of the substitution model for functional programming
@@ -136,14 +136,25 @@ let rec subst (var_name : varid) (repl : expr) (exp : expr) : expr =
   | Unop (u, e) -> Unop (u, pass e)
   | Binop (b, e1, e2) -> Binop (b, pass e1, pass e2)
   | Conditional (cond, et, ef) -> Conditional (pass cond, pass et, pass ef)
-  | Fun (id, e) -> if var_name = id then exp else Fun (id, pass e)
-  | Let (id, ev, e) -> if var_name = id then Let (id, pass ev, e) else Let (id, pass ev, pass e)
-  | Letrec (id, ev, e) -> if var_name = id then exp else Let (id, pass ev, pass e)
+  | Fun (id, e) ->
+    if var_name = id then exp
+    else if free_vars repl |> SS.mem id |> not then Fun (id, pass e)
+    else let v = new_varname () in Fun (v, subst id (Var v) e |> pass)
+  | Let (id, ev, e) ->
+    if var_name = id then Let (id, pass ev, e)
+    else if free_vars repl |> SS.mem id |> not then Let (id, pass ev, pass e)
+    else let v = new_varname () in Let (v, pass ev, subst id (Var v) e |> pass)
+  | Letrec (id, ev, e) ->
+    if var_name = id then exp
+    else if free_vars repl |> SS.mem id |> not
+      then Letrec (id, pass ev, pass e)
+    else let v = new_varname () in
+      Letrec (v, subst id (Var v) ev |> pass, subst id (Var v) e |> pass)
   | Raise -> exp
   | Unassigned -> exp
   | App (ef, ea) -> App (pass ef, pass ea)
 ;;
-     
+
 (*......................................................................
   String representations of expressions
  *)
@@ -157,7 +168,7 @@ let rec exp_to_concrete_string : expr -> string =
   | Bool b -> string_of_bool b
   | Unop (u, e) -> string_of_unop u ^ exp_to_concrete_string e
   | Binop (b, e1, e2) ->
-    exp_to_concrete_string e1 ^ abst_string_of_binop b ^ exp_to_concrete_string e2
+    exp_to_concrete_string e1 ^ " " ^ string_of_binop b ^ " " ^ exp_to_concrete_string e2
   | Conditional (cond, et, ef) ->
     "if " ^ exp_to_concrete_string cond ^ " then " ^ exp_to_concrete_string et ^ " else " ^ exp_to_concrete_string ef
   | Fun (id, e) -> "fun " ^ id ^ " -> " ^ exp_to_concrete_string e
@@ -167,7 +178,7 @@ let rec exp_to_concrete_string : expr -> string =
     "let rec " ^ id ^ " = " ^ exp_to_concrete_string ev ^ " in " ^ exp_to_concrete_string e
   | Raise -> "raise"
   | Unassigned -> "unassigned"
-  | App (ef, ea) -> exp_to_concrete_string ef ^ " " ^ exp_to_concrete_string ea
+  | App (ef, ea) -> "(" ^ exp_to_concrete_string ef ^ " " ^ exp_to_concrete_string ea ^ ")"
 ;;
 
 (* exp_to_abstract_string exp -- Return a string representation of the
@@ -181,7 +192,7 @@ let rec exp_to_abstract_string : expr -> string =
   | Binop (b, e1, e2) ->
     "Binop(" ^ abst_string_of_binop b ^ ", " ^ exp_to_abstract_string e1 ^ ", " ^ exp_to_abstract_string e2 ^ ")"
   | Conditional (cond, et, ef) ->
-    "Cond(" ^ exp_to_abstract_string cond ^ ", " ^ exp_to_abstract_string et ^ ", " ^ exp_to_abstract_string ef ^ ")"
+    "Conditional(" ^ exp_to_abstract_string cond ^ ", " ^ exp_to_abstract_string et ^ ", " ^ exp_to_abstract_string ef ^ ")"
   | Fun (id, e) -> "Fun(" ^ id ^ ", " ^ exp_to_abstract_string e ^ ")"
   | Let (id, ev, e) ->
     "Let(" ^ id ^ ", " ^ exp_to_abstract_string ev ^ ", " ^ exp_to_abstract_string e ^ ")"

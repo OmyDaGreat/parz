@@ -69,12 +69,12 @@ val new_varname : unit -> varid ;;
   cornerstone of the substitution model for functional programming
   semantics.
  *)
-                            
+
 (* subst var_name repl exp -- Return the expression `exp` with `repl`
    substituted for free occurrences of `var_name`, avoiding variable
    capture *)
 val subst : varid -> expr -> expr -> expr ;;
-     
+
 (*......................................................................
   String representations of expressions
  *)
@@ -86,4 +86,3 @@ val exp_to_concrete_string : expr -> string ;;
 (* exp_to_abstract_string exp -- Return a string representation of the
    abstract syntax of the expression `exp` *)
 val exp_to_abstract_string : expr -> string ;;
-
