@@ -1,0 +1,8 @@
+(parz 1 (schema miniml 1) Expr)
+(let
+  (name "f")
+  (def
+    (fun
+      (param "x")
+      (body (binop (op times) (lhs (var (name "x"))) (rhs (int (value 2)))))))
+  (body (app (fn (var (name "f"))) (arg (int (value 21))))))

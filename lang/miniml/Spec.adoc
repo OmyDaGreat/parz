@@ -1,0 +1,131 @@
+= parz MiniML
+
+MiniML is parz's small test language: an untyped ML from the CS 51 final project, with a menhir parser and substitution, dynamic and lexical evaluators.
+Its abstract syntax is small, recursive and already written in OCaml, so it exercises the IDL and the encoding before a larger language does.
+
+This spec covers how MiniML's abstract syntax is described as a parz schema, and how programs are stored as parz files.
+
+== Schema
+link:miniml.idl[`miniml.idl`] describes the abstract syntax in link:../../idl/syntax/Spec.adoc[schema syntax]:
+
+[source]
+----
+enum UnOp { negate }
+enum BinOp { plus, minus, times, equals, less_than }
+type VarId = string
+type Int = decimal(-4611686018427387904..4611686018427387903, 0)
+
+variant Expr {
+    var(name: VarId),
+    int(value: Int),
+    bool(value: bool),
+    unop(op: UnOp, arg: Expr),
+    binop(op: BinOp, lhs: Expr, rhs: Expr),
+    conditional(cond: Expr, then: Expr, else: Expr),
+    fun(param: VarId, body: Expr),
+    let(name: VarId, def: Expr, body: Expr),
+    letrec(name: VarId, def: Expr, body: Expr),
+    raise,
+    app(fn: Expr, arg: Expr)
+}
+----
+
+Its schema identity is `miniml 1`, and the root of a program is `Expr`.
+
+=== Correspondence with `expr.ml`
+Each declaration matches a type in link:expr.ml[`expr.ml`]:
+
+[cols="2,2,3"]
+|===
+|`expr.ml` |`miniml.idl` |notes
+
+|`unop`
+|`UnOp`
+|
+
+|`binop`
+|`BinOp`
+|member names match `abst_string_of_binop`
+
+|`varid`
+|`VarId`
+|an unbounded `string`
+
+|`int`
+|`Int`
+|OCaml's 63-bit `int` range, as a scale-0 decimal
+
+|`expr`
+|`Expr`
+|one member per constructor, except `Unassigned`
+|===
+
+* OCaml constructors take positional arguments, so each member names its fields (`Binop of binop * expr * expr` becomes `binop(op: BinOp, lhs: Expr, rhs: Expr)`).
+These names are part of the file format.
+* `Unassigned` is left out.
+Only the evaluators create it, as a placeholder while evaluating `let rec`, and the parser never does, so it never appears in a program.
+* `Expr` is recursive, and can be built without recursion through `var`, `int`, `bool` and `raise`, so the schema is accepted (see link:../../idl/model/Spec.adoc[the model's rules]).
+
+=== Versioning
+Files use member and field names, not tags, so reordering members doesn't change them.
+Renaming or removing a member or field, or changing a field's type, does.
+Each such change bumps the schema version (`miniml 1` to `miniml 2`), so that readers reject files written for the old schema.
+
+== Program Files
+A program is stored as a parz file whose root is `Expr`, written in link:../../idl/encoding/Spec.adoc[the encoding]:
+
+[source]
+----
+(parz 1 (schema miniml 1) Expr)
+<Expr value>
+----
+
+For example, `let f = fun x -> x * 2 in f 21` is:
+
+[source]
+----
+(parz 1 (schema miniml 1) Expr)
+(let
+  (name "f")
+  (def
+    (fun
+      (param "x")
+      (body (binop (op times) (lhs (var (name "x"))) (rhs (int (value 2)))))))
+  (body (app (fn (var (name "f"))) (arg (int (value 21))))))
+----
+
+* Members without fields are bare atoms (`times`, `raise`).
+* Members with fields are lists of the member name, then a `(<field> <value>)` list per field.
+* Variable names are strings, so they're quoted (`"x"`).
+
+== Golden Files
+A _golden file_ is a checked-in program file that holds a known-correct encoding.
+It is changed only on purpose, and tests compare against it byte for byte.
+
+* Golden files are written in link:../../idl/encoding/Spec.adoc#_canonical_form[canonical form], so that comparing bytes is the same as comparing values.
+* Each golden file must pass a check against `miniml.idl`.
+
+link:golden.parz[`golden.parz`] holds the example program above.
+
+=== Checking
+Load the schema, then check a golden file against it with the link:../../tooling/cli/Spec.adoc[CLI]:
+
+[source]
+----
+parz> #load lang/miniml/miniml.idl
+parz> #check lang/miniml/golden.parz Expr
+ok: Expr in schema miniml 1
+...
+----
+
+A valid file prints `ok` and the value in canonical form.
+Otherwise, each error is underlined in the file:
+
+[source]
+----
+ERROR: Unknown member 'divide' at line 3:42
+  (def (fun (param "x") (body (binop (op divide) (lhs (var (name "x"))) (rhs (int (value 2)))))))
+                                         ~~~~~~
+----
+
+The schema catches unknown members and fields, missing fields, unquoted names, and integers outside the `Int` range, along with any header error.

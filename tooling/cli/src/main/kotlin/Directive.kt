@@ -1,8 +1,7 @@
 package xyz.malefic.parz.tooling.cli
 
 import xyz.malefic.parz.idl.encoding.decodeFileLenient
-import xyz.malefic.parz.idl.encoding.encode
-import xyz.malefic.parz.idl.encoding.pretty
+import xyz.malefic.parz.idl.encoding.encodeFile
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
@@ -49,7 +48,9 @@ val directives: Map<String, Directive> =
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))
                 } else {
-                    println("ok: ${file!!.root.name} in schema ${file.id}\n${encode(file.value, file.root, schema).pretty()}")
+                    val canonical = encodeFile(file!!.value, file.root, schema, file.id)
+                    val note = if (text == canonical) "canonical" else "not canonical"
+                    println("ok ($note): ${file.root.name} in schema ${file.id}\n$canonical")
                 }
             }
         },

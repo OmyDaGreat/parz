@@ -82,6 +82,7 @@ See the link:tooling/cli/Spec.adoc[CLI spec] for how to use it.
 * link:idl/syntax/Spec.adoc[Syntax]: the text format for schemas
 * link:idl/encoding/Spec.adoc[Encoding]: how values are written as S-expressions and files
 * link:tooling/cli/Spec.adoc[CLI]: running the CLI, entries, and directives
+* link:lang/miniml/Spec.adoc[MiniML]: MiniML's schema, program files, and golden files
 
 == License
 

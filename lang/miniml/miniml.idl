@@ -1,0 +1,18 @@
+enum UnOp { negate }
+enum BinOp { plus, minus, times, equals, less_than }
+type VarId = string
+type Int = decimal(-4611686018427387904..4611686018427387903, 0)
+
+variant Expr {
+    var(name: VarId),
+    int(value: Int),
+    bool(value: bool),
+    unop(op: UnOp, arg: Expr),
+    binop(op: BinOp, lhs: Expr, rhs: Expr),
+    conditional(cond: Expr, then: Expr, else: Expr),
+    fun(param: VarId, body: Expr),
+    let(name: VarId, def: Expr, body: Expr),
+    letrec(name: VarId, def: Expr, body: Expr),
+    raise,
+    app(fn: Expr, arg: Expr)
+}
