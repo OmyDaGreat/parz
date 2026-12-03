@@ -11,6 +11,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.text.unicode.toCodePoint
 
 /**
  * Every diagnostic kind has its own stable `IDLnnn` code.
@@ -22,7 +23,7 @@ class Codes {
 
     private val syntax =
         listOf(
-            SyntaxErrorKind.UnexpectedCharacter('x'),
+            SyntaxErrorKind.UnexpectedCharacter('x'.toCodePoint()),
             SyntaxErrorKind.InlineDecl("record"),
             SyntaxErrorKind.ExpectedDeclKeyword(token),
             SyntaxErrorKind.ExpectedSymbol('x', token),

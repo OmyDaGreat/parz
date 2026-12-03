@@ -6,6 +6,8 @@ import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.UnexpectedCharacter
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.text.unicode.codePointAt
+import kotlin.text.unicode.toCodePoint
 
 class Lexing {
     private fun tokens(source: String) = collecting { lex(source) }
@@ -57,14 +59,35 @@ class Lexing {
     @Test
     fun unexpectedCharacterIsReportedAndSkipped() {
         val result = tokens("a @ b")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter('@'), SourceSpan(2, 3))), result.diagnostics)
+        assertEquals(listOf(Diagnostic(UnexpectedCharacter('@'.toCodePoint()), SourceSpan(2, 3))), result.diagnostics)
         assertEquals(listOf("a", "b"), result.value.filterIsInstance<Token.Word>().map { it.text })
     }
 
     @Test
     fun nonAsciiDigitAfterNumber() {
         val result = tokens("1٣")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter('٣'), SourceSpan(1, 2))), result.diagnostics)
+        assertEquals(listOf(Diagnostic(UnexpectedCharacter('٣'.toCodePoint()), SourceSpan(1, 2))), result.diagnostics)
+    }
+
+    @Test
+    fun lettersAboveBmpFormWords() {
+        val result = tokens("𝑥 a𝑦1")
+        assertEquals(emptyList(), result.diagnostics)
+        assertEquals(
+            listOf(Token.Word("𝑥", SourceSpan(0, 2)), Token.Word("a𝑦1", SourceSpan(3, 7))),
+            result.value.filterIsInstance<Token.Word>(),
+        )
+    }
+
+    @Test
+    fun unexpectedCharacterAboveBmpIsReportedWhole() {
+        val result = tokens("a 😀 b")
+        assertEquals(listOf(Diagnostic(UnexpectedCharacter("😀".codePointAt(0)), SourceSpan(2, 4))), result.diagnostics)
+        val message =
+            result.diagnostics
+                .single()
+                .kind.message
+        assertEquals("Unexpected character '😀'", message)
     }
 
     @Test

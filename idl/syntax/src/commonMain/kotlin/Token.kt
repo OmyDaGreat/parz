@@ -4,6 +4,10 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
+import kotlin.text.unicode.codePointAt
+import kotlin.text.unicode.isLetter
+import kotlin.text.unicode.isLetterOrDigit
+import kotlin.text.unicode.isWhitespace
 
 sealed interface Token {
     val span: SourceSpan
@@ -47,15 +51,21 @@ fun lex(source: String): List<Token> =
     buildList {
         var i = 0
         while (i < source.length) {
+            val cp = source.codePointAt(i)
             val c = source[i]
             val start = i
             when {
-                c.isWhitespace() -> {
-                    i++
+                cp.isWhitespace() -> {
+                    i += cp.size
                 }
 
-                c.isLetter() || c == '_' -> {
-                    while (i < source.length && (source[i].isLetterOrDigit() || source[i] == '_')) i++
+                cp.isLetter() || c == '_' -> {
+                    i += cp.size
+                    while (i < source.length) {
+                        val next = source.codePointAt(i)
+                        if (!next.isLetterOrDigit() && source[i] != '_') break
+                        i += next.size
+                    }
                     add(Token.Word(source.substring(start, i), SourceSpan(start, i)))
                 }
 
@@ -69,8 +79,8 @@ fun lex(source: String): List<Token> =
                 }
 
                 else -> {
-                    sink.report(Diagnostic(SyntaxErrorKind.UnexpectedCharacter(c), SourceSpan(start, start + 1)))
-                    i++
+                    i += cp.size
+                    sink.report(Diagnostic(SyntaxErrorKind.UnexpectedCharacter(cp), SourceSpan(start, i)))
                 }
             }
         }

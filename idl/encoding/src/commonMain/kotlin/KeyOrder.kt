@@ -6,6 +6,7 @@ import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Value
 import xyz.malefic.parz.idl.model.rescale
+import kotlin.text.unicode.codePointAt
 
 /**
  * The canonical order of map keys of type [type], which both encoders (Kotlin and OCaml) must follow exactly:
@@ -72,23 +73,17 @@ internal fun keyOrder(
         }
     }
 
-/**
- * Compares strings by code point. UTF-16 order only disagrees with code point order when a surrogate (U+D800–U+DFFF, half of a
- * character above U+FFFF) meets a character in U+E000–U+FFFF, so those two ranges are swapped before comparing.
- */
+/** Compares strings by code point, which differs from UTF-16 order when a character above U+FFFF meets one in U+E000–U+FFFF. */
 private fun compareCodePoints(
     a: String,
     b: String,
 ): Int {
-    for (i in 0 until minOf(a.length, b.length)) {
-        if (a[i] != b[i]) return a[i].codePointOrder() - b[i].codePointOrder()
+    var i = 0
+    while (i < a.length && i < b.length) {
+        val x = a.codePointAt(i)
+        val y = b.codePointAt(i)
+        if (x != y) return x.compareTo(y)
+        i += x.size
     }
     return a.length - b.length
 }
-
-private fun Char.codePointOrder() =
-    when {
-        this >= '' -> code - 0x800
-        this >= '\uD800' -> code + 0x2000
-        else -> code
-    }

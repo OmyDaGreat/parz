@@ -6,6 +6,7 @@ import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.UnexpectedCharacter
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.text.unicode.toCodePoint
 
 /**
  * After a syntax error, the parser skips to the next declaration and keeps going.
@@ -60,7 +61,7 @@ class Recovery {
     fun lexErrorsDoNotStopParsing() {
         val source = "record A { x: bool @ }"
         assertEquals(listOf("A"), names(source))
-        assertEquals(listOf(UnexpectedCharacter('@')), errors(source).map { it.kind })
+        assertEquals(listOf(UnexpectedCharacter('@'.toCodePoint())), errors(source).map { it.kind })
     }
 
     @Test

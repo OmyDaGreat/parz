@@ -135,6 +135,7 @@ Bytes are written as `#x` followed by two hex digits per byte, so `#x` alone is 
 Writers escape `"`, `\`, line feeds, carriage returns, and tabs using the short escapes above.
 Writers escape every other control character (U+0000 to U+001F and U+007F to U+009F) as `\u{h…}`, using lowercase hex digits with no leading zeros, like `\u{1b}`.
 Writers write every other character as-is.
+Writers refuse a string with an unpaired surrogate, since no escape can represent it.
 
 Readers accept:
 

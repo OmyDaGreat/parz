@@ -43,6 +43,13 @@ class Render {
         )
 
     @Test
+    fun columnsCountCodePoints() =
+        assertEquals(
+            "ERROR: boom at line 1:3\n😀 😀x\n  ~",
+            diagnostic(3, 5).render("😀 😀x"),
+        )
+
+    @Test
     fun usesMessageAndSeverity() =
         assertEquals(
             "ERROR: custom at line 1:1\nx\n~",

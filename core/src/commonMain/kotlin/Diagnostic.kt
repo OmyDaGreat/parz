@@ -1,5 +1,7 @@
 package xyz.malefic.parz.core
 
+import kotlin.text.unicode.codePointCount
+
 enum class Severity {
     ERROR,
     WARNING,
@@ -33,11 +35,14 @@ data class Diagnostic<out K : DiagnosticKind>(
         if (span == null) {
             return "${kind.severity}: ${kind.message}"
         } else {
-            val before = source.substring(0..<span.start.coerceAtMost(source.length))
+            val start = span.start.coerceAtMost(source.length)
+            val end = span.end.coerceIn(start, source.length)
+            val before = source.substring(0..<start)
             val line = before.count { it == '\n' } + 1
             val lineStart = before.lastIndexOf('\n') + 1
-            val column = span.start - lineStart + 1
-            val arrows = (span.end - span.start).coerceAtLeast(1)
+            // Columns and underlines count code points, so a character above U+FFFF takes one column, not two.
+            val column = source.codePointCount(lineStart, start) + 1
+            val arrows = source.codePointCount(start, end).coerceAtLeast(1)
             val text = source.substring(lineStart).substringBefore('\n')
             return "${kind.severity}: ${kind.message} at line $line:$column\n$text\n${" ".repeat(column - 1)}${"~".repeat(arrows)}"
         }

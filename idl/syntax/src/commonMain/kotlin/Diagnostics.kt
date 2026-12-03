@@ -4,12 +4,13 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
 import xyz.malefic.parz.idl.model.ShapeErrorKind
+import kotlin.text.unicode.CodePoint
 
 typealias SyntaxDiagnostic = Diagnostic<SyntaxErrorKind>
 
 sealed interface SyntaxErrorKind : DiagnosticKind {
     data class UnexpectedCharacter(
-        val char: Char,
+        val char: CodePoint,
     ) : SyntaxErrorKind {
         override val code = "IDL001"
         override val message = "Unexpected character '$char'"

@@ -11,6 +11,7 @@ kotlin {
 
     compilerOptions {
         freeCompilerArgs.add("-Xreturn-value-checker=full")
+        optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
     }
 }
 

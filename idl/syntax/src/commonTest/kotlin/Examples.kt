@@ -14,26 +14,26 @@ class Examples {
     fun paymentSchema() {
         assertEquals(
             SchemaSyntax(
-                [
+                listOf(
                     DeclSyntax.Record(
                         "Payment",
                         SourceSpan(0, 14),
-                        [
+                        listOf(
                             FieldSyntax(
                                 "amount",
                                 SourceSpan(17, 23),
                                 Primitive(Decimal(BigInteger(-999999999), BigInteger(999999999), 2), SourceSpan(25, 38)),
                             ),
                             FieldSyntax("status", SourceSpan(40, 46), Named("Status", SourceSpan(48, 54))),
-                        ],
+                        ),
                     ),
                     DeclSyntax.Variant(
                         "Status",
                         SourceSpan(57, 68),
-                        [
+                        listOf(
                             MemberSyntax("pending", SourceSpan(71, 78), 0, null),
                             MemberSyntax("settled", SourceSpan(80, 87), 5, SourceSpan(90, 91)),
-                        ],
+                        ),
                         isEnum = true,
                     ),
                     DeclSyntax.Alias(
@@ -41,7 +41,7 @@ class Examples {
                         SourceSpan(94, 107),
                         Seq(Named("Payment", SourceSpan(114, 121)), SourceSpan(110, 122)),
                     ),
-                ],
+                ),
             ),
             parseSource(
                 """

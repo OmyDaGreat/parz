@@ -3,6 +3,9 @@ package xyz.malefic.parz.idl.encoding
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
+import kotlin.text.unicode.CodePoint
+import kotlin.text.unicode.appendCodePoint
+import kotlin.text.unicode.toCodePoint
 
 context(sink: Sink<Diagnostic<SexpErrorKind>>)
 fun readSexps(source: String): List<Sexp> = Reader(source, sink).all()
@@ -71,7 +74,7 @@ private class Reader(
                         'n' -> append('\n')
                         'r' -> append('\r')
                         't' -> append('\t')
-                        'u' -> unicode(escapeStart)?.let(::append)
+                        'u' -> unicode(escapeStart)?.let { appendCodePoint(it) }
                         else -> report(SexpErrorKind.BadEscape, escapeStart, i)
                     }
                 }
@@ -86,7 +89,7 @@ private class Reader(
 
     private fun Char.isHex() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
-    private fun unicode(escapeStart: Int): String? {
+    private fun unicode(escapeStart: Int): CodePoint? {
         fun reportNull(
             kind: SexpErrorKind,
             start: Int,
@@ -101,9 +104,7 @@ private class Reader(
         i++
         val code = digits.toInt(16)
         if (code > 0x10FFFF || code in 0xD800..0xDFFF) return reportNull(SexpErrorKind.BadEscape, escapeStart, i)
-        if (code < 0x10000) return code.toChar().toString()
-        val v = code - 0x10000
-        return charArrayOf((0xD800 + (v shr 10)).toChar(), (0xDC00 + (v and 0x3FF)).toChar()).concatToString()
+        return code.toCodePoint()
     }
 
     private fun report(
