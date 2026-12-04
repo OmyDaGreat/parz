@@ -57,3 +57,6 @@ kotlin {
         optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
     }
 }
+
+tasks.withType<org.jmailen.gradle.kotlinter.tasks.LintTask>().configureEach { exclude(ktlintUnparseable) }
+tasks.withType<org.jmailen.gradle.kotlinter.tasks.FormatTask>().configureEach { exclude(ktlintUnparseable) }

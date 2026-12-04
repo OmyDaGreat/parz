@@ -26,7 +26,7 @@ How a schema is written as text is covered in link:../syntax/Spec.adoc[the synta
 
 |string
 |`maxLen`: a positive length, unbounded by default
-|a Unicode string at most `maxLen` long, counted in UTF-16 code units
+|a Unicode string at most `maxLen` long, counted in Unicode code points
 
 |decimal
 |`min`, `max`, `scale`, `rounding`, `overflow` (see <<decimals>>)

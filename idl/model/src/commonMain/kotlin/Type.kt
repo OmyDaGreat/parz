@@ -74,10 +74,10 @@ sealed interface Type {
         }
 
         /**
-         * A string type. Max length is defined, as the JVM defines it, through UTF-16 length.
+         * A string type. Its length is counted in Unicode code points, so a character above U+FFFF counts once.
          */
         data class Str(
-            val maxLen: Long = Long.MAX_VALUE, // TODO: Explore other length definition options (like code points)
+            val maxLen: Long = Long.MAX_VALUE,
         ) : Primitive {
             override val kind = "string"
 

@@ -103,12 +103,12 @@ private fun Sexp.flatWidth(limit: Int): Int =
         }
 
         is Sexp.Str -> {
-            buildString { value.forEachCodePoint { appendEscaped(it) } }.length + 2
+            buildString { value.forEachCodePoint(::appendEscaped) }.length + 2
         }
 
         is Sexp.List -> {
             var total = 1
-            for ([n, item] in items.withIndex()) {
+            items.forEachIndexed { n, item ->
                 if (n > 0) total++
                 total += item.flatWidth(limit - total)
                 if (total > limit) return total

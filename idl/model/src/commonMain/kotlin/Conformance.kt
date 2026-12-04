@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import kotlin.text.unicode.codePointCount
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Reason.DanglingId
@@ -255,7 +256,8 @@ fun Type.checkInto(
 
         is Type.Primitive.Str -> {
             expect<Value.Str>(kind, v, path) {
-                if (it.v.length > maxLen) mismatch(path, TooLong(maxLen, it.v.length.toLong()))
+                val length = it.v.codePointCount(0, it.v.length)
+                if (length > maxLen) mismatch(path, TooLong(maxLen, length.toLong()))
             }
         }
 
@@ -338,12 +340,12 @@ private fun Decl.Variant.checkInto(
     v: Value,
     schema: Schema,
     path: List<Segment>,
-) = expect<Value.Variant>("variant", v, path) { variant ->
-    val member = members.find { it.name == variant.name }
+) = expect<Value.Variant>("variant", v, path) { (val name, val payload) ->
+    val member = members.find { it.name == name }
     if (member == null) {
-        mismatch(path, UnknownMember(variant.name))
+        mismatch(path, UnknownMember(name))
     } else {
-        checkFields(member.payload, variant.payload, schema, path + Segment.Member(member.name))
+        checkFields(member.payload, payload, schema, path + Segment.Member(member.name))
     }
 }
 
@@ -354,10 +356,10 @@ private fun checkFields(
     schema: Schema,
     path: List<Segment>,
 ) {
-    declared.forEach { field ->
-        val fieldPath = path + Segment.Field(field.name)
-        val value = actual[field.name]
-        if (value != null) field.type.checkInto(value, schema, fieldPath) else mismatch(fieldPath, MissingField(field.name))
+    declared.forEach { (val name, val type) ->
+        val fieldPath = path + Segment.Field(name)
+        val value = actual[name]
+        if (value != null) type.checkInto(value, schema, fieldPath) else mismatch(fieldPath, MissingField(name))
     }
     val names = declared.mapTo(HashSet()) { it.name }
     actual.keys.filter { it !in names }.forEach { mismatch(path + Segment.Field(it), ExtraField(it)) }
@@ -422,9 +424,9 @@ private fun walk(
         }
 
         is Type.Collection.Map -> {
-            (value as Value.Map).entries.forEach { (k, v) ->
-                walk(k, type.keys, schema, path + Segment.Key(k), visit)
-                walk(v, type.values, schema, path + Segment.Entry(k), visit)
+            (value as Value.Map).entries.forEach { (val key, val value) ->
+                walk(key, type.keys, schema, path + Segment.Key(key), visit)
+                walk(value, type.values, schema, path + Segment.Entry(key), visit)
             }
         }
 
@@ -432,15 +434,17 @@ private fun walk(
             when (val resolved = schema.resolve(type)) {
                 is Resolved.Record -> {
                     val fields = (value as Value.Record).fields
-                    resolved.decl.fields.forEach { walk(fields.getValue(it.name), it.type, schema, path + Segment.Field(it.name), visit) }
+                    resolved.decl.fields.forEach { (val name, val type) ->
+                        walk(fields.getValue(name), type, schema, path + Segment.Field(name), visit)
+                    }
                 }
 
                 is Resolved.Variant -> {
-                    val variant = value as Value.Variant
-                    val member = resolved.decl.members.first { it.name == variant.name }
-                    val memberPath = path + Segment.Member(member.name)
-                    member.payload.forEach {
-                        walk(variant.payload.getValue(it.name), it.type, schema, memberPath + Segment.Field(it.name), visit)
+                    (val vName = name, val vPayload = payload) = value as Value.Variant
+                    (val mName = name, val mPayload = payload) = resolved.decl.members.first { it.name == vName }
+                    val memberPath = path + Segment.Member(mName)
+                    mPayload.forEach { (val name, val type) ->
+                        walk(vPayload.getValue(name), type, schema, memberPath + Segment.Field(name), visit)
                     }
                 }
 

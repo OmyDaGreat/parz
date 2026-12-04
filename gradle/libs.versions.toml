@@ -35,4 +35,3 @@ jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrai
 
 [bundles]
 jline = ["jline-reader", "jline-terminal-jni"]
-
