@@ -27,7 +27,7 @@ fun SchemaSyntax.accept(existing: List<Decl>): List<Pair<DeclSyntax, Decl>> {
     while (true) {
         val problems = validate(existing + pending.map { it.second })
         val rejectedLoop =
-            pending.filter { (_, decl) ->
+            pending.filter { [_, decl] ->
                 problems.diagnostics.any {
                     it.kind.severity == Severity.ERROR &&
                         (it.kind.decl === decl || (it.kind as? SchemaIssueKind.CyclicType)?.path?.contains(decl.name) == true)
@@ -144,7 +144,6 @@ internal fun TypeSyntax.find(name: String): SourceSpan? =
         is TypeSyntax.Seq -> inner.find(name)
         is TypeSyntax.Map -> key.find(name) ?: value.find(name)
         is TypeSyntax.Table -> inner.find(name)
-        else -> null
     }
 
 /**

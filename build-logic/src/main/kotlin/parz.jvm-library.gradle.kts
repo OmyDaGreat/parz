@@ -1,6 +1,6 @@
 plugins {
     id("org.jetbrains.kotlin.jvm")
-    id("org.jmailen.kotlinter")
+    id("parz.ktlint")
     id("parz.docs")
 }
 
@@ -22,6 +22,3 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
-
-tasks.withType<org.jmailen.gradle.kotlinter.tasks.LintTask>().configureEach { exclude(ktlintUnparseable) }
-tasks.withType<org.jmailen.gradle.kotlinter.tasks.FormatTask>().configureEach { exclude(ktlintUnparseable) }

@@ -1,7 +1,6 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import kotlin.text.unicode.codePointCount
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Reason.DanglingId
@@ -18,6 +17,7 @@ import xyz.malefic.parz.idl.model.Reason.MissingTable
 import xyz.malefic.parz.idl.model.Reason.UnknownMember
 import xyz.malefic.parz.idl.model.Reason.WrongKind
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
+import kotlin.text.unicode.codePointCount
 
 /**
  * A mismatch between a type and a value.

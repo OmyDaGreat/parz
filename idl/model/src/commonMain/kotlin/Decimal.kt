@@ -38,29 +38,51 @@ fun Value.Decimal.rescale(
     val even = (quotient % 2).isZero()
     val away =
         when (rounding) {
-            Rounding.FLOOR -> signedUnit < 0
+            Rounding.FLOOR -> {
+                signedUnit < 0
+            }
 
-            Rounding.CEILING -> signedUnit > 0
+            Rounding.CEILING -> {
+                signedUnit > 0
+            }
 
-            Rounding.AWAY_FROM_ZERO -> true
+            Rounding.AWAY_FROM_ZERO -> {
+                true
+            }
 
-            Rounding.TOWARDS_ZERO -> false
+            Rounding.TOWARDS_ZERO -> {
+                false
+            }
 
-            Rounding.ROUND_HALF_AWAY_FROM_ZERO -> half >= 0
+            Rounding.ROUND_HALF_AWAY_FROM_ZERO -> {
+                half >= 0
+            }
 
-            Rounding.ROUND_HALF_TOWARDS_ZERO -> half > 0
+            Rounding.ROUND_HALF_TOWARDS_ZERO -> {
+                half > 0
+            }
 
-            Rounding.ROUND_HALF_CEILING -> half > 0 || (half == 0 && signedUnit > 0)
+            Rounding.ROUND_HALF_CEILING -> {
+                half > 0 || (half == 0 && signedUnit > 0)
+            }
 
-            Rounding.ROUND_HALF_FLOOR -> half > 0 || (half == 0 && signedUnit < 0)
+            Rounding.ROUND_HALF_FLOOR -> {
+                half > 0 || (half == 0 && signedUnit < 0)
+            }
 
-            Rounding.ROUND_HALF_TO_EVEN -> half > 0 || (half == 0 && !even)
+            Rounding.ROUND_HALF_TO_EVEN -> {
+                half > 0 || (half == 0 && !even)
+            }
 
-            Rounding.ROUND_HALF_TO_ODD -> half > 0 || (half == 0 && even)
+            Rounding.ROUND_HALF_TO_ODD -> {
+                half > 0 || (half == 0 && even)
+            }
 
-            PROHIBITED -> throw ArithmeticException(
-                "Rounding prohibited: $this is inexact at scale $newScale",
-            )
+            PROHIBITED -> {
+                throw ArithmeticException(
+                    "Rounding prohibited: $this is inexact at scale $newScale",
+                )
+            }
         }
 
     return Value.Decimal(if (away) quotient + signedUnit else quotient, newScale)

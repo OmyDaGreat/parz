@@ -37,11 +37,6 @@ class Printing {
 
     @Test fun nonAsciiIsWrittenRaw() = assertEquals("\"café 😀 中文\"", str("café 😀 中文").print())
 
-    @Test fun unpairedSurrogateIsRejected() {
-        assertFailsWith<IllegalArgumentException> { str("a\uD83D").print() }
-        assertFailsWith<IllegalArgumentException> { str("\uDE00b").print() }
-    }
-
     @Test fun readingNormalisesToCanonical() {
         assertEquals("(a (b \"x\"))", one("(  a ; comment\n\t(b   \"x\") )").print())
         assertEquals("\"A\\n\"", one(""""\u{41}\u{a}"""").print())

@@ -1,7 +1,7 @@
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
-    id("org.jmailen.kotlinter")
+    id("parz.ktlint")
     id("parz.docs")
 }
 
@@ -57,6 +57,3 @@ kotlin {
         optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
     }
 }
-
-tasks.withType<org.jmailen.gradle.kotlinter.tasks.LintTask>().configureEach { exclude(ktlintUnparseable) }
-tasks.withType<org.jmailen.gradle.kotlinter.tasks.FormatTask>().configureEach { exclude(ktlintUnparseable) }
