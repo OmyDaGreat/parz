@@ -19,14 +19,14 @@ sealed interface Type {
          * A void type. Analogous to [Unit].
          */
         data object Void : Primitive {
-            override val kind = "void"
+            override val kind get() = "void"
         }
 
         /**
          * A boolean type.
          */
         data object Bool : Primitive {
-            override val kind = "bool"
+            override val kind get() = "bool"
         }
 
         /**
@@ -36,7 +36,7 @@ sealed interface Type {
         data class Id(
             val target: String,
         ) : Primitive {
-            override val kind = "id"
+            override val kind get() = "id"
         }
 
         /**
@@ -60,7 +60,7 @@ sealed interface Type {
              */
             constructor(range: ClosedRange<Long>) : this(range.start, range.endInclusive)
 
-            override val kind = "bytes"
+            override val kind get() = "bytes"
 
             /**
              * Whether this is a bytes type with an exact length.
@@ -79,7 +79,7 @@ sealed interface Type {
         data class Str(
             val maxLen: Long = Long.MAX_VALUE,
         ) : Primitive {
-            override val kind = "string"
+            override val kind get() = "string"
 
             init {
                 requireShape(NonPositiveLength.check(maxLen))
@@ -98,7 +98,7 @@ sealed interface Type {
             val rounding: Rounding = Rounding.TOWARDS_ZERO,
             val overflow: Overflow = Overflow.ERROR,
         ) : Primitive {
-            override val kind = "decimal"
+            override val kind get() = "decimal"
 
             init {
                 requireShape(EmptyRange.check(min, max))
@@ -202,7 +202,7 @@ sealed interface Type {
         data class Option(
             val inner: Type,
         ) : Collection {
-            override val kind = "option"
+            override val kind get() = "option"
         }
 
         /**
@@ -212,7 +212,7 @@ sealed interface Type {
         data class Seq(
             val inner: Type,
         ) : Collection {
-            override val kind = "seq"
+            override val kind get() = "seq"
         }
 
         /**
@@ -224,7 +224,7 @@ sealed interface Type {
             val keys: Type,
             val values: Type,
         ) : Collection {
-            override val kind = "map"
+            override val kind get() = "map"
         }
 
         /**
@@ -234,13 +234,13 @@ sealed interface Type {
         data class Table(
             val inner: Type,
         ) : Collection {
-            override val kind = "table"
+            override val kind get() = "table"
         }
     }
 
     data class Ref(
         val name: String,
     ) : Type {
-        override val kind = "ref"
+        override val kind get() = "ref"
     }
 }

@@ -8,14 +8,14 @@ import kotlin.test.assertTrue
 class Collecting {
     @Test
     fun keepsValueAndDiagnosticsInOrder() {
-        val result =
+        (val value, val diagnostics) =
             collecting<Int, String> {
                 contextOf<Sink<String>>().report("first")
                 contextOf<Sink<String>>().report("second")
                 42
             }
-        assertEquals(42, result.value)
-        assertEquals(listOf("first", "second"), result.diagnostics)
+        assertEquals(42, value)
+        assertEquals(listOf("first", "second"), diagnostics)
     }
 
     @Test
@@ -26,9 +26,9 @@ class Collecting {
 
     @Test
     fun errorsIsCheckedUnit() {
-        val errors: Errors<String> = collecting { contextOf<Sink<String>>().report("problem") }
-        assertEquals(Unit, errors.value)
-        assertEquals(listOf("problem"), errors.diagnostics)
+        (val value, val diagnostics) = collecting<Unit, String> { contextOf<Sink<String>>().report("problem") }
+        assertEquals(Unit, value)
+        assertEquals(listOf("problem"), diagnostics)
     }
 
     @Test

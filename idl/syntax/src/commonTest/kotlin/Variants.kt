@@ -56,9 +56,9 @@ class Variants {
     @Test
     fun emptyParentheses() {
         val source = "variant V { a(), b }"
-        val error = error(source)
-        assertEquals(EmptyPayload("a"), error.kind)
-        assertEquals(source.span("(").start, error.span?.start)
+        (val kind, val span) = error(source)
+        assertEquals(EmptyPayload("a"), kind)
+        assertEquals(source.span("(").start, span?.start)
     }
 
     @Test
@@ -91,21 +91,21 @@ class Variants {
     @Test
     fun enumIsVariantMarkedAsEnum() {
         val source = "enum Status { pending, settled = 5, closed }"
-        val status = decl<DeclSyntax.Variant>(source)
-        assertTrue(status.isEnum)
-        assertEquals(source.span("enum Status"), status.span)
-        assertEquals(listOf("pending", "settled", "closed"), status.members.map { it.name })
-        assertEquals(listOf(0, 5, 6), status.members.map { it.tag })
+        (val span, val members, val isEnum) = decl<DeclSyntax.Variant>(source)
+        assertTrue(isEnum)
+        assertEquals(source.span("enum Status"), span)
+        assertEquals(listOf("pending", "settled", "closed"), members.map { it.name })
+        assertEquals(listOf(0, 5, 6), members.map { it.tag })
     }
 
     @Test
     fun enumWithFieldsStillParses() {
         // Rejected when lowered to the model (see Lowering), not by the parser.
-        val status = decl<DeclSyntax.Variant>("enum Status { pending(since: string) }")
-        assertTrue(status.isEnum)
+        (val members, val isEnum) = decl<DeclSyntax.Variant>("enum Status { pending(since: string) }")
+        assertTrue(isEnum)
         assertEquals(
             listOf("since"),
-            status.members
+            members
                 .single()
                 .payload
                 .map { it.name },

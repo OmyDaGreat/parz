@@ -59,11 +59,29 @@ private fun checkFieldDecls(
  */
 private fun Type.mapKeys(): List<Type> =
     when (this) {
-        is Type.Collection.Map -> listOf(keys) + keys.mapKeys() + values.mapKeys()
-        is Type.Collection.Option -> inner.mapKeys()
-        is Type.Collection.Seq -> inner.mapKeys()
-        is Type.Collection.Table -> inner.mapKeys()
-        else -> emptyList()
+        is Type.Collection.Map -> {
+            buildList {
+                addAll(listOf(keys))
+                addAll(keys.mapKeys())
+                addAll(values.mapKeys())
+            }
+        }
+
+        is Type.Collection.Option -> {
+            inner.mapKeys()
+        }
+
+        is Type.Collection.Seq -> {
+            inner.mapKeys()
+        }
+
+        is Type.Collection.Table -> {
+            inner.mapKeys()
+        }
+
+        else -> {
+            emptyList()
+        }
     }
 
 /**

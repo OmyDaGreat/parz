@@ -19,6 +19,7 @@ import kotlin.test.assertFailsWith
  * Shape errors: problems a single declaration or type has on its own, checked on construction.
  */
 class Shape {
+    @Suppress("KotlinMisorderedAssertEqualsArguments")
     @Test
     fun checks() {
         assertEquals(listOf(EmptyRecord), EmptyRecord.check(emptyList<Field>()))

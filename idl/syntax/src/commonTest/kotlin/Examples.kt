@@ -43,13 +43,14 @@ class Examples {
                     ),
                 ),
             ),
-            parseSource(
-                """
-                record Payment { amount: decimal(9, 2), status: Status }
-                enum Status { pending, settled = 5 }
-                type Payments = seq<Payment>
-                """.trimIndent(),
-            ).value,
+            SchemaSyntax
+                .parse(
+                    """
+                    record Payment { amount: decimal(9, 2), status: Status }
+                    enum Status { pending, settled = 5 }
+                    type Payments = seq<Payment>
+                    """.trimIndent(),
+                ).value,
         )
     }
 }

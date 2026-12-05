@@ -56,7 +56,7 @@ Currently, you can describe your types through the IDL and check values against 
 
 * Create a compiler converting your language's typedefs into the link:idl/model/src/commonMain/kotlin/Type.kt[Type.kt] types.
 * Declare records, variants and aliases in a link:idl/model/src/commonMain/kotlin/Schema.kt[Schema].
-* Parse schema text with `parseSource(source)` from `idl-syntax`, which returns the syntax tree for the schema.
+* Parse schema text with `SchemaSyntax.parse(source)` from `idl-syntax`, which returns the syntax tree for the schema.
 ** Refer to link:tooling/cli/src/main/kotlin/[tooling/cli] for a basic implementation of a schema parser (specifically for text-based implementations).
 
 === CLI

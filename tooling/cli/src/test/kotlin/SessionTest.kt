@@ -62,7 +62,7 @@ class SessionTest {
         assertContains(
             session.decls
                 .getValue("A")
-                .first
+                .syntax
                 .pretty(),
             "x: bool",
         )

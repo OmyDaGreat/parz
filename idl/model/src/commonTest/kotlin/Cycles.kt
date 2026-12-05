@@ -24,13 +24,13 @@ class Cycles {
     private fun record(
         name: String,
         vararg fields: Pair<String, Type>,
-    ) = Decl.Record(name, fields.map { Field(it.first, it.second) })
+    ) = Decl.Record(name, fields.map { [field, type] -> Field(field, type) })
 
     private fun member(
         name: String,
         tag: Int,
         vararg fields: Pair<String, Type>,
-    ) = Member(name, tag, fields.map { Field(it.first, it.second) })
+    ) = Member(name, tag, fields.map { [field, type] -> Field(field, type) })
 
     @Test
     fun variantWithBaseCase() =

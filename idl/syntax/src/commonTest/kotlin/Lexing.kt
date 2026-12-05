@@ -14,8 +14,8 @@ class Lexing {
 
     @Test
     fun wordsNumbersAndSymbols() {
-        val result = tokens("record A_1 { x: 12 }")
-        assertEquals(emptyList(), result.diagnostics)
+        (val value, val diagnostics) = tokens("record A_1 { x: 12 }")
+        assertEquals(emptyList(), diagnostics)
         assertEquals(
             listOf(
                 Token.Word("record", SourceSpan(0, 6)),
@@ -27,7 +27,7 @@ class Lexing {
                 Token.Symbol('}', SourceSpan(19, 20)),
                 Token.EOF(20),
             ),
-            result.value,
+            value,
         )
     }
 
@@ -58,9 +58,9 @@ class Lexing {
 
     @Test
     fun unexpectedCharacterIsReportedAndSkipped() {
-        val result = tokens("a @ b")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter('@'.toCodePoint()), SourceSpan(2, 3))), result.diagnostics)
-        assertEquals(listOf("a", "b"), result.value.filterIsInstance<Token.Word>().map { it.text })
+        (val value, val diagnostics) = tokens("a @ b")
+        assertEquals(listOf(Diagnostic(UnexpectedCharacter('@'.toCodePoint()), SourceSpan(2, 3))), diagnostics)
+        assertEquals(listOf("a", "b"), value.filterIsInstance<Token.Word>().map { it.text })
     }
 
     @Test
@@ -71,11 +71,11 @@ class Lexing {
 
     @Test
     fun lettersAboveBmpFormWords() {
-        val result = tokens("𝑥 a𝑦1")
-        assertEquals(emptyList(), result.diagnostics)
+        (val value, val diagnostics) = tokens("𝑥 a𝑦1")
+        assertEquals(emptyList(), diagnostics)
         assertEquals(
             listOf(Token.Word("𝑥", SourceSpan(0, 2)), Token.Word("a𝑦1", SourceSpan(3, 7))),
-            result.value.filterIsInstance<Token.Word>(),
+            value.filterIsInstance<Token.Word>(),
         )
     }
 

@@ -21,18 +21,18 @@ import xyz.malefic.parz.idl.model.rescale
 /**
  * Strictly decodes a given string into a value. Either returns a value or diagnostics.
  */
-fun decodeString(
+companion fun Value.decode(
     text: String,
     type: Type,
     schema: Schema = Schema.EMPTY,
-) = decodeStringLenient(text, type, schema).let {
+) = decodeLenient(text, type, schema).let {
     if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
 }
 
 /**
  * Leniently decodes a given string into a value. Returns a value w/ diagnostics when the only problems are recoverable read errors.
  */
-fun decodeStringLenient(
+companion fun Value.decodeLenient(
     text: String,
     type: Type,
     schema: Schema = Schema.EMPTY,
@@ -199,24 +199,24 @@ private fun decodeVariant(
             is Sexp.List -> sexp.items.firstOrNull() as? Sexp.Atom
             is Sexp.Str -> null
         } ?: return sexp.fail(CodecErrorKind.Expected("a member of ${decl.name}"))
-    val member = decl.members.find { it.name == head.text } ?: return head.fail(CodecErrorKind.UnknownMember(head.text))
+    (val name, val payload) = decl.members.find { it.name == head.text } ?: return head.fail(CodecErrorKind.UnknownMember(head.text))
     return when {
-        member.payload.isEmpty() && sexp is Sexp.Atom -> {
-            Value.Variant(member.name)
+        payload.isEmpty() && sexp is Sexp.Atom -> {
+            Value.Variant(name)
         }
 
-        member.payload.isNotEmpty() && sexp is Sexp.List -> {
-            decodeFields(sexp, sexp.items.drop(1), member.payload, schema)?.let {
-                Value.Variant(member.name, it)
+        payload.isNotEmpty() && sexp is Sexp.List -> {
+            decodeFields(sexp, sexp.items.drop(1), payload, schema)?.let {
+                Value.Variant(name, it)
             }
         }
 
-        member.payload.isEmpty() -> {
-            sexp.fail(CodecErrorKind.Expected("'${member.name}' without fields"))
+        payload.isEmpty() -> {
+            sexp.fail(CodecErrorKind.Expected("'$name' without fields"))
         }
 
         else -> {
-            sexp.fail(CodecErrorKind.Expected("(${member.name} (field value) ...)"))
+            sexp.fail(CodecErrorKind.Expected("($name (field value) ...)"))
         }
     }
 }

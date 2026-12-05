@@ -14,7 +14,6 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedOption
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
@@ -100,27 +99,27 @@ class Types {
     @Test
     fun precisionOutOfRange() {
         val source = "type T = decimal(39, 0)"
-        val error = error(source)
-        assertEquals(PrecisionOutOfRange(int(39)), error.kind)
-        assertEquals(source.span("39"), error.span)
+        (val kind, val span) = error(source)
+        assertEquals(PrecisionOutOfRange(int(39)), kind)
+        assertEquals(source.span("39"), span)
     }
 
     @Test
     fun emptyRange() {
         val source = "type T = decimal(5..1, 0)"
-        val error = error(source)
-        assertEquals(InvalidType(EmptyRange(int(5), int(1))), error.kind)
-        assertEquals("IDL124", error.kind.code)
-        assertEquals(source.span("5").start, error.span?.start)
+        (val kind, val span) = error(source)
+        assertEquals(InvalidType(EmptyRange(int(5), int(1))), kind)
+        assertEquals("IDL124", kind.code)
+        assertEquals(source.span("5").start, span?.start)
     }
 
     @Test
     fun nonPositiveLength() {
         val source = "type T = string(0)"
-        val error = error(source)
-        assertEquals(InvalidType(NonPositiveLength(0)), error.kind)
-        assertEquals("IDL125", error.kind.code)
-        assertEquals(source.span("0"), error.span)
+        (val kind, val span) = error(source)
+        assertEquals(InvalidType(NonPositiveLength(0)), kind)
+        assertEquals("IDL125", kind.code)
+        assertEquals(source.span("0"), span)
     }
 
     @Test
@@ -132,12 +131,12 @@ class Types {
     @Test
     fun unknownRounding() {
         val source = "type T = decimal(9, 2, banana)"
-        val error = error(source)
+        (val kind, val span) = error(source)
         assertEquals(
             ExpectedOption(Rounding.entries.map { it.name } + Overflow.entries.map { it.name }, "banana"),
-            error.kind,
+            kind,
         )
-        assertEquals(source.span("banana"), error.span)
+        assertEquals(source.span("banana"), span)
     }
 
     @Test
@@ -179,9 +178,9 @@ class Types {
     fun inlineDecls() {
         listOf("record", "variant", "enum", "type").forEach { keyword ->
             val source = "type T = $keyword"
-            val error = error(source)
-            assertEquals(InlineDecl(keyword), error.kind)
-            assertEquals(SourceSpan(9, 9 + keyword.length), error.span)
+            (val kind, val span) = error(source)
+            assertEquals(InlineDecl(keyword), kind)
+            assertEquals(SourceSpan(9, 9 + keyword.length), span)
         }
     }
 }

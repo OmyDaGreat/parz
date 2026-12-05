@@ -9,25 +9,25 @@ sealed interface Value {
     val kind: String
 
     data object Void : Value {
-        override val kind = "void"
+        override val kind get() = "void"
     }
 
     data class Bool(
         val v: Boolean,
     ) : Value {
-        override val kind = "bool"
+        override val kind get() = "bool"
     }
 
     data class Id(
         val index: Int,
     ) : Value {
-        override val kind = "id"
+        override val kind get() = "id"
     }
 
     class Bytes(
         bytes: ByteArray,
     ) : Value {
-        override val kind = "bytes"
+        override val kind get() = "bytes"
         private val data = bytes.copyOf()
 
         fun toByteArray() = data.copyOf()
@@ -46,36 +46,36 @@ sealed interface Value {
     data class Str(
         val v: String,
     ) : Value {
-        override val kind = "string"
+        override val kind get() = "string"
     }
 
     data class Decimal(
         val unscaled: BigInteger,
         val scale: Int,
     ) : Value {
-        override val kind = "decimal"
+        override val kind get() = "decimal"
     }
 
     data object None : Value {
-        override val kind = "none"
+        override val kind get() = "none"
     }
 
     data class Some(
         val v: Value,
     ) : Value {
-        override val kind = "some"
+        override val kind get() = "some"
     }
 
     data class Seq(
         val items: List<Value>,
     ) : Value {
-        override val kind = "seq"
+        override val kind get() = "seq"
     }
 
     data class Map(
         val entries: kotlin.collections.Map<Value, Value>,
     ) : Value {
-        override val kind = "map"
+        override val kind get() = "map"
     }
 
     typealias Fields = kotlin.collections.Map<String, Value>
@@ -83,13 +83,13 @@ sealed interface Value {
     data class Record(
         val fields: Fields,
     ) : Value {
-        override val kind = "record"
+        override val kind get() = "record"
     }
 
     data class Variant(
         val name: String,
         val payload: Fields = emptyMap(),
     ) : Value {
-        override val kind = "variant"
+        override val kind get() = "variant"
     }
 }

@@ -76,6 +76,7 @@ class UnknownTypes {
         )
     }
 
+    @Suppress("KotlinMisorderedAssertEqualsArguments")
     @Test
     fun refs() {
         assertEquals(setOf("A"), Type.Ref("A").refs())

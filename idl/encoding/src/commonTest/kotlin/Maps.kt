@@ -34,7 +34,7 @@ class Maps {
     private fun encodedMap(
         value: Value,
         type: Type,
-    ) = encodeToString(value, type, schema)
+    ) = Value.encodeToString(value, type, schema)
 
     /** The keys of [value] in the order they're encoded, decoded back to values. */
     private fun keyOrderOf(
@@ -42,7 +42,7 @@ class Maps {
         type: Map,
     ): List<Value> =
         (encode(value, type, schema) as Sexp.List).items.map { entry ->
-            val (key, diagnostics) = collecting { decode((entry as Sexp.List).items[0], type.keys, schema) }
+            (val key = value, val diagnostics) = collecting { decode((entry as Sexp.List).items[0], type.keys, schema) }
             assertEquals(emptyList(), diagnostics)
             key!!
         }
@@ -119,7 +119,7 @@ class Maps {
 
     @Test fun decodingAcceptsAnyOrderAndReencodesCanonically() {
         val type = Map(Type.Ref("Level"), Bool)
-        val (value, diagnostics) = decodeString("((low true) (high false) (mid true))", type, schema)
+        val (value, diagnostics) = Value.decode("((low true) (high false) (mid true))", type, schema)
         assertEquals(emptyList(), diagnostics)
         assertEquals("((high false) (mid true) (low true))", encodedMap(value!!, type))
     }

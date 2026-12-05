@@ -6,7 +6,6 @@ import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.ShapeErrorKind
-import xyz.malefic.parz.idl.model.ShapeErrorKind.Companion.reportAt
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyName
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
@@ -17,6 +16,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
+import xyz.malefic.parz.idl.model.reportAt
 
 interface PrettySyntax {
     val span: SourceSpan
@@ -57,7 +57,7 @@ sealed interface TypeSyntax : PrettySyntax {
                             type.rounding.takeIf { it != Rounding.TOWARDS_ZERO },
                             type.overflow.takeIf { it != Decimal.Overflow.ERROR },
                         ).map { it.name.lowercase() }
-                    val shorthand = shorthandIntegerMap[type.min to type.max].takeIf { type.scale == 0 }
+                    val shorthand = shorthandIntegerMap[Bounds(type.min, type.max)].takeIf { type.scale == 0 }
                     val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == type.max }.takeIf { type.min == -type.max }
                     val trailing = options.joinToString("") { ", $it" }
                     when {
@@ -168,7 +168,7 @@ sealed interface DeclSyntax : PrettySyntax {
         override fun toDecl(): Decl.Record? {
             var ok = EmptyName.check(name).reportAt(span)
             ok = EmptyRecord.check(fields).reportAt(span) && ok
-            for ((name, span) in fields) ok = EmptyName.check(name).reportAt(span) && ok
+            for ((val name, val span) in fields) ok = EmptyName.check(name).reportAt(span) && ok
             return if (ok) Decl.Record(name, fields.map { it.toField() }) else null
         }
     }

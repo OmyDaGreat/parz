@@ -14,13 +14,14 @@ import xyz.malefic.parz.idl.model.Type.Collection.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 /**
- * What [decodeString] reports for input that doesn't match the type, and where.
+ * What [Value.decode] reports for input that doesn't match the type, and where.
  */
 class DecodeErrors {
     /**
@@ -67,7 +68,7 @@ class DecodeErrors {
             "\"pending\"" to status,
             "()" to status,
             "((failed))" to status,
-        ).forEach { (text, type) -> expected(text, type) }
+        ).forEach { [text, type] -> expected(text, type) }
     }
 
     @Test fun malformedDecimals() {
@@ -179,12 +180,12 @@ class DecodeErrors {
     @Test fun moreThanOneValue() = assertEquals(listOf(ExpectedOneValue(2)), decodeErrors("1 2", money).map { it.kind })
 
     @Test fun readErrorsArePassedThrough() {
-        assertEquals(listOf("IDL204"), codes(decodeString("\"a\\qb\"", Str()).diagnostics))
-        assertEquals(listOf("IDL201", "IDL216"), codes(decodeString(")", money).diagnostics))
+        assertEquals(listOf("IDL204"), codes(Value.decode("\"a\\qb\"", Str()).diagnostics))
+        assertEquals(listOf("IDL201", "IDL216"), codes(Value.decode(")", money).diagnostics))
     }
 
     @Test fun truncatedInputIsAnError() {
-        val (value, diagnostics) = decodeString("((amount 1) (note none)", line, shop)
+        val (value, diagnostics) = Value.decode("((amount 1) (note none)", line, shop)
         assertEquals(listOf("IDL202"), codes(diagnostics))
         assertNull(value)
     }

@@ -53,7 +53,12 @@ kotlin {
     }
 
     compilerOptions {
-        freeCompilerArgs.add("-Xreturn-value-checker=full")
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xstrict-equality-for-structural-classes",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xname-based-destructuring=name-mismatch",
+        )
         optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
     }
 }

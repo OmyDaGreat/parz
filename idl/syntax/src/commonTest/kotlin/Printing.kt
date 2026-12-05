@@ -10,7 +10,7 @@ class Printing {
     private fun assertRoundTrips(source: String) {
         val first = parsed(source)
         val printed = first.pretty()
-        val (second, errors) = parseSource(printed)
+        (val second = value, val errors = diagnostics) = SchemaSyntax.parse(printed)
         assertEquals(emptyList(), errors, "pretty output does not parse:\n$printed")
         assertEquals(lower(first).value, lower(second).value, "pretty output means something else:\n$printed")
     }

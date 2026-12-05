@@ -20,16 +20,16 @@ import kotlin.test.assertEquals
 class Lowering {
     @Test
     fun record() {
-        val result = lowered("record A { x: bool, y: seq<B> }")
-        assertEquals(emptyList(), result.diagnostics)
-        assertEquals(listOf(Decl.Record("A", listOf(Field("x", Bool), Field("y", Seq(Type.Ref("B")))))), result.value)
+        (val value, val diagnostics) = lowered("record A { x: bool, y: seq<B> }")
+        assertEquals(emptyList(), diagnostics)
+        assertEquals(listOf(Decl.Record("A", listOf(Field("x", Bool), Field("y", Seq(Type.Ref("B")))))), value)
     }
 
     @Test
     fun variant() {
-        val result = lowered("variant V { a(x: bool), b = 4 }")
-        assertEquals(emptyList(), result.diagnostics)
-        assertEquals(listOf(Decl.Variant("V", listOf(Member("a", 0, listOf(Field("x", Bool))), Member("b", 4)))), result.value)
+        (val value, val diagnostics) = lowered("variant V { a(x: bool), b = 4 }")
+        assertEquals(emptyList(), diagnostics)
+        assertEquals(listOf(Decl.Variant("V", listOf(Member("a", 0, listOf(Field("x", Bool))), Member("b", 4)))), value)
     }
 
     @Test
@@ -42,27 +42,27 @@ class Lowering {
     @Test
     fun emptyRecord() {
         val source = "record A {}"
-        val result = lowered(source)
-        assertEquals(listOf(null), result.value)
-        assertEquals(listOf(Diagnostic(EmptyRecord, source.span("record A"))), result.diagnostics)
+        (val value, val diagnostics) = lowered(source)
+        assertEquals(listOf(null), value)
+        assertEquals(listOf(Diagnostic(EmptyRecord, source.span("record A"))), diagnostics)
     }
 
     @Test
     fun emptyVariant() {
         val source = "enum E {}"
-        val result = lowered(source)
-        assertEquals(listOf(null), result.value)
-        assertEquals(listOf(Diagnostic(EmptyVariant, source.span("enum E"))), result.diagnostics)
+        (val value, val diagnostics) = lowered(source)
+        assertEquals(listOf(null), value)
+        assertEquals(listOf(Diagnostic(EmptyVariant, source.span("enum E"))), diagnostics)
     }
 
     @Test
     fun enumWithFields() {
         val source = "enum E { b, a(x: bool) }"
-        val result = lowered(source)
-        assertEquals(listOf(null), result.value)
+        (val value, val diagnostics) = lowered(source)
+        assertEquals(listOf(null), value)
         assertEquals(
             listOf(Diagnostic(EnumPayload(Member("a", 1, listOf(Field("x", Bool)))), source.span("a"))),
-            result.diagnostics,
+            diagnostics,
         )
     }
 

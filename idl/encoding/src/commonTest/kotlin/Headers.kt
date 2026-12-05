@@ -38,7 +38,7 @@ class Headers {
         at: String?,
         id: SchemaId? = this.id,
     ): AnyDiagnostic {
-        val (value, diagnostics) = readFile(text, shop, id)
+        val (value, diagnostics) = ParzFile.read(text, shop, id)
         assertNull(value, "expected no file reading:\n$text")
         assertEquals(1, diagnostics.size, "expected one error reading:\n$text\ngot $diagnostics")
         assertEquals(at?.let { text.span(it) }, diagnostics.single().span, "span reading:\n$text")
@@ -49,16 +49,16 @@ class Headers {
         text: String,
         expected: Type.Ref? = null,
     ): Value {
-        val (file, diagnostics) = decodeFile(text, shop, id, expected)
+        val (value, diagnostics) = ParzFile.decode(text, shop, id, expected)
         assertEquals(emptyList(), diagnostics, "unexpected errors decoding:\n$text")
-        assertEquals(id, file!!.id, "id decoding:\n$text")
-        return file.value
+        assertEquals(id, value!!.id, "id decoding:\n$text")
+        return value.value
     }
 
-    @Test fun encodedFileText() = assertEquals(file(), encodeFile(lineValue(1234), line, shop, id))
+    @Test fun encodedFileText() = assertEquals(file(), ParzFile.encode(lineValue(1234), line, shop, id))
 
     @Test fun headerStaysOnOneLineWhenTheBodyWraps() {
-        val text = encodeFile(lineValue(1234, "a note"), line, shop, id, targetWidth = 10)
+        val text = ParzFile.encode(lineValue(1234, "a note"), line, shop, id, targetWidth = 10)
         assertEquals(header, text.lines().first())
         assertEquals(true, text.lines().size > 3, "body should wrap at width 10:\n$text")
         assertEquals(lineValue(1234, "a note"), decodedFile(text))
@@ -71,9 +71,9 @@ class Headers {
             failed("card", 3) to status,
             Value.Record(mapOf("lines" to Value.Seq(listOf(lineValue(100))), "status" to pending)) to order,
             dec(-5, 2) to amount,
-        ).forEach { (value, root) ->
-            assertEquals(value, decodedFile(encodeFile(value, root, shop, id)), "$value as $root")
-            assertEquals(value, decodedFile(encodeFile(value, root, shop, id), expected = root), "$value as $root, expected")
+        ).forEach { [value, root] ->
+            assertEquals(value, decodedFile(ParzFile.encode(value, root, shop, id)), "$value as $root")
+            assertEquals(value, decodedFile(ParzFile.encode(value, root, shop, id), expected = root), "$value as $root, expected")
         }
     }
 
@@ -83,36 +83,36 @@ class Headers {
     }
 
     @Test fun decodedFileCarriesTheHeader() {
-        assertEquals(DecodedFile(id, line, lineValue(1234)), decodeFile(file(), shop, id).value)
-        assertEquals(DecodedFile(id, status, pending), decodeFile(file("(parz 1 (schema shop 1) Status)", "pending"), shop).value)
+        assertEquals(DecodedFile(id, line, lineValue(1234)), ParzFile.decode(file(), shop, id).value)
+        assertEquals(DecodedFile(id, status, pending), ParzFile.decode(file("(parz 1 (schema shop 1) Status)", "pending"), shop).value)
         assertEquals(
             DecodedFile(SchemaId("other", 4), line, lineValue(1234)),
-            decodeFile(file("(parz 1 (schema other 4) Line)"), shop).value,
+            ParzFile.decode(file("(parz 1 (schema other 4) Line)"), shop).value,
         )
     }
 
-    @Test fun decodedFileRootIsTheExpectedRoot() = assertEquals(line, decodeFile(file(), shop, id, expected = line).value!!.root)
+    @Test fun decodedFileRootIsTheExpectedRoot() = assertEquals(line, ParzFile.decode(file(), shop, id, expected = line).value!!.root)
 
     @Test fun wrongRootType() {
         val text = file()
-        val (value, diagnostics) = decodeFile(text, shop, id, expected = order)
+        val (value, diagnostics) = ParzFile.decode(text, shop, id, expected = order)
         assertNull(value)
         assertEquals(listOf(WrongRootType("Order", "Line")), diagnostics.map { it.kind })
         assertEquals(text.span("Line"), diagnostics.single().span)
     }
 
     @Test fun readFileKeepsTheRawBody() {
-        val (file, diagnostics) = readFile(file(body = "a (b c) \"d\""), shop, id)
+        val (value, diagnostics) = ParzFile.read(file(body = "a (b c) \"d\""), shop, id)
         assertEquals(emptyList(), diagnostics)
-        assertEquals(line, file!!.root)
-        assertEquals(listOf(atom("a"), list(atom("b"), atom("c")), str("d")), file.body.withoutSpans())
+        assertEquals(line, value!!.root)
+        assertEquals(listOf(atom("a"), list(atom("b"), atom("c")), str("d")), value.body.withoutSpans())
     }
 
-    @Test fun readFileAllowsAnEmptyBody() = assertEquals(emptyList(), readFile(header, shop, id).value!!.body)
+    @Test fun readFileAllowsAnEmptyBody() = assertEquals(emptyList(), ParzFile.read(header, shop, id).value!!.body)
 
     @Test fun bodyMustBeExactlyOneValue() {
-        assertEquals(listOf(ExpectedOneValue(0)), decodeFile(header, shop, id).diagnostics.map { it.kind })
-        assertEquals(listOf(ExpectedOneValue(2)), decodeFile(file(body = "$body $body"), shop, id).diagnostics.map { it.kind })
+        assertEquals(listOf(ExpectedOneValue(0)), ParzFile.decode(header, shop, id).diagnostics.map { it.kind })
+        assertEquals(listOf(ExpectedOneValue(2)), ParzFile.decode(file(body = "$body $body"), shop, id).diagnostics.map { it.kind })
     }
 
     @Test fun emptyInputHasNoHeader() = assertEquals(MissingHeader, headerError("", at = null).kind)
@@ -142,16 +142,16 @@ class Headers {
 
     @Test fun withoutAnExpectedIdAnySchemaIsAccepted() {
         listOf("(schema shop 1)" to SchemaId("shop", 1), "(schema other 7)" to SchemaId("other", 7), "(schema ir 0)" to SchemaId("ir", 0))
-            .forEach { (given, expected) ->
+            .forEach { [given, expected] ->
                 val text = file("(parz 1 $given Line)")
-                val (file, diagnostics) = readFile(text, shop, id = null)
+                val (value, diagnostics) = ParzFile.read(text, shop, id = null)
                 assertEquals(emptyList(), diagnostics, text)
-                assertEquals(expected, file!!.id, text)
-                assertEquals(lineValue(1234), decodeFile(text, shop, id = null).value?.value, text)
+                assertEquals(expected, value!!.id, text)
+                assertEquals(lineValue(1234), ParzFile.decode(text, shop, id = null).value?.value, text)
             }
     }
 
-    @Test fun readFileReportsTheHeaderId() = assertEquals(id, readFile(header, shop, id).value!!.id)
+    @Test fun readFileReportsTheHeaderId() = assertEquals(id, ParzFile.read(header, shop, id).value!!.id)
 
     @Test fun malformedSchemaPartsAreMalformedWithOrWithoutAnExpectedId() {
         listOf(
@@ -166,7 +166,7 @@ class Headers {
             "(schema shop -1)" to "-1",
             "(schema shop 1.0)" to "1.0",
             "(schema shop 99999999999)" to "99999999999",
-        ).forEach { (given, at) ->
+        ).forEach { [given, at] ->
             val text = "(parz 1 $given Line)"
             listOf(id, null).forEach { expected ->
                 assertIs<CodecErrorKind.Expected>(headerError(text, at, expected).kind, "$text, expecting $expected")
@@ -200,18 +200,18 @@ class Headers {
             "(parz \"1\" (schema shop 1) Line)" to "\"1\"",
             "(parz 1 schema Line)" to "schema",
             "(parz 1 \"shop\" Line)" to "\"shop\"",
-        ).forEach { (text, at) -> assertIs<CodecErrorKind.Expected>(headerError(text, at).kind, text) }
+        ).forEach { [text, at] -> assertIs<CodecErrorKind.Expected>(headerError(text, at).kind, text) }
     }
 
     @Test fun headerErrorsStopBeforeTheBody() {
-        val (value, diagnostics) = decodeFile(file("(parz 2 (schema shop 1) Line)", "((amount x))"), shop, id)
+        val (value, diagnostics) = ParzFile.decode(file("(parz 2 (schema shop 1) Line)", "((amount x))"), shop, id)
         assertNull(value)
         assertEquals(listOf("IDL218"), codes(diagnostics))
     }
 
     @Test fun bodyErrorsPointIntoTheFile() {
         val text = file(body = "((amount 1.505) (note none))")
-        val (value, diagnostics) = decodeFile(text, shop, id)
+        val (value, diagnostics) = ParzFile.decode(text, shop, id)
         assertNull(value)
         assertEquals(listOf("IDL215"), codes(diagnostics))
         assertEquals(text.span("1.505"), diagnostics.single().span)
@@ -220,10 +220,12 @@ class Headers {
     @Test fun readErrorsArePassedThrough() =
         assertEquals(
             listOf("IDL204"),
-            codes(decodeFile(file("(parz 1 (schema shop 1) Status)", "(failed (why \"\\q\") (code 1))"), shop, id).diagnostics),
+            codes(ParzFile.decode(file("(parz 1 (schema shop 1) Status)", "(failed (why \"\\q\") (code 1))"), shop, id).diagnostics),
         )
 
-    @Test fun schemaIdPrintsAsTheHeaderPart() = assertEquals(list(atom("schema"), atom("ir"), atom("3")), SchemaId("ir", 3).toSexp())
+    @Suppress("KotlinMisorderedAssertEqualsArguments")
+    @Test
+    fun schemaIdPrintsAsTheHeaderPart() = assertEquals(list(atom("schema"), atom("ir"), atom("3")), SchemaId("ir", 3).toSexp())
 
     @Test fun schemaIdToString() = assertEquals("ir 3", SchemaId("ir", 3).toString())
 

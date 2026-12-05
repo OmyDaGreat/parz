@@ -1,24 +1,23 @@
 package xyz.malefic.parz.tooling.cli
 
 import xyz.malefic.parz.core.collecting
-import xyz.malefic.parz.idl.model.Decl
-import xyz.malefic.parz.idl.syntax.DeclSyntax
+import xyz.malefic.parz.idl.syntax.Accepted
 import xyz.malefic.parz.idl.syntax.SchemaSyntax
 import xyz.malefic.parz.idl.syntax.accept
 import xyz.malefic.parz.idl.syntax.lex
 import xyz.malefic.parz.idl.syntax.parse
 
 class Session {
-    val decls = linkedMapOf<String, Pair<DeclSyntax, Decl>>()
+    val decls = linkedMapOf<String, Accepted>()
     var debug = false
     var running = true
 
     fun run(source: String) {
-        val (accepted, diagnostics) =
+        (val accepted = value, val diagnostics) =
             collecting {
-                val accepted = parse(lex(source)).accept(decls.values.map { it.second })
-                accepted.forEach { decls[it.second.name] = it }
-                accepted.map { it.first }
+                val accepted = parse(lex(source)).accept(decls.values.map { it.decl })
+                accepted.forEach { decls[it.decl.name] = it }
+                accepted.map { it.syntax }
             }
 
         val output = if (debug) SchemaSyntax(accepted).toString() else SchemaSyntax(accepted).pretty()

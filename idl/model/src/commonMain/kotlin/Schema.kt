@@ -38,8 +38,11 @@ sealed interface Decl {
     ) : Decl {
         init {
             requireShape(
-                EmptyName.check(name) + EmptyVariant.check(members) +
-                    if (isEnum) members.flatMap { ShapeErrorKind.EnumPayload.check(it) } else emptyList(),
+                buildList {
+                    addAll(EmptyName.check(this@Variant.name))
+                    addAll(EmptyVariant.check(this@Variant.members))
+                    addAll(if (this@Variant.isEnum) this@Variant.members.flatMap { ShapeErrorKind.EnumPayload.check(it) } else emptyList())
+                },
             )
         }
 
@@ -90,7 +93,8 @@ data class Schema(
         }
     }
 
-    companion object {
+    companion {
+        @Suppress("PropertyName")
         val EMPTY = Schema(emptyList())
     }
 

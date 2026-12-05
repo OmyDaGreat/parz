@@ -1,7 +1,8 @@
 package xyz.malefic.parz.tooling.cli
 
-import xyz.malefic.parz.idl.encoding.decodeFileLenient
-import xyz.malefic.parz.idl.encoding.encodeFile
+import xyz.malefic.parz.idl.encoding.ParzFile
+import xyz.malefic.parz.idl.encoding.decodeLenient
+import xyz.malefic.parz.idl.encoding.encode
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
@@ -25,7 +26,7 @@ val directives: Map<String, Directive> =
         },
         Directive("show", "#show <name>", "Show the value of a declaration") { args ->
             val name = args.singleOrNull() ?: return@Directive println("usage: #show <name>")
-            decls[name]?.let { println(it.first.pretty()) } ?: println("No declaration named $name")
+            decls[name]?.let { println(it.syntax.pretty()) } ?: println("No declaration named $name")
         },
         Directive("reset", "#reset", "Clear the session") { decls.clear() },
         Directive("debug", "#debug", "Toggle debug output") {
@@ -41,14 +42,14 @@ val directives: Map<String, Directive> =
                 Path(args.firstOrNull() ?: return@Directive println("usage: #check <file> [Root]")).let {
                     if (it.exists()) it.readText() else return@Directive println("File not found: $it")
                 }
-            val schema = Schema(decls.values.map { it.second })
+            val schema = Schema(decls.values.map { it.decl })
             val root = args.getOrNull(1)?.let(Type::Ref)
-            val (file, diags) = decodeFileLenient(text, schema, expected = root)
+            (val file = value, val diags = diagnostics) = ParzFile.decodeLenient(text, schema, expected = root)
             diags.sortedWith(compareBy(nullsLast()) { it.span?.start }).map { it.render(text) }.let { rendered ->
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))
                 } else {
-                    val canonical = encodeFile(file!!.value, file.root, schema, file.id)
+                    val canonical = ParzFile.encode(file!!.value, file.root, schema, file.id)
                     val note = if (text == canonical) "canonical" else "not canonical"
                     println("ok ($note): ${file.root.name} in schema ${file.id}\n$canonical")
                 }

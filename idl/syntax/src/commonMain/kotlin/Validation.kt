@@ -15,6 +15,14 @@ import xyz.malefic.parz.idl.model.validate
  */
 
 /**
+ * A declaration that passed validation, paired with the [syntax] it was lowered from.
+ */
+data class Accepted(
+    val syntax: DeclSyntax,
+    val decl: Decl,
+)
+
+/**
  * Lowers this schema and validates it together with the already accepted [existing] declarations.
  *
  * Every new declaration with a schema error (of severity error) is rejected and its errors are reported at their spans; validation then repeats without it, so declarations that only failed because of a rejected one are rejected too.
@@ -22,12 +30,12 @@ import xyz.malefic.parz.idl.model.validate
  * @return Each accepted declaration paired with its syntax.
  */
 context(sink: Sink<AnyDiagnostic>)
-fun SchemaSyntax.accept(existing: List<Decl>): List<Pair<DeclSyntax, Decl>> {
-    var pending = decls.mapNotNull { s -> s.toDecl()?.let { s to it } }
+fun SchemaSyntax.accept(existing: List<Decl>): List<Accepted> {
+    var pending = decls.mapNotNull { s -> s.toDecl()?.let { Accepted(s, it) } }
     while (true) {
-        val problems = validate(existing + pending.map { it.second })
+        val problems = validate(existing + pending.map { it.decl })
         val rejectedLoop =
-            pending.filter { [_, decl] ->
+            pending.filter { (val decl) ->
                 problems.diagnostics.any {
                     it.kind.severity == Severity.ERROR &&
                         (it.kind.decl === decl || (it.kind as? SchemaIssueKind.CyclicType)?.path?.contains(decl.name) == true)
@@ -35,12 +43,12 @@ fun SchemaSyntax.accept(existing: List<Decl>): List<Pair<DeclSyntax, Decl>> {
             }
         if (rejectedLoop.isEmpty()) {
             problems.diagnostics
-                .filter { p -> pending.any { it.second === p.kind.decl } }
+                .filter { p -> pending.any { it.decl === p.kind.decl } }
                 .forEach { sink.report(it.copy(span = pending.locate(it.kind))) }
             return pending
         }
         problems.diagnostics
-            .filter { p -> p.kind.severity == Severity.ERROR && rejectedLoop.any { it.second === p.kind.decl } }
+            .filter { p -> p.kind.severity == Severity.ERROR && rejectedLoop.any { it.decl === p.kind.decl } }
             .forEach { sink.report(it.copy(span = pending.locate(it.kind))) }
         pending = pending - rejectedLoop.toSet()
     }
@@ -80,8 +88,8 @@ private fun DeclSyntax.typeAt(
 /**
  * The span in the source of the problem a schema error points at, given each declaration paired with its syntax.
  */
-fun List<Pair<DeclSyntax, Decl>>.locate(kind: SchemaIssueKind): SourceSpan? {
-    val syntax = firstOrNull { it.second === kind.decl }?.first ?: return null
+fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
+    val syntax = firstOrNull { it.decl === kind.decl }?.syntax ?: return null
     return when (kind) {
         is SchemaIssueKind.UnknownType -> {
             syntax.typeAt(kind.decl, kind.path)?.find(kind.name)
@@ -115,8 +123,8 @@ fun List<Pair<DeclSyntax, Decl>>.locate(kind: SchemaIssueKind): SourceSpan? {
 
         is SchemaIssueKind.MemberIssue -> {
             val i = (kind.decl as Decl.Variant).members.indexOfFirst { it === kind.member }
-            val m = (syntax as DeclSyntax.Variant).members.getOrNull(i) ?: return syntax.span
-            if (kind is SchemaIssueKind.MemberIssue.DuplicateMemberTag) m.tagSpan ?: m.span else m.span
+            (val span, val tagSpan) = (syntax as DeclSyntax.Variant).members.getOrNull(i) ?: return syntax.span
+            if (kind is SchemaIssueKind.MemberIssue.DuplicateMemberTag) tagSpan ?: span else span
         }
 
         is SchemaIssueKind.CyclicType, is SchemaIssueKind.DuplicateDecl -> {

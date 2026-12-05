@@ -12,14 +12,14 @@ class Records {
     @Test
     fun fieldsAndSpans() {
         val source = "record Payment { amount: decimal(9, 2), note: option<string> }"
-        val record = decl<DeclSyntax.Record>(source)
-        assertEquals("Payment", record.name)
-        assertEquals(source.span("record Payment"), record.span)
-        assertEquals(listOf("amount", "note"), record.fields.map { it.name })
-        assertEquals(listOf(source.span("amount"), source.span("note")), record.fields.map { it.span })
+        (val name, val span, val fields) = decl<DeclSyntax.Record>(source)
+        assertEquals("Payment", name)
+        assertEquals(source.span("record Payment"), span)
+        assertEquals(listOf("amount", "note"), fields.map { it.name })
+        assertEquals(listOf(source.span("amount"), source.span("note")), fields.map { it.span })
         assertEquals(
             listOf(Decimal(BigInteger(-999999999), BigInteger(999999999), 2), Option(Str())),
-            record.fields.map { it.type.toType() },
+            fields.map { it.type.toType() },
         )
     }
 

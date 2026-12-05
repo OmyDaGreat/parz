@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.model
 
+import com.ionspin.kotlin.bignum.integer.toBigInteger
 import xyz.malefic.parz.idl.model.Reason.Fit.InexactLength
 import xyz.malefic.parz.idl.model.Reason.Fit.TooLong
 import xyz.malefic.parz.idl.model.Reason.Fit.TooShort
@@ -36,6 +37,7 @@ class Bytes {
         assertEquals("bytes", any.kind)
     }
 
+    @Suppress("EmptyRange", "KotlinMisorderedAssertEqualsArguments")
     @Test
     fun invalidShapes() {
         assertFailsWith<IllegalArgumentException> { Bytes(-1L) }
@@ -85,6 +87,7 @@ class Bytes {
     @Test
     fun valuesWorkAsMapKeys() = assertEquals(2, mapOf(bytes(1) to 1, bytes(1) to 2, bytes(2) to 3).size)
 
+    @Suppress("KotlinMisorderedAssertEqualsArguments")
     @Test
     fun valuesCannotBeChangedFromOutside() {
         val source = byteArrayOf(1, 2)
@@ -103,7 +106,3 @@ class Bytes {
         assertEquals(3, bytes(1, 2, 3).size)
     }
 }
-
-private fun Long.toBigInteger() =
-    com.ionspin.kotlin.bignum.integer
-        .BigInteger(this)

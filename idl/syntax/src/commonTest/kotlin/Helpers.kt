@@ -3,7 +3,6 @@ package xyz.malefic.parz.idl.syntax
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.validate
-import xyz.malefic.parz.idl.syntax.locate
 import kotlin.test.assertEquals
 
 /**
@@ -25,12 +24,12 @@ fun String.span(
  * Parse [source], failing the test if it has any syntax errors.
  */
 fun parsed(source: String): SchemaSyntax {
-    val (value, diagnostics) = parseSource(source)
+    val (value, diagnostics) = SchemaSyntax.parse(source)
     assertEquals(emptyList(), diagnostics, "unexpected syntax errors in:\n$source")
     return value
 }
 
-fun errors(source: String) = parseSource(source).diagnostics
+fun errors(source: String) = SchemaSyntax.parse(source).diagnostics
 
 /**
  * The single syntax error in [source].
@@ -59,12 +58,12 @@ fun lowered(source: String) = lower(parsed(source))
  * Validate [source] and return each schema error's code with the source text it is located at.
  */
 fun located(source: String): List<Pair<String, SourceSpan?>> {
-    val pairs =
+    (val value, val diagnostics) =
         collecting {
             parsed(source).decls.mapNotNull { s ->
-                s.toDecl()?.let { s to it }
+                s.toDecl()?.let { Accepted(s, it) }
             }
         }
-    assertEquals(emptyList(), pairs.diagnostics)
-    return validate(pairs.value.map { it.second }).diagnostics.map { it.kind.code to pairs.value.locate(it.kind) }
+    assertEquals(emptyList(), diagnostics)
+    return validate(value.map { it.decl }).diagnostics.map { it.kind.code to value.locate(it.kind) }
 }

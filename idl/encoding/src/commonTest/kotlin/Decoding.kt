@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * [decode] and [decodeString] on well-formed input, including the forms accepted beyond the canonical one.
+ * [decode] and [Value.decode] on well-formed input, including the forms accepted beyond the canonical one.
  */
 class Decoding {
     @Test fun void() = assertEquals(Value.Void, decodeOk("()", Void))

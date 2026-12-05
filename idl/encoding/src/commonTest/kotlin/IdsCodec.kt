@@ -50,12 +50,12 @@ class IdsCodec {
     private fun encodedWith(
         value: Value,
         type: Type,
-    ) = encodeToString(value, type, schema)
+    ) = Value.encodeToString(value, type, schema)
 
     private fun decodedWith(
         text: String,
         type: Type,
-    ) = decodeString(text, type, schema)
+    ) = Value.decode(text, type, schema)
 
     @Test
     fun ids() {
@@ -100,22 +100,22 @@ class IdsCodec {
 
     @Test
     fun fileRoundTrip() {
-        val value = prog(para(goTo(1)), para(Value.Variant("stop"), goTo(0)), entry = 1)
-        val text = encodeFile(value, prog, schema, schemaId)
-        val (decoded, diagnostics) = decodeFile(text, schema, schemaId)
+        val v = prog(para(goTo(1)), para(Value.Variant("stop"), goTo(0)), entry = 1)
+        val text = ParzFile.encode(v, prog, schema, schemaId)
+        val (value, diagnostics) = ParzFile.decode(text, schema, schemaId)
         assertEquals(emptyList(), diagnostics)
-        assertEquals(DecodedFile(schemaId, prog, value), decoded)
+        assertEquals(DecodedFile(schemaId, prog, v), value)
     }
 
     @Test
     fun encodeFileRejectsDanglingIds() {
-        assertFailsWith<IllegalArgumentException> { encodeFile(prog(para(goTo(3))), prog, schema, schemaId) }
+        assertFailsWith<IllegalArgumentException> { ParzFile.encode(prog(para(goTo(3))), prog, schema, schemaId) }
     }
 
     @Test
     fun decodeFileReportsDanglingIds() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras (((body ((goTo (target 3))))))) (entry 0))\n"
-        val (value, diagnostics) = decodeFile(text, schema, schemaId)
+        val (value, diagnostics) = ParzFile.decode(text, schema, schemaId)
         assertNull(value)
         val path =
             listOf(
@@ -136,14 +136,14 @@ class IdsCodec {
     @Test
     fun decodeFileReportsEveryBadReference() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras (((body ((goTo (target 3))))))) (entry 9))\n"
-        assertEquals(listOf("IDL223", "IDL223"), codes(decodeFile(text, schema, schemaId).diagnostics))
+        assertEquals(listOf("IDL223", "IDL223"), codes(ParzFile.decode(text, schema, schemaId).diagnostics))
     }
 
     @Test
     fun lenientDecodeKeepsTheValue() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras ()) (entry 0))\n"
-        val (file, diagnostics) = decodeFileLenient(text, schema, schemaId)
-        assertEquals(DecodedFile(schemaId, prog, prog(entry = 0)), file)
+        val (value, diagnostics) = ParzFile.decodeLenient(text, schema, schemaId)
+        assertEquals(DecodedFile(schemaId, prog, prog(entry = 0)), value)
         assertEquals(listOf("IDL223"), codes(diagnostics))
     }
 

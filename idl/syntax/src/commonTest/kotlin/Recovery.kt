@@ -12,7 +12,11 @@ import kotlin.text.unicode.toCodePoint
  * After a syntax error, the parser skips to the next declaration and keeps going.
  */
 class Recovery {
-    private fun names(source: String) = parseSource(source).value.decls.map { it.name }
+    private fun names(source: String) =
+        SchemaSyntax
+            .parse(source)
+            .value.decls
+            .map { it.name }
 
     private fun codes(source: String) = errors(source).map { it.kind.code }
 

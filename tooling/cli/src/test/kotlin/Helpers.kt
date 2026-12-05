@@ -18,6 +18,7 @@ fun captured(block: () -> Unit): String {
     return buffer.toString(Charsets.UTF_8).replace("\r\n", "\n")
 }
 
+@IgnorableReturnValue
 fun Session.output(source: String) = captured { run(source) }
 
 fun Session.directiveOutput(line: String) = captured { directive(line) }

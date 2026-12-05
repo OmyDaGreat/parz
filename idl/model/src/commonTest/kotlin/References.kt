@@ -85,7 +85,7 @@ class References {
     @Test
     fun checkIntoStartsAtTheGivenPath() {
         val prefix = listOf(Segment.Field("outer"))
-        val reported = collecting<Unit, Mismatch> { Bool.checkInto(Value.Str("x"), Schema.EMPTY, prefix) }.diagnostics
+        val reported = collecting { Bool.checkInto(Value.Str("x"), Schema.EMPTY, prefix) }.diagnostics
         assertEquals(listOf(Mismatch(prefix, Reason.WrongKind("bool", "string"))), reported)
     }
 

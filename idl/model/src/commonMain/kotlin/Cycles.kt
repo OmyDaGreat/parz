@@ -61,7 +61,13 @@ internal fun Alias.isCyclic(byName: Map<String, Decl>): List<String>? {
     val pending = ArrayDeque(type.refs())
     while (pending.isNotEmpty()) {
         val name = pending.removeLast()
-        if (name == this.name) return listOf(this.name) + seen + name
+        if (name == this.name) {
+            return buildList {
+                addAll(listOf(this@isCyclic.name))
+                addAll(seen)
+                add(name)
+            }
+        }
         if (!seen.add(name)) continue
         (byName[name] as? Alias)?.let { pending += it.type.refs() }
     }
@@ -76,5 +82,9 @@ internal fun Alias.isCyclic(byName: Map<String, Decl>): List<String>? {
 internal fun List<String>.rotateCycleTo(predicate: (String) -> Boolean): List<String> {
     val open = dropLast(1)
     val start = open.indexOfFirst(predicate).takeIf { it >= 0 } ?: return this
-    return open.drop(start) + open.take(start) + open[start]
+    return buildList {
+        addAll(open.drop(start))
+        addAll(open.take(start))
+        add(open[start])
+    }
 }

@@ -440,11 +440,10 @@ private fun walk(
                 }
 
                 is Resolved.Variant -> {
-                    (val vName = name, val vPayload = payload) = value as Value.Variant
-                    (val mName = name, val mPayload = payload) = resolved.decl.members.first { it.name == vName }
-                    val memberPath = path + Segment.Member(mName)
-                    mPayload.forEach { (val name, val type) ->
-                        walk(vPayload.getValue(name), type, schema, memberPath + Segment.Field(name), visit)
+                    (val member = name, val payload) = value as Value.Variant
+                    val memberPath = path + Segment.Member(member)
+                    resolved.decl.members.first { it.name == member }.payload.forEach { (val name, val type) ->
+                        walk(payload.getValue(name), type, schema, memberPath + Segment.Field(name), visit)
                     }
                 }
 

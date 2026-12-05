@@ -54,7 +54,7 @@ internal fun keyOrder(
         is Type.Ref -> {
             when (val resolved = schema.resolve(type)) {
                 is Resolved.Variant -> {
-                    val tags = resolved.decl.members.associate { it.name to it.tag }
+                    val tags = resolved.decl.members.associate { (val name, val tag) -> name to tag }
                     compareBy { tags[(it as Value.Variant).name] }
                 }
 

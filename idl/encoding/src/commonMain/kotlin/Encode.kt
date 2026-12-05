@@ -8,7 +8,10 @@ import xyz.malefic.parz.idl.model.Value
 import xyz.malefic.parz.idl.model.check
 import xyz.malefic.parz.idl.model.text
 
-fun encodeToString(
+/**
+ * Encodes [value] as [type] into its S-expression text.
+ */
+companion fun Value.encodeToString(
     value: Value,
     type: Type,
     schema: Schema = Schema.EMPTY,
@@ -65,12 +68,12 @@ private fun encodeChecked(
         is Type.Collection.Map -> {
             val order = keyOrder(type.keys, schema)
             val entries = (value as Value.Map).entries.entries.sortedWith(compareBy(order) { it.key })
-            entries.zipWithNext().firstOrNull { (a, b) -> order.compare(a.key, b.key) == 0 }?.let { (a, b) ->
+            entries.zipWithNext().firstOrNull { [a, b] -> order.compare(a.key, b.key) == 0 }?.let { [a, b] ->
                 throw IllegalArgumentException("Duplicate map key: ${a.key} and ${b.key} are the same ${type.keys.kind}")
             }
             Sexp.List(
-                entries.map { (k, v) ->
-                    Sexp.List(listOf(encodeChecked(k, type.keys, schema), encodeChecked(v, type.values, schema)))
+                entries.map { (val key, val value) ->
+                    Sexp.List(listOf(encodeChecked(key, type.keys, schema), encodeChecked(value, type.values, schema)))
                 },
             )
         }
@@ -95,12 +98,15 @@ private fun encodeRef(
         }
 
         is Resolved.Variant -> {
-            val variant = value as Value.Variant
-            val member = resolved.decl.members.find { it.name == variant.name }!!
-            if (member.payload.isEmpty()) {
-                Sexp.Atom(member.name)
+            (val name, val payload) = value as Value.Variant
+            val declared =
+                resolved.decl.members
+                    .first { it.name == name }
+                    .payload
+            if (declared.isEmpty()) {
+                Sexp.Atom(name)
             } else {
-                Sexp.List(listOf(Sexp.Atom(member.name)) + fields(member.payload, variant.payload, schema))
+                Sexp.List(listOf(Sexp.Atom(name)) + fields(declared, payload, schema))
             }
         }
 
@@ -113,7 +119,7 @@ private fun fields(
     declared: List<Decl.Record.Field>,
     values: Value.Fields,
     schema: Schema,
-) = declared.map { Sexp.List(listOf(Sexp.Atom(it.name), encodeChecked(values.getValue(it.name), it.type, schema))) }
+) = declared.map { (val name, val type) -> Sexp.List(listOf(Sexp.Atom(name), encodeChecked(values.getValue(name), type, schema))) }
 
 private fun option(
     value: Value,

@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * [encode] and [encodeToString]: the canonical text for each kind of value.
+ * [encode] and [Value.encodeToString]: the canonical text for each kind of value.
  */
 class Encoding {
     @Test fun void() = assertEquals("()", encoded(Value.Void, Void))
@@ -118,7 +118,7 @@ class Encoding {
             Value.Record(mapOf("amount" to dec(1, 2))) to line,
             Value.Variant("unknown") to status,
             Value.Seq(listOf(Value.Void)) to Seq(Bool),
-        ).forEach { (value, type) ->
+        ).forEach { [value, type] ->
             assertFailsWith<IllegalArgumentException>("$value as $type") { encode(value, type, shop) }
         }
     }

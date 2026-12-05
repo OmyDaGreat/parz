@@ -21,14 +21,14 @@ class Shorthands {
 
     private val ranges =
         mapOf(
-            "u8" to (BigInteger.ZERO to two(8).dec()),
-            "u16" to (BigInteger.ZERO to two(16).dec()),
-            "u32" to (BigInteger.ZERO to two(32).dec()),
-            "u64" to (BigInteger.ZERO to two(64).dec()),
-            "i8" to (two(7).negate() to two(7).dec()),
-            "i16" to (two(15).negate() to two(15).dec()),
-            "i32" to (two(31).negate() to two(31).dec()),
-            "i64" to (two(63).negate() to two(63).dec()),
+            "u8" to Bounds(BigInteger.ZERO, two(8).dec()),
+            "u16" to Bounds(BigInteger.ZERO, two(16).dec()),
+            "u32" to Bounds(BigInteger.ZERO, two(32).dec()),
+            "u64" to Bounds(BigInteger.ZERO, two(64).dec()),
+            "i8" to Bounds(two(7).negate(), two(7).dec()),
+            "i16" to Bounds(two(15).negate(), two(15).dec()),
+            "i32" to Bounds(two(31).negate(), two(31).dec()),
+            "i64" to Bounds(two(63).negate(), two(63).dec()),
         )
 
     private fun assertRoundTrips(text: String) {
@@ -38,8 +38,9 @@ class Shorthands {
 
     @Test
     fun eachRange() =
-        ranges.forEach { (name, range) ->
-            assertEquals(Decimal(range.first, range.second, 0), typeOf(name).toType(), name)
+        ranges.forEach { [name, bounds] ->
+            (val min, val max) = bounds
+            assertEquals(Decimal(min, max, 0), typeOf(name).toType(), name)
         }
 
     @Test
@@ -51,7 +52,7 @@ class Shorthands {
 
     @Test
     fun policiesInEitherOrder() {
-        val (min, max) = ranges.getValue("i32")
+        (val min, val max) = ranges.getValue("i32")
         assertEquals(Decimal(min, max, 0, Rounding.FLOOR), typeOf("i32(floor)").toType())
         assertEquals(Decimal(min, max, 0, overflow = Overflow.WRAP), typeOf("i32(wrap)").toType())
         assertEquals(Decimal(min, max, 0, Rounding.FLOOR, Overflow.WRAP), typeOf("i32(floor, wrap)").toType())
@@ -79,17 +80,17 @@ class Shorthands {
     @Test
     fun unknownPolicy() {
         val source = "type T = i32(banana)"
-        val error = error(source)
-        assertEquals(ExpectedOption((Rounding.entries + Overflow.entries).map { it.name }, "banana"), error.kind)
-        assertEquals(source.span("banana"), error.span)
+        (val kind, val span) = error(source)
+        assertEquals(ExpectedOption((Rounding.entries + Overflow.entries).map { it.name }, "banana"), kind)
+        assertEquals(source.span("banana"), span)
     }
 
     @Test
     fun repeatedRoundingOffersOnlyOverflow() {
         val source = "type T = i32(floor, floor)"
-        val error = error(source)
-        assertEquals(ExpectedOption(Overflow.entries.map { it.name }, "floor"), error.kind)
-        assertEquals(source.span("floor", 1), error.span)
+        (val kind, val span) = error(source)
+        assertEquals(ExpectedOption(Overflow.entries.map { it.name }, "floor"), kind)
+        assertEquals(source.span("floor", 1), span)
     }
 
     @Test
@@ -117,8 +118,9 @@ class Shorthands {
 
     @Test
     fun matchingDecimalsPrintAsTheShorthand() =
-        ranges.forEach { (name, range) ->
-            assertEquals(name, typeOf("decimal(${range.first}..${range.second}, 0)").pretty())
+        ranges.forEach { [name, bounds] ->
+            (val min, val max) = bounds
+            assertEquals(name, typeOf("decimal($min..$max, 0)").pretty())
         }
 
     @Test

@@ -48,7 +48,7 @@ data class SchemaId(
     override fun toString() = "$name $version"
 }
 
-fun encodeFile(
+companion fun ParzFile.encode(
     value: Value,
     root: Type.Ref,
     schema: Schema,
@@ -71,47 +71,48 @@ private fun header(
 /**
  * Strictly decodes a given file (string w/ header and body) into a value. Either returns a value or diagnostics.
  */
-fun decodeFile(
+companion fun ParzFile.decode(
     text: String,
     schema: Schema,
     id: SchemaId? = null,
     expected: Type.Ref? = null,
-) = decodeFileLenient(text, schema, id, expected).let {
-    if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
-}
+): Checked<DecodedFile?, AnyDiagnostic> =
+    ParzFile.decodeLenient(text, schema, id, expected).let {
+        if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
+    }
 
 /**
  * Leniently decodes a given file (string w/ header and body) into a value. Returns a value w/ diagnostics when the only problems are recoverable read errors.
  */
-fun decodeFileLenient(
+companion fun ParzFile.decodeLenient(
     text: String,
     schema: Schema,
     id: SchemaId? = null,
     expected: Type.Ref? = null,
 ) = collecting {
-    val (file, errors) = readFile(text, schema, id)
-    errors.forEach(sink()::report)
-    if (file == null) return@collecting null
+    val (value, diagnostics) = ParzFile.read(text, schema, id)
+    diagnostics.forEach(sink()::report)
+    if (value == null) return@collecting null
 
     fun reportNull(
         e: CodecErrorKind,
-        span: SourceSpan? = file.rootSpan,
+        span: SourceSpan? = value.rootSpan,
     ) = sink().report(Diagnostic(e, span)).let { null }
 
-    if (expected != null && file.root != expected) {
-        return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, file.root.name))
+    if (expected != null && value.root != expected) {
+        return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, value.root.name))
     }
-    if (file.body.size != 1) {
-        return@collecting reportNull(CodecErrorKind.ExpectedOneValue(file.body.size), null)
+    if (value.body.size != 1) {
+        return@collecting reportNull(CodecErrorKind.ExpectedOneValue(value.body.size), null)
     }
-    decode(file.body.single(), file.root, schema)
-        ?.also { value ->
-            val bad = checkReferences(value, file.root, schema)
+    decode(value.body.single(), value.root, schema)
+        ?.also { decoded ->
+            val bad = checkReferences(decoded, value.root, schema)
             bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
-        }?.let { DecodedFile(file.id, file.root, it) }
+        }?.let { DecodedFile(value.id, value.root, it) }
 }
 
-fun readFile(
+companion fun ParzFile.read(
     text: String,
     schema: Schema,
     id: SchemaId? = null,
@@ -136,8 +137,8 @@ fun readFile(
             )
 
         val versionPart = parts.getOrNull(1) ?: return@collecting malformed()
-        val version = versionPart as? Sexp.Atom ?: return@collecting malformed(parts[1].span)
-        if (version.text != FORMAT_VERSION.toString()) return@collecting fail(CodecErrorKind.UnsupportedVersion(version.text), version.span)
+        (val text, val span) = versionPart as? Sexp.Atom ?: return@collecting malformed(parts[1].span)
+        if (text != FORMAT_VERSION.toString()) return@collecting fail(CodecErrorKind.UnsupportedVersion(text), span)
 
         val givenSchemaPart = parts.getOrNull(2) ?: return@collecting malformed()
         val givenSchema = givenSchemaPart as? Sexp.List ?: return@collecting malformed(givenSchemaPart.span)
@@ -153,12 +154,12 @@ fun readFile(
         if (id != null && headerId != id) return@collecting fail(CodecErrorKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
 
         val rootPart = parts.getOrNull(3) ?: return@collecting malformed()
-        val root = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
-        if (root.text !in schema.decls.map { it.name }) {
-            return@collecting fail(CodecErrorKind.UnknownRootType(root.text), root.span)
+        (val rText = text, val rSpan = span) = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
+        if (rText !in schema.decls.map { it.name }) {
+            return@collecting fail(CodecErrorKind.UnknownRootType(rText), rSpan)
         }
 
         if ((parts.getOrNull(4)) != null) return@collecting malformed(parts[4].span)
 
-        ParzFile(headerId, Type.Ref(root.text), root.span, sexps.drop(1))
+        ParzFile(headerId, Type.Ref(rText), rSpan, sexps.drop(1))
     }

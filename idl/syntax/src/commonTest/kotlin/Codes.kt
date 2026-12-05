@@ -59,12 +59,22 @@ class Codes {
 
     @Test
     fun codesAreUnique() {
-        val codes = (syntax + shape + schema).map { it.code }
+        val codes =
+            buildList {
+                addAll(this@Codes.syntax)
+                addAll(this@Codes.shape)
+                addAll(this@Codes.schema)
+            }.map { it.code }
         assertEquals(codes, codes.distinct(), "duplicate codes: ${codes.groupBy { it }.filter { it.value.size > 1 }.keys}")
     }
 
     @Test
-    fun codesAreWellFormed() = (syntax + shape + schema).forEach { assertTrue(Regex("IDL\\d{3}").matches(it.code), it.code) }
+    fun codesAreWellFormed() =
+        buildList {
+            addAll(this@Codes.syntax)
+            addAll(this@Codes.shape)
+            addAll(this@Codes.schema)
+        }.forEach { assertTrue(Regex("IDL\\d{3}").matches(it.code), it.code) }
 
     @Test
     fun releasedCodesAreStable() {

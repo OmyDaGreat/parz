@@ -72,8 +72,8 @@ class Decimal {
                 Rounding.ROUND_HALF_TO_EVEN to listOf(6, 2, 2, 1, 1, 0, 0, 0, 0, -1, -1, -2, -2, -6),
                 Rounding.ROUND_HALF_TO_ODD to listOf(5, 3, 2, 1, 1, 1, 0, 0, -1, -1, -1, -2, -3, -5),
             )
-        expected.forEach { (rounding, outputs) ->
-            inputs.zip(outputs).forEach { (input, output) ->
+        expected.forEach { [rounding, outputs] ->
+            inputs.zip(outputs).forEach { [input, output] ->
                 assertEquals(dec(output), input.rescale(0, rounding), "$input with $rounding")
             }
         }
@@ -84,7 +84,7 @@ class Decimal {
             Triple(dec(12450, 4), 2, dec(124, 2)),
             Triple(dec(124501, 5), 2, dec(125, 2)),
             Triple(dec(12), -1, dec(1, -1)),
-        ).forEach { (input, scale, output) ->
+        ).forEach { [input, scale, output] ->
             assertEquals(output, input.rescale(scale, Rounding.ROUND_HALF_TO_EVEN), "$input to scale $scale")
         }
 

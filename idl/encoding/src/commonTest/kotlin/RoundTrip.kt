@@ -37,16 +37,16 @@ class RoundTrip {
         )
 
     @Test fun valueSurvivesEncodeAndDecode() =
-        samples.forEach { (value, type) -> assertEquals(value, decodeOk(encoded(value, type), type), "$value as $type") }
+        samples.forEach { [value, type] -> assertEquals(value, decodeOk(encoded(value, type), type), "$value as $type") }
 
     @Test fun canonicalTextIsStable() =
-        samples.forEach { (value, type) ->
+        samples.forEach { [value, type] ->
             val text = encoded(value, type)
             assertEquals(text, encoded(decodeOk(text, type), type), "$value as $type")
         }
 
     @Test fun prettyOutputDecodesTheSame() =
-        samples.forEach { (value, type) ->
+        samples.forEach { [value, type] ->
             val tree = encode(value, type, shop)
             listOf(1, 20, 80).forEach { width ->
                 assertEquals(value, decodeOk(tree.pretty(width), type), "width $width:\n${tree.pretty(width)}")
@@ -58,6 +58,6 @@ class RoundTrip {
             "((note none) (amount 1.5))" to "((amount 1.50) (note none))",
             "( (amount 007) ; why\n (note none) )" to "((amount 7.00) (note none))",
             "((amount -0.000) (note none))" to "((amount 0.00) (note none))",
-        ).forEach { (lenient, canonical) -> assertEquals(canonical, encoded(decodeOk(lenient, line), line)) }
+        ).forEach { [lenient, canonical] -> assertEquals(canonical, encoded(decodeOk(lenient, line), line)) }
     }
 }
