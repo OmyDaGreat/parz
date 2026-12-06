@@ -111,5 +111,5 @@ private class Reader(
         kind: SexpErrorKind,
         start: Int,
         end: Int,
-    ) = sink.report(Diagnostic(kind, SourceSpan(start, end)))
+    ) = sink.report(Diagnostic(SourceSpan(start, end), kind))
 }

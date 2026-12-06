@@ -14,7 +14,7 @@ class Codes {
         )
 
     @Test
-    fun codes() = assertEquals(listOf("IDL201", "IDL202", "IDL203", "IDL204"), kinds.map { it.code })
+    fun codes() = assertEquals(listOf("IDL201", "IDL202", "IDL203", "IDL204"), kinds.map { it.code.id })
 
     @Test
     fun messages() =
@@ -57,7 +57,7 @@ class Codes {
                 "IDL221",
             ),
             codecKinds.map {
-                it.code
+                it.code.id
             },
         )
 

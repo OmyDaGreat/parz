@@ -65,5 +65,5 @@ fun located(source: String): List<Pair<String, SourceSpan?>> {
             }
         }
     assertEquals(emptyList(), diagnostics)
-    return validate(value.map { it.decl }).diagnostics.map { it.kind.code to value.locate(it.kind) }
+    return validate(value.map { it.decl }).diagnostics.map { it.kind.code.id to value.locate(it.kind) }
 }

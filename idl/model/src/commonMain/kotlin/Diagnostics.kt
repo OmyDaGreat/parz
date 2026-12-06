@@ -3,6 +3,7 @@ package xyz.malefic.parz.idl.model
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import com.ionspin.kotlin.bignum.integer.toBigInteger
 import xyz.malefic.parz.core.AnyDiagnostic
+import xyz.malefic.parz.core.Code
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
 import xyz.malefic.parz.core.Severity
@@ -11,8 +12,27 @@ import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 
-sealed interface SchemaIssueKind : DiagnosticKind {
-    val decl: Decl
+enum class SchemaCode(
+    override val id: String,
+    override val severity: Severity,
+) : Code {
+    UnknownType("IDL101", Severity.ERROR),
+    DuplicateFieldName("IDL102", Severity.ERROR),
+    DuplicateMemberName("IDL103", Severity.ERROR),
+    DuplicateMemberTag("IDL104", Severity.ERROR),
+    CyclicType("IDL105", Severity.ERROR),
+    DuplicateDecl("IDL106", Severity.ERROR),
+    InvalidMapKey("IDL107", Severity.ERROR),
+    MissingTable("IDL108", Severity.WARNING),
+    InvalidTarget("IDL109", Severity.ERROR),
+    MisplacedTable("IDL110", Severity.ERROR),
+    DuplicateTable("IDL111", Severity.ERROR),
+}
+
+sealed class SchemaIssueKind(
+    override val code: SchemaCode,
+) : DiagnosticKind {
+    abstract val decl: Decl
 
     sealed interface FieldPath {
         val field: Field
@@ -31,70 +51,47 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         }
     }
 
-    sealed interface DuplicateSchemaIssueKind : SchemaIssueKind {
-        val path: FieldPath
-
-        data class DuplicateFieldName(
-            override val path: FieldPath,
-            override val decl: Decl,
-        ) : DuplicateSchemaIssueKind {
-            override val code get() = "IDL102"
-            override val message get() = "Duplicate field ${path.field.name} in ${decl.name}"
-        }
-
-        data class DuplicateTable(
-            val target: String,
-            override val decl: Decl,
-            override val path: FieldPath,
-        ) : DuplicateSchemaIssueKind {
-            override val code get() = "IDL111"
-            override val message get() = "Duplicate table<$target> in field $path"
-        }
-    }
-
     data class UnknownType(
         val name: String,
         override val decl: Decl,
         val path: FieldPath?,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL101"
+    ) : SchemaIssueKind(SchemaCode.UnknownType) {
         override val message get() = "Unknown type${if (path != null) " in field $path" else ""}: $name"
     }
 
-    sealed interface MemberIssue : SchemaIssueKind {
-        val member: Member
+    data class DuplicateFieldName(
+        val path: FieldPath,
+        override val decl: Decl,
+    ) : SchemaIssueKind(SchemaCode.DuplicateFieldName) {
+        override val message get() = "Duplicate field ${path.field.name} in ${decl.name}"
+    }
 
-        data class DuplicateMemberName(
-            val name: String,
-            override val decl: Decl,
-            override val member: Member,
-        ) : MemberIssue {
-            override val code get() = "IDL103"
-            override val message get() = "Duplicate member name: $name"
-        }
+    data class DuplicateMemberName(
+        val name: String,
+        override val decl: Decl,
+        val member: Member,
+    ) : SchemaIssueKind(SchemaCode.DuplicateMemberName) {
+        override val message get() = "Duplicate member name: $name"
+    }
 
-        data class DuplicateMemberTag(
-            val tag: Int,
-            override val decl: Decl,
-            override val member: Member,
-        ) : MemberIssue {
-            override val code get() = "IDL104"
-            override val message get() = "Duplicate member tag: $tag"
-        }
+    data class DuplicateMemberTag(
+        val tag: Int,
+        override val decl: Decl,
+        val member: Member,
+    ) : SchemaIssueKind(SchemaCode.DuplicateMemberTag) {
+        override val message get() = "Duplicate member tag: $tag"
     }
 
     data class CyclicType(
         val path: List<String>,
         override val decl: Decl,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL105"
+    ) : SchemaIssueKind(SchemaCode.CyclicType) {
         override val message get() = "Cyclic type definition: ${path.joinToString(" -> ")}"
     }
 
     data class DuplicateDecl(
         override val decl: Decl,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL106"
+    ) : SchemaIssueKind(SchemaCode.DuplicateDecl) {
         override val message get() = "Duplicate declaration: ${decl.name}"
     }
 
@@ -105,8 +102,7 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         val key: Type,
         override val decl: Decl,
         val path: FieldPath?,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL107"
+    ) : SchemaIssueKind(SchemaCode.InvalidMapKey) {
         override val message get() =
             "Invalid map key${if (path != null) " in field $path" else ""}: ${(key as? Type.Ref)?.name ?: key.kind}" +
                 " (keys must be bool, string, id, bytes, decimal, or an enum)"
@@ -119,10 +115,8 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         val name: String,
         override val decl: Decl,
         val path: FieldPath?,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL108"
+    ) : SchemaIssueKind(SchemaCode.MissingTable) {
         override val message get() = "No table<$name> for id<$name>${if (path != null) " in field $path" else ""}"
-        override val severity get() = Severity.WARNING
     }
 
     /**
@@ -133,14 +127,13 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         val type: Type,
         override val decl: Decl,
         val path: FieldPath?,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL109"
+    ) : SchemaIssueKind(SchemaCode.InvalidTarget) {
         override val message get() =
             "${if (type is Type.Primitive.Id) "Id" else "Table"} target must be a record or variant" +
                 "${if (path != null) " in field $path" else ""}: ${
                     when (type) {
                         is Type.Primitive.Id -> type.target
-                        is Type.Collection.Table -> (type.inner as? Type.Ref)?.name ?: type.inner.kind
+                        is Type.Collection.Single.Table -> (type.inner as? Type.Ref)?.name ?: type.inner.kind
                         else -> type.kind
                     }
                 }"
@@ -150,31 +143,51 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         val type: Type,
         override val decl: Decl,
         val path: FieldPath?,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL110"
+    ) : SchemaIssueKind(SchemaCode.MisplacedTable) {
         override val message get() =
             "Table<…> must be used as a field type, not nested in another type" +
                 "${if (path != null) " in field $path" else ""}: ${type.kind}"
     }
+
+    data class DuplicateTable(
+        val target: String,
+        override val decl: Decl,
+        val path: FieldPath,
+    ) : SchemaIssueKind(SchemaCode.DuplicateTable) {
+        override val message get() = "Duplicate table<$target> in field $path"
+    }
 }
 
-sealed interface ShapeErrorKind : DiagnosticKind {
-    data object EmptyRecord : ShapeErrorKind {
-        override val code get() = "IDL120"
+enum class ShapeCode(
+    override val id: String,
+    override val severity: Severity,
+) : Code {
+    EmptyRecord("IDL120", Severity.ERROR),
+    EmptyVariant("IDL121", Severity.ERROR),
+    EmptyName("IDL122", Severity.ERROR),
+    NegativeTag("IDL123", Severity.ERROR),
+    EmptyRange("IDL124", Severity.ERROR),
+    NonPositiveLength("IDL125", Severity.ERROR),
+    EnumPayload("IDL126", Severity.ERROR),
+    NegativeLength("IDL127", Severity.ERROR),
+}
+
+sealed class ShapeErrorKind(
+    override val code: ShapeCode,
+) : DiagnosticKind {
+    data object EmptyRecord : ShapeErrorKind(ShapeCode.EmptyRecord) {
         override val message get() = "Record must have at least one field"
 
         fun check(fields: List<*>) = listOfNotNull(EmptyRecord.takeIf { fields.isEmpty() })
     }
 
-    data object EmptyVariant : ShapeErrorKind {
-        override val code get() = "IDL121"
+    data object EmptyVariant : ShapeErrorKind(ShapeCode.EmptyVariant) {
         override val message get() = "Variant must have at least one member"
 
         fun check(members: List<*>) = listOfNotNull(EmptyVariant.takeIf { members.isEmpty() })
     }
 
-    data object EmptyName : ShapeErrorKind {
-        override val code get() = "IDL122"
+    data object EmptyName : ShapeErrorKind(ShapeCode.EmptyName) {
         override val message get() = "Name must not be empty"
 
         fun check(name: String) = listOfNotNull(EmptyName.takeIf { name.isBlank() })
@@ -182,8 +195,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
 
     data class NegativeTag(
         val tag: Int,
-    ) : ShapeErrorKind {
-        override val code get() = "IDL123"
+    ) : ShapeErrorKind(ShapeCode.NegativeTag) {
         override val message get() = "Variant member tag $tag must be non-negative"
 
         companion {
@@ -194,8 +206,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
     data class EmptyRange(
         val min: BigInteger,
         val max: BigInteger,
-    ) : ShapeErrorKind {
-        override val code get() = "IDL124"
+    ) : ShapeErrorKind(ShapeCode.EmptyRange) {
         override val message get() = "Range must not be empty or negative: [$min, $max]"
 
         companion {
@@ -213,8 +224,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
 
     data class NonPositiveLength(
         val length: Long,
-    ) : ShapeErrorKind {
-        override val code get() = "IDL125"
+    ) : ShapeErrorKind(ShapeCode.NonPositiveLength) {
         override val message get() = "Length $length must be positive"
 
         companion {
@@ -224,8 +234,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
 
     data class EnumPayload(
         val member: Member,
-    ) : ShapeErrorKind {
-        override val code get() = "IDL126"
+    ) : ShapeErrorKind(ShapeCode.EnumPayload) {
         override val message get() = "Payload of variant member '${member.name}' must be empty when declared as enum"
 
         companion {
@@ -235,8 +244,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
 
     data class NegativeLength(
         val length: Long,
-    ) : ShapeErrorKind {
-        override val code get() = "IDL127"
+    ) : ShapeErrorKind(ShapeCode.NegativeLength) {
         override val message get() = "Length $length must be non-negative"
 
         companion {
@@ -251,7 +259,7 @@ sealed interface ShapeErrorKind : DiagnosticKind {
  * @return `true` if the list is empty, `false` otherwise.
  */
 context(sink: Sink<AnyDiagnostic>)
-fun List<ShapeErrorKind>.reportAt(span: SourceSpan?) = isEmpty().also { forEach { sink.report(Diagnostic(it, span)) } }
+fun List<ShapeErrorKind>.reportAt(span: SourceSpan?) = isEmpty().also { forEach { sink.report(Diagnostic(span, it)) } }
 
 fun requireShape(errors: List<ShapeErrorKind>) =
     require(errors.isEmpty()) {

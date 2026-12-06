@@ -41,7 +41,7 @@ class Headers {
         val (value, diagnostics) = ParzFile.read(text, shop, id)
         assertNull(value, "expected no file reading:\n$text")
         assertEquals(1, diagnostics.size, "expected one error reading:\n$text\ngot $diagnostics")
-        assertEquals(at?.let { text.span(it) }, diagnostics.single().span, "span reading:\n$text")
+        assertEquals(at?.let { text.span(it) }, diagnostics.single().at, "span reading:\n$text")
         return diagnostics.single()
     }
 
@@ -98,7 +98,7 @@ class Headers {
         val (value, diagnostics) = ParzFile.decode(text, shop, id, expected = order)
         assertNull(value)
         assertEquals(listOf(WrongRootType("Order", "Line")), diagnostics.map { it.kind })
-        assertEquals(text.span("Line"), diagnostics.single().span)
+        assertEquals(text.span("Line"), diagnostics.single().at)
     }
 
     @Test fun readFileKeepsTheRawBody() {
@@ -214,7 +214,7 @@ class Headers {
         val (value, diagnostics) = ParzFile.decode(text, shop, id)
         assertNull(value)
         assertEquals(listOf("IDL215"), codes(diagnostics))
-        assertEquals(text.span("1.505"), diagnostics.single().span)
+        assertEquals(text.span("1.505"), diagnostics.single().at)
     }
 
     @Test fun readErrorsArePassedThrough() =

@@ -90,4 +90,4 @@ fun decodeErrors(
     return diagnostics
 }
 
-fun codes(diagnostics: List<AnyDiagnostic>) = diagnostics.map { it.kind.code }
+fun codes(diagnostics: List<AnyDiagnostic>) = diagnostics.map { it.kind.code.id }

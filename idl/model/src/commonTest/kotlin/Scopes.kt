@@ -5,9 +5,9 @@ import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.Type.Collection.Map
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
-import xyz.malefic.parz.idl.model.Type.Collection.Table
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Table
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
@@ -194,7 +194,7 @@ class Scopes {
     private fun SchemaIssueKind.fieldPath() =
         when (this) {
             is SchemaIssueKind.MisplacedTable -> path
-            is SchemaIssueKind.DuplicateSchemaIssueKind -> path
+            is SchemaIssueKind.DuplicateTable -> path
             else -> error("not a table issue: $this")
         }
 
@@ -203,7 +203,7 @@ class Scopes {
         val field = Field("t", Seq(Table(Type.Ref("P"))))
         val decl = Decl.Record("A", listOf(field))
         val kinds = kinds(p, decl)
-        assertEquals(listOf("IDL110"), kinds.map { it.code })
+        assertEquals(listOf("IDL110"), kinds.map { it.code.id })
         assertEquals(decl, kinds.single().decl)
         assertEquals(RecordPath(field), kinds.single().fieldPath())
         // assertTrue("P" in kinds.single().message && "field t" in kinds.single().message, kinds.single().message) // TODO: re-enable after diagnostics system redesign
@@ -216,7 +216,7 @@ class Scopes {
                 "A",
                 listOf(Field("o", Option(Table(Type.Ref("P")))), Field("m", Map(Str(), Table(Type.Ref("P"))))),
             )
-        assertEquals(listOf("IDL110" to "A", "IDL110" to "A"), kinds(p, decl).map { it.code to it.decl.name })
+        assertEquals(listOf("IDL110" to "A", "IDL110" to "A"), kinds(p, decl).map { it.code.id to it.decl.name })
     }
 
     @Test
@@ -225,7 +225,7 @@ class Scopes {
         val member = Member("m", 0, listOf(field))
         val decl = Decl.Variant("V", listOf(member))
         val kinds = kinds(p, decl)
-        assertEquals(listOf("IDL110"), kinds.map { it.code })
+        assertEquals(listOf("IDL110"), kinds.map { it.code.id })
         assertEquals(decl, kinds.single().decl)
         assertEquals(VariantPath(member, field), kinds.single().fieldPath())
     }
@@ -234,7 +234,7 @@ class Scopes {
     fun tableNestedInAnAliasIsMisplaced() {
         val alias = Decl.Alias("T", Option(Table(Type.Ref("P"))))
         val kinds = kinds(p, alias)
-        assertEquals(listOf("IDL110" to "T"), kinds.map { it.code to it.decl.name })
+        assertEquals(listOf("IDL110" to "T"), kinds.map { it.code.id to it.decl.name })
         assertEquals(null, kinds.single().fieldPath())
     }
 
@@ -248,14 +248,14 @@ class Scopes {
         val field = Field("t", Seq(Type.Ref("Ps")))
         val decl = Decl.Record("A", listOf(field))
         val kinds = kinds(p, ps, decl)
-        assertEquals(listOf("IDL110"), kinds.map { it.code })
+        assertEquals(listOf("IDL110"), kinds.map { it.code.id })
         assertEquals(decl, kinds.single().decl)
         assertEquals(RecordPath(field), kinds.single().fieldPath())
     }
 
     @Test
     fun aliasToATableNestedInAnotherAliasIsMisplaced() {
-        assertEquals(listOf("IDL110" to "T"), kinds(p, ps, Decl.Alias("T", Option(Type.Ref("Ps")))).map { it.code to it.decl.name })
+        assertEquals(listOf("IDL110" to "T"), kinds(p, ps, Decl.Alias("T", Option(Type.Ref("Ps")))).map { it.code.id to it.decl.name })
     }
 
     @Test
@@ -268,7 +268,7 @@ class Scopes {
     fun nestedTableOfAnUnknownTargetDoesNotThrow() {
         assertEquals(
             listOf("IDL101", "IDL110"),
-            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Type.Ref("Nope"))))))).map { it.code }.sorted(),
+            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Type.Ref("Nope"))))))).map { it.code.id }.sorted(),
         )
     }
 
@@ -276,7 +276,7 @@ class Scopes {
     fun nestedTableOfAnUnnamedTypeIsAlsoMisplaced() {
         assertEquals(
             listOf("IDL109", "IDL110"),
-            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).map { it.code }.sorted(),
+            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).map { it.code.id }.sorted(),
         )
     }
 
@@ -285,7 +285,7 @@ class Scopes {
         val second = Field("b", Table(Type.Ref("P")))
         val decl = Decl.Record("A", listOf(Field("a", Table(Type.Ref("P"))), second))
         val kinds = kinds(p, decl)
-        assertEquals(listOf("IDL111"), kinds.map { it.code })
+        assertEquals(listOf("IDL111"), kinds.map { it.code.id })
         assertEquals(decl, kinds.single().decl)
         assertEquals(RecordPath(second), kinds.single().fieldPath())
     }
@@ -293,7 +293,7 @@ class Scopes {
     @Test
     fun twoTableFieldsForOneTargetThroughAnAlias() {
         val decl = Decl.Record("A", listOf(Field("a", Table(Type.Ref("P"))), Field("b", Type.Ref("Ps"))))
-        assertEquals(listOf("IDL111"), kinds(p, ps, decl).map { it.code })
+        assertEquals(listOf("IDL111"), kinds(p, ps, decl).map { it.code.id })
     }
 
     @Test
@@ -302,7 +302,7 @@ class Scopes {
         val member = Member("m", 0, listOf(Field("a", Table(Type.Ref("P"))), second))
         val decl = Decl.Variant("V", listOf(member))
         val kinds = kinds(p, decl)
-        assertEquals(listOf("IDL111"), kinds.map { it.code })
+        assertEquals(listOf("IDL111"), kinds.map { it.code.id })
         assertEquals(VariantPath(member, second), kinds.single().fieldPath())
     }
 

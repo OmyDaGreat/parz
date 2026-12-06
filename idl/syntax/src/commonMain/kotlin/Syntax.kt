@@ -90,7 +90,7 @@ sealed interface TypeSyntax : PrettySyntax {
     ) : TypeSyntax {
         override fun pretty(): String = "option<${inner.pretty()}>"
 
-        override fun toType() = Type.Collection.Option(inner.toType())
+        override fun toType() = Type.Collection.Single.Option(inner.toType())
     }
 
     data class Seq(
@@ -99,7 +99,7 @@ sealed interface TypeSyntax : PrettySyntax {
     ) : TypeSyntax {
         override fun pretty(): String = "seq<${inner.pretty()}>"
 
-        override fun toType() = Type.Collection.Seq(inner.toType())
+        override fun toType() = Type.Collection.Single.Seq(inner.toType())
     }
 
     data class Map(
@@ -118,7 +118,7 @@ sealed interface TypeSyntax : PrettySyntax {
     ) : TypeSyntax {
         override fun pretty(): String = "table<${inner.pretty()}>"
 
-        override fun toType() = Type.Collection.Table(inner.toType())
+        override fun toType() = Type.Collection.Single.Table(inner.toType())
     }
 }
 

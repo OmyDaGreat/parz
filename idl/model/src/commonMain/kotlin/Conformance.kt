@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Reason.DanglingId
@@ -18,16 +19,8 @@ import xyz.malefic.parz.idl.model.Reason.WrongKind
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import kotlin.text.unicode.codePointCount
 
-/**
- * A mismatch between a type and a value.
- *
- * @param path the path to the mismatch
- * @param reason the reason for the mismatch
- */
-data class Mismatch(
-    val path: List<Segment>,
-    val reason: Reason,
-)
+/** A mismatch between a type and a value. */
+typealias Mismatch = Located<List<Segment>, Reason>
 
 /**
  * A segment of a path, used to locate mismatches.
@@ -48,7 +41,7 @@ sealed interface Segment {
     ) : Segment
 
     /**
-     * An index in a [Type.Collection.Seq] or [Type.Collection.Table].
+     * An index in a [Type.Collection.Single.Seq] or [Type.Collection.Single.Table].
      */
     data class Index(
         val i: Int,
@@ -69,7 +62,7 @@ sealed interface Segment {
     ) : Segment
 
     /**
-     * An inner value in a [Type.Collection.Option].
+     * An inner value in a [Type.Collection.Single.Option].
      */
     data object Inner : Segment
 }
@@ -264,7 +257,7 @@ fun Type.checkInto(
             }
         }
 
-        is Type.Collection.Option -> {
+        is Type.Collection.Single.Option -> {
             when (v) {
                 is Value.None -> Unit
                 is Value.Some -> inner.checkInto(v.v, schema, path + Segment.Inner)
@@ -272,11 +265,11 @@ fun Type.checkInto(
             }
         }
 
-        is Type.Collection.Seq -> {
+        is Type.Collection.Single.Seq -> {
             expect<Value.Seq>(kind, v, path) { seq -> checkItems(inner, seq, schema, path) }
         }
 
-        is Type.Collection.Table -> {
+        is Type.Collection.Single.Table -> {
             expect<Value.Seq>(kind, v, path) { seq -> checkItems(inner, seq, schema, path) }
         }
 
@@ -369,7 +362,7 @@ fun checkReferences(
     root: Type,
     schema: Schema,
 ) = collecting {
-    val rootTable = (schema.resolve(root) as? Resolved.Other)?.type as? Type.Collection.Table
+    val rootTable = (schema.resolve(root) as? Resolved.Other)?.type as? Type.Collection.Single.Table
     val start = (rootTable?.inner as? Type.Ref)?.let { mapOf(it.name to (value as Value.Seq).items.size) }.orEmpty()
     walk(value, root, schema, emptyList(), start) { type, v, path, scope ->
         if (type is Type.Primitive.Id) {
@@ -390,7 +383,7 @@ private fun owned(
     values: Value.Fields,
     schema: Schema,
 ) = declared.mapNotNull { (val name, val type) ->
-    val table = (schema.resolve(type) as? Resolved.Other)?.type as? Type.Collection.Table
+    val table = (schema.resolve(type) as? Resolved.Other)?.type as? Type.Collection.Single.Table
     (table?.inner as? Type.Ref)?.let { it.name to (values.getValue(name) as Value.Seq).items.size }
 }
 
@@ -410,15 +403,15 @@ private fun walk(
     when (type) {
         is Type.Primitive -> {}
 
-        is Type.Collection.Option -> {
+        is Type.Collection.Single.Option -> {
             if (value is Value.Some) walk(value.v, type.inner, schema, path + Segment.Inner, scope, visit)
         }
 
-        is Type.Collection.Seq -> {
+        is Type.Collection.Single.Seq -> {
             (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), scope, visit) }
         }
 
-        is Type.Collection.Table -> {
+        is Type.Collection.Single.Table -> {
             (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), scope, visit) }
         }
 

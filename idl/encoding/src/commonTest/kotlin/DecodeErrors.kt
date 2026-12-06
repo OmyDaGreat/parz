@@ -9,8 +9,8 @@ import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnknownField
 import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnknownMember
 import xyz.malefic.parz.idl.model.Reason
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
@@ -35,7 +35,7 @@ class DecodeErrors {
     ): AnyDiagnostic {
         val diagnostics = decodeErrors(text, type)
         assertEquals(1, diagnostics.size, "expected one error decoding $text, got $diagnostics")
-        assertEquals(text.span(at, nth), diagnostics.single().span, "span decoding $text")
+        assertEquals(text.span(at, nth), diagnostics.single().at, "span decoding $text")
         return diagnostics.single()
     }
 
@@ -148,7 +148,7 @@ class DecodeErrors {
             val text = "($entry (note none))"
             val diagnostics = decodeErrors(text, line)
             assertEquals(listOf("IDL210", "IDL212"), codes(diagnostics), text)
-            assertEquals(text.span(entry), diagnostics.first().span, text)
+            assertEquals(text.span(entry), diagnostics.first().at, text)
         }
     }
 
@@ -162,14 +162,14 @@ class DecodeErrors {
         val text = "(1 x 2 1.505 y)"
         val diagnostics = decodeErrors(text, Seq(money))
         assertEquals(listOf("IDL210", "IDL215", "IDL210"), codes(diagnostics))
-        assertEquals(listOf(text.span("x"), text.span("1.505"), text.span("y")), diagnostics.map { it.span })
+        assertEquals(listOf(text.span("x"), text.span("1.505"), text.span("y")), diagnostics.map { it.at })
     }
 
     @Test fun errorsDeepInsideNestedValues() {
         val text = "((lines (((amount 1) (note none)) ((amount x) (note none)))) (status (failed (why \"too long!\") (code 3))))"
         val diagnostics = decodeErrors(text, order)
         assertEquals(listOf("IDL210", "IDL215"), codes(diagnostics))
-        assertEquals(listOf(text.span("x"), text.span("\"too long!\"")), diagnostics.map { it.span })
+        assertEquals(listOf(text.span("x"), text.span("\"too long!\"")), diagnostics.map { it.at })
     }
 
     @Test fun emptyInput() {

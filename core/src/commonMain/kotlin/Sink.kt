@@ -7,9 +7,9 @@ fun interface Sink<in E> {
 data class Checked<out R, out E>(
     val value: R,
     val diagnostics: List<E>,
-) {
-    val ok get() = diagnostics.isEmpty()
-}
+)
+
+val Checked<*, Located<*, DiagnosticKind>>.ok get() = diagnostics.none { it.kind.severity == Severity.ERROR }
 
 typealias Errors<E> = Checked<Unit, E>
 

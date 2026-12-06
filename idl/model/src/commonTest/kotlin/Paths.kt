@@ -2,8 +2,8 @@ package xyz.malefic.parz.idl.model
 
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import kotlin.test.Test

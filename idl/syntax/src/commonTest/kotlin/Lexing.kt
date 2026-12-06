@@ -59,14 +59,14 @@ class Lexing {
     @Test
     fun unexpectedCharacterIsReportedAndSkipped() {
         (val value, val diagnostics) = tokens("a @ b")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter('@'.toCodePoint()), SourceSpan(2, 3))), diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(2, 3), UnexpectedCharacter('@'.toCodePoint()))), diagnostics)
         assertEquals(listOf("a", "b"), value.filterIsInstance<Token.Word>().map { it.text })
     }
 
     @Test
     fun nonAsciiDigitAfterNumber() {
         val result = tokens("1٣")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter('٣'.toCodePoint()), SourceSpan(1, 2))), result.diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(1, 2), UnexpectedCharacter('٣'.toCodePoint()))), result.diagnostics)
     }
 
     @Test
@@ -82,7 +82,7 @@ class Lexing {
     @Test
     fun unexpectedCharacterAboveBmpIsReportedWhole() {
         val result = tokens("a 😀 b")
-        assertEquals(listOf(Diagnostic(UnexpectedCharacter("😀".codePointAt(0)), SourceSpan(2, 4))), result.diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(2, 4), UnexpectedCharacter("😀".codePointAt(0)))), result.diagnostics)
         val message =
             result.diagnostics
                 .single()

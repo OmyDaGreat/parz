@@ -8,8 +8,8 @@ import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EnumPayload
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,7 +44,7 @@ class Lowering {
         val source = "record A {}"
         (val value, val diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
-        assertEquals(listOf(Diagnostic(EmptyRecord, source.span("record A"))), diagnostics)
+        assertEquals(listOf(Diagnostic(source.span("record A"), EmptyRecord)), diagnostics)
     }
 
     @Test
@@ -52,7 +52,7 @@ class Lowering {
         val source = "enum E {}"
         (val value, val diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
-        assertEquals(listOf(Diagnostic(EmptyVariant, source.span("enum E"))), diagnostics)
+        assertEquals(listOf(Diagnostic(source.span("enum E"), EmptyVariant)), diagnostics)
     }
 
     @Test
@@ -61,7 +61,7 @@ class Lowering {
         (val value, val diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
         assertEquals(
-            listOf(Diagnostic(EnumPayload(Member("a", 1, listOf(Field("x", Bool)))), source.span("a"))),
+            listOf(Diagnostic(source.span("a"), EnumPayload(Member("a", 1, listOf(Field("x", Bool)))))),
             diagnostics,
         )
     }

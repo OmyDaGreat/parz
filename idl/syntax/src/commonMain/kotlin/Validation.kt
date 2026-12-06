@@ -44,12 +44,12 @@ fun SchemaSyntax.accept(existing: List<Decl>): List<Accepted> {
         if (rejectedLoop.isEmpty()) {
             problems.diagnostics
                 .filter { p -> pending.any { it.decl === p.kind.decl } }
-                .forEach { sink.report(it.copy(span = pending.locate(it.kind))) }
+                .forEach { sink.report(it.copy(at = pending.locate(it.kind))) }
             return pending
         }
         problems.diagnostics
             .filter { p -> p.kind.severity == Severity.ERROR && rejectedLoop.any { it.decl === p.kind.decl } }
-            .forEach { sink.report(it.copy(span = pending.locate(it.kind))) }
+            .forEach { sink.report(it.copy(at = pending.locate(it.kind))) }
         pending = pending - rejectedLoop.toSet()
     }
 }
@@ -99,7 +99,7 @@ fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
             syntax.typeAt(kind.decl, kind.path)?.let { it.findMapKey(kind.key) ?: it.span }
         }
 
-        is SchemaIssueKind.DuplicateSchemaIssueKind -> {
+        is SchemaIssueKind.DuplicateFieldName -> {
             when (val decl = kind.decl) {
                 is Decl.Record -> {
                     val i = decl.fields.indexOfFirst { it === kind.path.field }
@@ -121,10 +121,15 @@ fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
             }
         }
 
-        is SchemaIssueKind.MemberIssue -> {
+        is SchemaIssueKind.DuplicateMemberName -> {
+            val i = (kind.decl as Decl.Variant).members.indexOfFirst { it === kind.member }
+            (syntax as DeclSyntax.Variant).members.getOrNull(i)?.span ?: syntax.span
+        }
+
+        is SchemaIssueKind.DuplicateMemberTag -> {
             val i = (kind.decl as Decl.Variant).members.indexOfFirst { it === kind.member }
             (val span, val tagSpan) = (syntax as DeclSyntax.Variant).members.getOrNull(i) ?: return syntax.span
-            if (kind is SchemaIssueKind.MemberIssue.DuplicateMemberTag) tagSpan ?: span else span
+            tagSpan ?: span
         }
 
         is SchemaIssueKind.CyclicType, is SchemaIssueKind.DuplicateDecl -> {
@@ -141,6 +146,28 @@ fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
 
         is SchemaIssueKind.MisplacedTable -> {
             syntax.typeAt(kind.decl, kind.path)?.let { it.findType(kind.type) ?: it.span }
+        }
+
+        is SchemaIssueKind.DuplicateTable -> {
+            when (val decl = kind.decl) {
+                is Decl.Record -> {
+                    val i = decl.fields.indexOfFirst { it === kind.path.field }
+                    (syntax as DeclSyntax.Record).fields[i].span
+                }
+
+                is Decl.Variant -> {
+                    val im = decl.members.indexOfFirst { it === (kind.path as VariantPath).member }
+                    val ip = decl.members[im].payload.indexOfFirst { it === kind.path.field }
+                    (syntax as DeclSyntax.Variant)
+                        .members[im]
+                        .payload[ip]
+                        .span
+                }
+
+                is Decl.Alias -> {
+                    null
+                }
+            }
         }
     }
 }

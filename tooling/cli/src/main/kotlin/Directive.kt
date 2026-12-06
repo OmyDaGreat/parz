@@ -1,5 +1,6 @@
 package xyz.malefic.parz.tooling.cli
 
+import xyz.malefic.parz.core.render
 import xyz.malefic.parz.idl.encoding.ParzFile
 import xyz.malefic.parz.idl.encoding.decodeLenient
 import xyz.malefic.parz.idl.encoding.encode
@@ -45,7 +46,7 @@ val directives: Map<String, Directive> =
             val schema = Schema(decls.values.map { it.decl })
             val root = args.getOrNull(1)?.let(Type::Ref)
             (val file = value, val diags = diagnostics) = ParzFile.decodeLenient(text, schema, expected = root)
-            diags.sortedWith(compareBy(nullsLast()) { it.span?.start }).map { it.render(text) }.let { rendered ->
+            diags.sortedWith(compareBy(nullsLast()) { it.at?.start }).map { it.render(text) }.let { rendered ->
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))
                 } else {

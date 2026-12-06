@@ -50,9 +50,9 @@ class Codes {
     private val schema =
         listOf(
             SchemaIssueKind.UnknownType("X", decl, null),
-            SchemaIssueKind.DuplicateSchemaIssueKind.DuplicateFieldName(RecordPath(Field("f", Bool)), decl),
-            SchemaIssueKind.MemberIssue.DuplicateMemberName("m", decl, member),
-            SchemaIssueKind.MemberIssue.DuplicateMemberTag(0, decl, member),
+            SchemaIssueKind.DuplicateFieldName(RecordPath(Field("f", Bool)), decl),
+            SchemaIssueKind.DuplicateMemberName("m", decl, member),
+            SchemaIssueKind.DuplicateMemberTag(0, decl, member),
             SchemaIssueKind.CyclicType(emptyList(), decl),
             SchemaIssueKind.DuplicateDecl(decl),
         )
@@ -64,7 +64,7 @@ class Codes {
                 addAll(this@Codes.syntax)
                 addAll(this@Codes.shape)
                 addAll(this@Codes.schema)
-            }.map { it.code }
+            }.map { it.code.id }
         assertEquals(codes, codes.distinct(), "duplicate codes: ${codes.groupBy { it }.filter { it.value.size > 1 }.keys}")
     }
 
@@ -74,21 +74,21 @@ class Codes {
             addAll(this@Codes.syntax)
             addAll(this@Codes.shape)
             addAll(this@Codes.schema)
-        }.forEach { assertTrue(Regex("IDL\\d{3}").matches(it.code), it.code) }
+        }.forEach { assertTrue(Regex("IDL\\d{3}").matches(it.code.id), it.code.id) }
 
     @Test
     fun releasedCodesAreStable() {
         assertEquals(
             listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL125", "IDL126"),
-            shape.map { it.code },
+            shape.map { it.code.id },
         )
-        assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.code })
+        assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.code.id })
     }
 
     @Test
     fun invalidTypeUsesWrappedCode() {
         val wrapped = ShapeErrorKind.NonPositiveLength(0)
-        assertEquals(wrapped.code, SyntaxErrorKind.InvalidType(wrapped).code)
+        assertEquals(wrapped.code.id, SyntaxErrorKind.InvalidType(wrapped).code.id)
         assertEquals(wrapped.message, SyntaxErrorKind.InvalidType(wrapped).message)
     }
 }

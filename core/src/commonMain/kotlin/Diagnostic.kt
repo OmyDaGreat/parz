@@ -8,11 +8,36 @@ enum class Severity {
     INFO,
 }
 
-interface DiagnosticKind {
-    val code: String
-    val message: String
-    val severity: Severity get() = Severity.ERROR
+interface Code {
+    val id: String
+    val severity: Severity
 }
+
+interface DiagnosticKind {
+    val code: Code
+    val message: String
+    val severity: Severity get() = code.severity
+}
+
+typealias Diagnostic<K> = Located<SourceSpan?, K>
+
+fun Diagnostic<DiagnosticKind>.render(source: String): String {
+    if (at == null) {
+        return "${kind.severity}: ${kind.message}"
+    } else {
+        val start = at.start.coerceAtMost(source.length)
+        val end = at.end.coerceIn(start, source.length)
+        val before = source.substring(0..<start)
+        val line = before.count { it == '\n' } + 1
+        val lineStart = before.lastIndexOf('\n') + 1
+        val column = source.codePointCount(lineStart, start) + 1
+        val arrows = source.codePointCount(start, end).coerceAtLeast(1)
+        val text = source.substring(lineStart).substringBefore('\n')
+        return "${kind.severity}: ${kind.message} at line $line:$column\n$text\n${" ".repeat(column - 1)}${"~".repeat(arrows)}"
+    }
+}
+
+typealias AnyDiagnostic = Diagnostic<DiagnosticKind>
 
 data class SourceSpan(
     val start: Int,
@@ -26,27 +51,3 @@ data class SourceSpan(
 
     override fun toString() = "@$start..$end"
 }
-
-data class Diagnostic<out K : DiagnosticKind>(
-    val kind: K,
-    val span: SourceSpan?,
-) {
-    fun render(source: String): String {
-        if (span == null) {
-            return "${kind.severity}: ${kind.message}"
-        } else {
-            val start = span.start.coerceAtMost(source.length)
-            val end = span.end.coerceIn(start, source.length)
-            val before = source.substring(0..<start)
-            val line = before.count { it == '\n' } + 1
-            val lineStart = before.lastIndexOf('\n') + 1
-            // Columns and underlines count code points, so a character above U+FFFF takes one column, not two.
-            val column = source.codePointCount(lineStart, start) + 1
-            val arrows = source.codePointCount(start, end).coerceAtLeast(1)
-            val text = source.substring(lineStart).substringBefore('\n')
-            return "${kind.severity}: ${kind.message} at line $line:$column\n$text\n${" ".repeat(column - 1)}${"~".repeat(arrows)}"
-        }
-    }
-}
-
-typealias AnyDiagnostic = Diagnostic<DiagnosticKind>

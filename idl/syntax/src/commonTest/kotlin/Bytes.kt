@@ -58,9 +58,9 @@ class Bytes {
     @Test
     fun emptyRange() {
         val source = "type T = bytes(5..2)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(InvalidType(EmptyRange(BigInteger(5), BigInteger(2))), kind)
-        assertEquals("IDL124", kind.code)
+        assertEquals("IDL124", kind.code.id)
         assertEquals(source.span("5"), span)
     }
 
@@ -71,12 +71,12 @@ class Bytes {
     }
 
     @Test
-    fun negativeLengthKind() = assertEquals("IDL127", InvalidType(NegativeLength(-1)).code)
+    fun negativeLengthKind() = assertEquals("IDL127", InvalidType(NegativeLength(-1)).code.id)
 
     @Test
     fun tripleDotRange() {
         val source = "type T = bytes(1...5)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(ExpectedDecimalBounds::class, kind::class)
         assertEquals(source.span(".", 2), span)
     }
@@ -96,7 +96,7 @@ class Bytes {
     @Test
     fun lengthBeyondLong() {
         val source = "type T = bytes(99999999999999999999)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(IntegerOutOfRange(BigInteger.parseString("99999999999999999999"), "Long"), kind)
         assertEquals(source.span("99999999999999999999"), span)
     }

@@ -80,7 +80,7 @@ class Shorthands {
     @Test
     fun unknownPolicy() {
         val source = "type T = i32(banana)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(ExpectedOption((Rounding.entries + Overflow.entries).map { it.name }, "banana"), kind)
         assertEquals(source.span("banana"), span)
     }
@@ -88,7 +88,7 @@ class Shorthands {
     @Test
     fun repeatedRoundingOffersOnlyOverflow() {
         val source = "type T = i32(floor, floor)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(ExpectedOption(Overflow.entries.map { it.name }, "floor"), kind)
         assertEquals(source.span("floor", 1), span)
     }
@@ -103,7 +103,7 @@ class Shorthands {
     fun tooManyPolicies() {
         val source = "type T = i32(floor, wrap, saturate)"
         assertIs<ExpectedSymbol>(error(source).kind)
-        assertEquals(source.span(",", 1), error(source).span)
+        assertEquals(source.span(",", 1), error(source).at)
     }
 
     @Test

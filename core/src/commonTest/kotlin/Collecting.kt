@@ -19,10 +19,19 @@ class Collecting {
     }
 
     @Test
-    fun okOnlyWithoutDiagnostics() {
-        assertTrue(collecting<Unit, String> { }.ok)
-        assertFalse(collecting<Unit, String> { contextOf<Sink<String>>().report("problem") }.ok)
-    }
+    fun okWithoutDiagnostics() = assertTrue(collecting<Unit, AnyDiagnostic> { }.ok)
+
+    @Test
+    fun okWithOnlyWarnings() = assertTrue(collecting { sink().report(Diagnostic(null, TestKind(code = TestCode.Warning))) }.ok)
+
+    @Test
+    fun notOkWithAnError() =
+        assertFalse(
+            collecting {
+                sink().report(Diagnostic(null, TestKind(code = TestCode.Warning)))
+                sink().report(Diagnostic(null, TestKind()))
+            }.ok,
+        )
 
     @Test
     fun errorsIsCheckedUnit() {
@@ -33,10 +42,13 @@ class Collecting {
 
     @Test
     fun sinkReturnsTheContextSink() {
-        val result = collecting { sink().report(Diagnostic(TestKind(), null)) }
-        assertEquals(listOf(Diagnostic(TestKind(), null)), result.diagnostics)
+        val result = collecting { sink().report(Diagnostic(null, TestKind())) }
+        assertEquals(listOf(Diagnostic(null, TestKind())), result.diagnostics)
     }
 
     @Test
-    fun severityDefaultsToError() = assertEquals(Severity.ERROR, TestKind().severity)
+    fun severityComesFromTheCode() {
+        assertEquals(Severity.ERROR, TestKind().severity)
+        assertEquals(Severity.WARNING, TestKind(code = TestCode.Warning).severity)
+    }
 }

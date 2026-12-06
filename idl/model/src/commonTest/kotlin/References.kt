@@ -9,9 +9,9 @@ import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidTarget
 import xyz.malefic.parz.idl.model.SchemaIssueKind.MissingTable
 import xyz.malefic.parz.idl.model.Type.Collection.Map
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
-import xyz.malefic.parz.idl.model.Type.Collection.Table
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Table
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
@@ -124,7 +124,7 @@ class References {
     fun idEqualToTheSizeIsDangling() =
         assertEquals(
             listOf(Reason.DanglingId("Para", Value.Id(2), 2)),
-            references(prog(listOf(para(), para()), entry = 2)).map { it.reason },
+            references(prog(listOf(para(), para()), entry = 2)).map { it.kind },
         )
 
     @Test
@@ -191,7 +191,7 @@ class References {
         val decl = Decl.Record("A", listOf(field))
         val kinds = kinds(p, decl)
         assertEquals(listOf(MissingTable("P", decl, RecordPath(field))), kinds)
-        assertEquals("IDL108", kinds.single().code)
+        assertEquals("IDL108", kinds.single().code.id)
         assertEquals("No table<P> for id<P> in field e", kinds.single().message)
         assertEquals(Severity.WARNING, kinds.single().severity)
     }
@@ -227,7 +227,7 @@ class References {
         val kinds = kinds(decl)
         val invalid = kinds.filterIsInstance<InvalidTarget>()
         assertEquals(listOf(InvalidTarget(Table(Bool), decl, RecordPath(field))), invalid)
-        assertEquals("IDL109", invalid.single().code)
+        assertEquals("IDL109", invalid.single().code.id)
         assertEquals("Table target must be a record or variant in field t: bool", invalid.single().message)
     }
 
@@ -241,7 +241,7 @@ class References {
     fun unknownTargetsAreOnlyUnknown() =
         assertEquals(
             listOf("IDL101", "IDL101"),
-            kinds(Decl.Record("A", listOf(Field("t", Table(Type.Ref("Nope"))), Field("e", Id("Nope"))))).map { it.code },
+            kinds(Decl.Record("A", listOf(Field("t", Table(Type.Ref("Nope"))), Field("e", Id("Nope"))))).map { it.code.id },
         )
 
     @Test

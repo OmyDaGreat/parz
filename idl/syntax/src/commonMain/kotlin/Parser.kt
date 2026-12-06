@@ -81,7 +81,7 @@ internal class Parser(
         kind: SyntaxErrorKind,
         at: SourceSpan,
     ): Nothing {
-        sink.report(Diagnostic(kind, at))
+        sink.report(Diagnostic(at, kind))
         throw Abort
     }
 

@@ -80,7 +80,7 @@ fun lex(source: String): List<Token> =
 
                 else -> {
                     i += cp.size
-                    sink.report(Diagnostic(SyntaxErrorKind.UnexpectedCharacter(cp), SourceSpan(start, i)))
+                    sink.report(Diagnostic(SourceSpan(start, i), SyntaxErrorKind.UnexpectedCharacter(cp)))
                 }
             }
         }

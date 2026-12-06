@@ -5,6 +5,7 @@ import xyz.malefic.parz.core.Checked
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.ok
 import xyz.malefic.parz.core.sink
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
@@ -78,7 +79,7 @@ companion fun ParzFile.decode(
     expected: Type.Ref? = null,
 ): Checked<DecodedFile?, AnyDiagnostic> =
     ParzFile.decodeLenient(text, schema, id, expected).let {
-        if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
+        if (it.ok) it else Checked(null, it.diagnostics)
     }
 
 /**
@@ -89,28 +90,29 @@ companion fun ParzFile.decodeLenient(
     schema: Schema,
     id: SchemaId? = null,
     expected: Type.Ref? = null,
-) = collecting {
-    val (value, diagnostics) = ParzFile.read(text, schema, id)
-    diagnostics.forEach(sink()::report)
-    if (value == null) return@collecting null
+): Checked<DecodedFile?, AnyDiagnostic> =
+    collecting {
+        val (value, diagnostics) = ParzFile.read(text, schema, id)
+        diagnostics.forEach(sink()::report)
+        if (value == null) return@collecting null
 
-    fun reportNull(
-        e: CodecErrorKind,
-        span: SourceSpan? = value.rootSpan,
-    ) = sink().report(Diagnostic(e, span)).let { null }
+        fun reportNull(
+            e: CodecErrorKind,
+            span: SourceSpan? = value.rootSpan,
+        ) = sink().report(Diagnostic(span, e)).let { null }
 
-    if (expected != null && value.root != expected) {
-        return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, value.root.name))
+        if (expected != null && value.root != expected) {
+            return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, value.root.name))
+        }
+        if (value.body.size != 1) {
+            return@collecting reportNull(CodecErrorKind.ExpectedOneValue(value.body.size), null)
+        }
+        decode(value.body.single(), value.root, schema)
+            ?.also { decoded ->
+                val bad = checkReferences(decoded, value.root, schema)
+                bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
+            }?.let { DecodedFile(value.id, value.root, it) }
     }
-    if (value.body.size != 1) {
-        return@collecting reportNull(CodecErrorKind.ExpectedOneValue(value.body.size), null)
-    }
-    decode(value.body.single(), value.root, schema)
-        ?.also { decoded ->
-            val bad = checkReferences(decoded, value.root, schema)
-            bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
-        }?.let { DecodedFile(value.id, value.root, it) }
-}
 
 companion fun ParzFile.read(
     text: String,
@@ -121,7 +123,7 @@ companion fun ParzFile.read(
         fun fail(
             kind: CodecErrorKind,
             span: SourceSpan?,
-        ) = null.also { sink().report(Diagnostic(kind, span)) }
+        ) = null.also { sink().report(Diagnostic(span, kind)) }
 
         val sexps = readSexps(text)
         val parts = (sexps.firstOrNull() as? Sexp.List)?.items

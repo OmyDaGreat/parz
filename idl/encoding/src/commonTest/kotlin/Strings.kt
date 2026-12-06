@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class Strings {
     private fun value(source: String) = (one(source) as Sexp.Str).value
 
-    private fun codes(source: String) = read(source).diagnostics.map { it.kind.code }
+    private fun codes(source: String) = read(source).diagnostics.map { it.kind.code.id }
 
     @Test
     fun plain() = assertEquals(Sexp.Str("hello", SourceSpan(0, 7)), one("\"hello\""))
@@ -49,7 +49,7 @@ class Strings {
         val (value, diagnostics) = read(source)
         assertEquals(listOf(str("bad  ok")), value.withoutSpans())
         assertEquals(listOf(SexpErrorKind.BadEscape), diagnostics.map { it.kind })
-        assertEquals(source.span("""\q"""), diagnostics.single().span)
+        assertEquals(source.span("""\q"""), diagnostics.single().at)
     }
 
     @Test
@@ -65,8 +65,8 @@ class Strings {
         ).forEach { escape ->
             val source = "\"$escape\""
             val diagnostics = read(source).diagnostics
-            assertEquals(listOf("IDL204"), diagnostics.map { it.kind.code }, escape)
-            assertEquals(1, diagnostics.single().span?.start, "$escape should be underlined from its backslash")
+            assertEquals(listOf("IDL204"), diagnostics.map { it.kind.code.id }, escape)
+            assertEquals(1, diagnostics.single().at?.start, "$escape should be underlined from its backslash")
         }
     }
 
@@ -78,7 +78,7 @@ class Strings {
         val (value, diagnostics) = read("\"abc")
         assertEquals(listOf(str("abc")), value.withoutSpans())
         assertEquals(listOf(SexpErrorKind.UnterminatedString), diagnostics.map { it.kind })
-        assertEquals(SourceSpan(0, 1), diagnostics.single().span)
+        assertEquals(SourceSpan(0, 1), diagnostics.single().at)
     }
 
     @Test

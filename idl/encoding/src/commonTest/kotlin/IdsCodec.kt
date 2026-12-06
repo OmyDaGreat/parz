@@ -9,8 +9,8 @@ import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Segment
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Map
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
-import xyz.malefic.parz.idl.model.Type.Collection.Table
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Table
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Value
@@ -71,7 +71,7 @@ class IdsCodec {
             val (value, diagnostics) = decodedWith(text, id)
             assertNull(value, text)
             assertEquals(listOf(CodecErrorKind.Expected("an id")), diagnostics.map { it.kind }, text)
-            assertEquals(text.span(text), diagnostics.single().span, text)
+            assertEquals(text.span(text), diagnostics.single().at, text)
         }
     }
 
@@ -130,7 +130,12 @@ class IdsCodec {
             listOf(CodecErrorKind.BadReference(Mismatch(path, Reason.DanglingId("Para", Value.Id(3), 1)))),
             diagnostics.map { it.kind },
         )
-        assertEquals("IDL223", diagnostics.single().kind.code)
+        assertEquals(
+            "IDL223",
+            diagnostics
+                .single()
+                .kind.code.id,
+        )
     }
 
     @Test
@@ -149,7 +154,7 @@ class IdsCodec {
 
     @Test
     fun newCodes() {
-        assertEquals("IDL222", CodecErrorKind.DuplicateKey(Value.Id(1)).code)
-        assertEquals("IDL223", CodecErrorKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).code)
+        assertEquals("IDL222", CodecErrorKind.DuplicateKey(Value.Id(1)).code.id)
+        assertEquals("IDL223", CodecErrorKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).code.id)
     }
 }

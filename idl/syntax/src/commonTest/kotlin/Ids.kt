@@ -1,8 +1,8 @@
 package xyz.malefic.parz.idl.syntax
 
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
-import xyz.malefic.parz.idl.model.Type.Collection.Table
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Table
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import kotlin.test.Test
 import kotlin.test.assertEquals

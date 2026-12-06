@@ -30,7 +30,7 @@ class BytesCodec {
     ): CodecErrorKind {
         val diagnostics = decodeErrors(text, type)
         assertEquals(1, diagnostics.size, "expected one error decoding $text, got $diagnostics")
-        assertEquals(text.span(text), diagnostics.single().span)
+        assertEquals(text.span(text), diagnostics.single().at)
         return diagnostics.single().kind as CodecErrorKind
     }
 
@@ -88,9 +88,9 @@ class BytesCodec {
     @Test
     fun errorsPointIntoRecords() {
         val text = "(#x01 #xzz #x0102030405)"
-        val diagnostics = decodeErrors(text, Type.Collection.Seq(Bytes(1L..4L)))
+        val diagnostics = decodeErrors(text, Type.Collection.Single.Seq(Bytes(1L..4L)))
         assertEquals(listOf("IDL210", "IDL215"), codes(diagnostics))
-        assertEquals(listOf(text.span("#xzz"), text.span("#x0102030405")), diagnostics.map { it.span })
+        assertEquals(listOf(text.span("#xzz"), text.span("#x0102030405")), diagnostics.map { it.at })
     }
 
     @Test

@@ -196,23 +196,40 @@ sealed interface Type {
      */
     sealed interface Collection : Type {
         /**
-         * An option type (nullability). Allows for nested nullability.
-         * @param inner The type of the option.
+         * A single-value collection type. Can be an option, a sequence, or a table.
          */
-        data class Option(
-            val inner: Type,
-        ) : Collection {
-            override val kind get() = "option"
-        }
+        sealed interface Single : Collection {
+            val inner: Type
 
-        /**
-         * A sequence type. Analogous to [List].
-         * @param inner The type of the sequence's inner value.
-         */
-        data class Seq(
-            val inner: Type,
-        ) : Collection {
-            override val kind get() = "seq"
+            /**
+             * An option type (nullability). Allows for nested nullability.
+             * @param inner The type of the option.
+             */
+            data class Option(
+                override val inner: Type,
+            ) : Single {
+                override val kind get() = "option"
+            }
+
+            /**
+             * A sequence type. Analogous to [List].
+             * @param inner The type of the sequence's inner value.
+             */
+            data class Seq(
+                override val inner: Type,
+            ) : Single {
+                override val kind get() = "seq"
+            }
+
+            /**
+             * A table type.
+             * @param inner The type of the table's inner value.
+             */
+            data class Table(
+                override val inner: Type,
+            ) : Single {
+                override val kind get() = "table"
+            }
         }
 
         /**
@@ -225,16 +242,6 @@ sealed interface Type {
             val values: Type,
         ) : Collection {
             override val kind get() = "map"
-        }
-
-        /**
-         * A table type.
-         * @param inner The type of the table's inner value.
-         */
-        data class Table(
-            val inner: Type,
-        ) : Collection {
-            override val kind get() = "table"
         }
     }
 

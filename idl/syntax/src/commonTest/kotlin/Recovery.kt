@@ -18,7 +18,7 @@ class Recovery {
             .value.decls
             .map { it.name }
 
-    private fun codes(source: String) = errors(source).map { it.kind.code }
+    private fun codes(source: String) = errors(source).map { it.kind.code.id }
 
     @Test
     fun empty() {

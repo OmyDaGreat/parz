@@ -7,8 +7,8 @@ import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
 import xyz.malefic.parz.idl.model.Type.Collection.Map
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
@@ -93,11 +93,11 @@ class MapKeys {
     }
 
     @Test
-    fun unknownKeyIsOnlyReportedAsUnknown() = assertEquals(listOf("IDL101"), keyedBy(Type.Ref("Nope")).map { it.code })
+    fun unknownKeyIsOnlyReportedAsUnknown() = assertEquals(listOf("IDL101"), keyedBy(Type.Ref("Nope")).map { it.code.id })
 
     @Test
     fun cyclicAliasKeyIsOnlyReportedAsACycle() {
-        val codes = keyedBy(Type.Ref("X"), Decl.Alias("X", Type.Ref("Y")), Decl.Alias("Y", Type.Ref("X"))).map { it.code }
+        val codes = keyedBy(Type.Ref("X"), Decl.Alias("X", Type.Ref("Y")), Decl.Alias("Y", Type.Ref("X"))).map { it.code.id }
         assertTrue("IDL107" !in codes, "got $codes")
         assertTrue("IDL105" in codes, "got $codes")
     }
@@ -156,5 +156,5 @@ class MapKeys {
     }
 
     @Test
-    fun code() = assertEquals("IDL107", InvalidMapKey(Void, Decl.Alias("T", Map(Void, Bool)), null).code)
+    fun code() = assertEquals("IDL107", InvalidMapKey(Void, Decl.Alias("T", Map(Void, Bool)), null).code.id)
 }

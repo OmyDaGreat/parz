@@ -45,7 +45,7 @@ class Bytes {
         assertFailsWith<IllegalArgumentException> { Bytes(5L..2L) }
         assertEquals(listOf(NegativeLength(-1)), NegativeLength.check(-1))
         assertEquals(emptyList(), NegativeLength.check(0))
-        assertEquals("IDL127", NegativeLength(-1).code)
+        assertEquals("IDL127", NegativeLength(-1).code.id)
         assertEquals("Length -1 must be non-negative", NegativeLength(-1).message)
         assertEquals(listOf(EmptyRange(5L.toBigInteger(), 2L.toBigInteger())), EmptyRange.check(5L, 2L))
     }

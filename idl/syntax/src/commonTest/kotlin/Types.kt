@@ -5,8 +5,8 @@ import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
 import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Collection.Option
-import xyz.malefic.parz.idl.model.Type.Collection.Seq
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
+import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Overflow
@@ -99,7 +99,7 @@ class Types {
     @Test
     fun precisionOutOfRange() {
         val source = "type T = decimal(39, 0)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(PrecisionOutOfRange(int(39)), kind)
         assertEquals(source.span("39"), span)
     }
@@ -107,18 +107,18 @@ class Types {
     @Test
     fun emptyRange() {
         val source = "type T = decimal(5..1, 0)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(InvalidType(EmptyRange(int(5), int(1))), kind)
-        assertEquals("IDL124", kind.code)
+        assertEquals("IDL124", kind.code.id)
         assertEquals(source.span("5").start, span?.start)
     }
 
     @Test
     fun nonPositiveLength() {
         val source = "type T = string(0)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(InvalidType(NonPositiveLength(0)), kind)
-        assertEquals("IDL125", kind.code)
+        assertEquals("IDL125", kind.code.id)
         assertEquals(source.span("0"), span)
     }
 
@@ -131,7 +131,7 @@ class Types {
     @Test
     fun unknownRounding() {
         val source = "type T = decimal(9, 2, banana)"
-        (val kind, val span) = error(source)
+        (val kind, val span = at) = error(source)
         assertEquals(
             ExpectedOption(Rounding.entries.map { it.name } + Overflow.entries.map { it.name }, "banana"),
             kind,
@@ -157,7 +157,7 @@ class Types {
     fun integersOutOfRange() {
         val scale = "type T = decimal(9, 99999999999)"
         assertEquals(IntegerOutOfRange(BigInteger.parseString("99999999999"), "Int"), error(scale).kind)
-        assertEquals(scale.span("99999999999"), error(scale).span)
+        assertEquals(scale.span("99999999999"), error(scale).at)
         val length = "type T = string(99999999999999999999)"
         assertEquals(IntegerOutOfRange(BigInteger.parseString("99999999999999999999"), "Long"), error(length).kind)
     }
@@ -178,7 +178,7 @@ class Types {
     fun inlineDecls() {
         listOf("record", "variant", "enum", "type").forEach { keyword ->
             val source = "type T = $keyword"
-            (val kind, val span) = error(source)
+            (val kind, val span = at) = error(source)
             assertEquals(InlineDecl(keyword), kind)
             assertEquals(SourceSpan(9, 9 + keyword.length), span)
         }

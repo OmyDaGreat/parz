@@ -57,11 +57,11 @@ private fun encodeChecked(
             Sexp.Str((value as Value.Str).v)
         }
 
-        is Type.Collection.Option -> {
+        is Type.Collection.Single.Option -> {
             option(value, type.inner, schema)
         }
 
-        is Type.Collection.Seq -> {
+        is Type.Collection.Single.Seq -> {
             Sexp.List((value as Value.Seq).items.map { encodeChecked(it, type.inner, schema) })
         }
 
@@ -78,7 +78,7 @@ private fun encodeChecked(
             )
         }
 
-        is Type.Collection.Table -> {
+        is Type.Collection.Single.Table -> {
             Sexp.List((value as Value.Seq).items.map { encodeChecked(it, type.inner, schema) })
         }
 

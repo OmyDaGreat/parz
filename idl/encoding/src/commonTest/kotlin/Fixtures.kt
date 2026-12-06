@@ -54,7 +54,7 @@ val shop =
     Schema(
         listOf(
             Decl.Alias("Amount", money),
-            Decl.Record("Line", listOf(field("amount", amount), field("note", Type.Collection.Option(Type.Primitive.Str())))),
+            Decl.Record("Line", listOf(field("amount", amount), field("note", Type.Collection.Single.Option(Type.Primitive.Str())))),
             Decl.Variant(
                 "Status",
                 listOf(
@@ -62,7 +62,7 @@ val shop =
                     Decl.Variant.Member("failed", 1, listOf(field("why", Type.Primitive.Str(8)), field("code", count))),
                 ),
             ),
-            Decl.Record("Order", listOf(field("lines", Type.Collection.Seq(line)), field("status", status))),
+            Decl.Record("Order", listOf(field("lines", Type.Collection.Single.Seq(line)), field("status", status))),
         ),
     )
 

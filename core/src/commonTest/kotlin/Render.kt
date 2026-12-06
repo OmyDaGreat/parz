@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 class Render {
     @Test
-    fun withoutSpan() = assertEquals("ERROR: boom", Diagnostic(TestKind(), null).render("anything"))
+    fun withoutSpan() = assertEquals("ERROR: boom", Diagnostic(null, TestKind()).render("anything"))
 
     @Test
     fun firstLine() =

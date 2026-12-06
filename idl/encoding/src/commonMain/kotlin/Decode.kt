@@ -40,7 +40,7 @@ companion fun Value.decodeLenient(
     collecting {
         val sexps = readSexps(text)
         when (val single = sexps.singleOrNull()) {
-            null -> null.also { sink().report(Diagnostic(CodecErrorKind.ExpectedOneValue(sexps.size), null)) }
+            null -> null.also { sink().report(Diagnostic(null, CodecErrorKind.ExpectedOneValue(sexps.size))) }
             else -> decode(single, type, schema)
         }
     }
@@ -100,7 +100,7 @@ fun decode(
             if (sexp is Sexp.Str) fits(Value.Str(sexp.value), type, sexp) else sexp.fail(CodecErrorKind.Expected("a string"))
         }
 
-        is Type.Collection.Option -> {
+        is Type.Collection.Single.Option -> {
             when {
                 sexp is Sexp.Atom && sexp.text == "none" -> Value.None
                 sexp.isForm("some") && (sexp as Sexp.List).items.size == 2 -> decode(sexp.items[1], type.inner, schema)?.let(Value::Some)
@@ -108,7 +108,7 @@ fun decode(
             }
         }
 
-        is Type.Collection.Seq -> {
+        is Type.Collection.Single.Seq -> {
             if (sexp is Sexp.List) {
                 all(sexp.items.map { decode(it, type.inner, schema) })?.let(Value::Seq)
             } else {
@@ -154,7 +154,7 @@ fun decode(
             }
         }
 
-        is Type.Collection.Table -> {
+        is Type.Collection.Single.Table -> {
             if (sexp is Sexp.List) {
                 all(sexp.items.map { decode(it, type.inner, schema) })?.let(Value::Seq)
             } else {
@@ -273,7 +273,7 @@ private fun fits(
 ): Value? =
     when (val mismatch = type.check(value, Schema.EMPTY).firstOrNull()) {
         null -> value
-        else -> sexp.fail(CodecErrorKind.DoesNotFit(mismatch.reason))
+        else -> sexp.fail(CodecErrorKind.DoesNotFit(mismatch.kind))
     }
 
 private val DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")
@@ -293,4 +293,4 @@ private fun <T : Any> all(items: List<T?>): List<T>? = if (null in items) null e
 
 @IgnorableReturnValue
 context(sink: Sink<Diagnostic<CodecErrorKind>>)
-private fun Sexp.fail(kind: CodecErrorKind): Value? = null.also { sink.report(Diagnostic(kind, span)) }
+private fun Sexp.fail(kind: CodecErrorKind): Value? = null.also { sink.report(Diagnostic(span, kind)) }
