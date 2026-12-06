@@ -150,7 +150,7 @@ class Types {
         val bound = BigInteger.TEN.pow(9).dec()
         assertEquals(Decimal(-bound, bound, -2), typeOf("decimal(9, -2)").toType())
         assertEquals(Decimal(int(-5), int(10), -1), typeOf("decimal(-5..10, -1)").toType())
-        assertEquals("decimal(9, -2)", typeOf("decimal(9, -2)").pretty())
+        assertEquals("decimal(9, -2)", typeOf("decimal(9, -2)").pretty)
     }
 
     @Test

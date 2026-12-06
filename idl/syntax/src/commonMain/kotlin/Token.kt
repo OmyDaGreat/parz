@@ -12,20 +12,20 @@ import kotlin.text.unicode.isWhitespace
 sealed interface Token {
     val span: SourceSpan
 
-    fun pretty(): String
+    val pretty: String
 
     data class Word(
         val text: String,
         override val span: SourceSpan,
     ) : Token {
-        override fun pretty(): String = "'$text'"
+        override val pretty: String = "'$text'"
     }
 
     data class Number(
         val text: String,
         override val span: SourceSpan,
     ) : Token {
-        override fun pretty(): String = text
+        override val pretty: String = text
 
         val bigInt = BigInteger.parseString(text)
     }
@@ -34,7 +34,7 @@ sealed interface Token {
         val char: Char,
         override val span: SourceSpan,
     ) : Token {
-        override fun pretty(): String = "'$char'"
+        override val pretty: String = "'$char'"
     }
 
     data class EOF(
@@ -42,7 +42,7 @@ sealed interface Token {
     ) : Token {
         override val span = SourceSpan(offset, offset)
 
-        override fun pretty(): String = "end of input"
+        override val pretty: String = "end of input"
     }
 }
 

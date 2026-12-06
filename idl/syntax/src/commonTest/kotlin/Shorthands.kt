@@ -3,6 +3,7 @@ package xyz.malefic.parz.idl.syntax
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
+import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Bounds
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Overflow
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedOption
@@ -32,7 +33,7 @@ class Shorthands {
         )
 
     private fun assertRoundTrips(text: String) {
-        val printed = typeOf(text).pretty()
+        val printed = typeOf(text).pretty
         assertEquals(typeOf(text).toType(), typeOf(printed).toType(), "$text printed as $printed")
     }
 
@@ -114,48 +115,48 @@ class Shorthands {
     // Printing
 
     @Test
-    fun eachPrintsAsItself() = ranges.keys.forEach { assertEquals(it, typeOf(it).pretty()) }
+    fun eachPrintsAsItself() = ranges.keys.forEach { assertEquals(it, typeOf(it).pretty) }
 
     @Test
     fun matchingDecimalsPrintAsTheShorthand() =
         ranges.forEach { [name, bounds] ->
             (val min, val max) = bounds
-            assertEquals(name, typeOf("decimal($min..$max, 0)").pretty())
+            assertEquals(name, typeOf("decimal($min..$max, 0)").pretty)
         }
 
     @Test
     fun policiesPrintInParens() {
-        assertEquals("i8(wrap)", typeOf("i8(wrap)").pretty())
-        assertEquals("i32(floor)", typeOf("i32(floor)").pretty())
-        assertEquals("u16(floor, wrap)", typeOf("u16(wrap, floor)").pretty())
+        assertEquals("i8(wrap)", typeOf("i8(wrap)").pretty)
+        assertEquals("i32(floor)", typeOf("i32(floor)").pretty)
+        assertEquals("u16(floor, wrap)", typeOf("u16(wrap, floor)").pretty)
         assertEquals(
             "i64(round_half_to_even, saturate)",
-            typeOf("decimal(${two(63).negate()}..${two(63).dec()}, 0, round_half_to_even, saturate)").pretty(),
+            typeOf("decimal(${two(63).negate()}..${two(63).dec()}, 0, round_half_to_even, saturate)").pretty,
         )
     }
 
     @Test
-    fun defaultPoliciesAreDropped() = assertEquals("i8", typeOf("decimal(-128..127, 0, towards_zero, error)").pretty())
+    fun defaultPoliciesAreDropped() = assertEquals("i8", typeOf("decimal(-128..127, 0, towards_zero, error)").pretty)
 
     @Test
     fun otherScalesKeepTheRange() {
-        assertEquals("decimal(0..255, 1)", typeOf("decimal(0..255, 1)").pretty())
-        assertEquals("decimal(-128..127, -1)", typeOf("decimal(-128..127, -1)").pretty())
+        assertEquals("decimal(0..255, 1)", typeOf("decimal(0..255, 1)").pretty)
+        assertEquals("decimal(-128..127, -1)", typeOf("decimal(-128..127, -1)").pretty)
     }
 
     @Test
     fun nearMissesKeepTheRange() {
-        assertEquals("decimal(0..254, 0)", typeOf("decimal(0..254, 0)").pretty())
-        assertEquals("decimal(-127..127, 0)", typeOf("decimal(-127..127, 0)").pretty())
-        assertEquals("decimal(1..255, 0)", typeOf("decimal(1..255, 0)").pretty())
+        assertEquals("decimal(0..254, 0)", typeOf("decimal(0..254, 0)").pretty)
+        assertEquals("decimal(-127..127, 0)", typeOf("decimal(-127..127, 0)").pretty)
+        assertEquals("decimal(1..255, 0)", typeOf("decimal(1..255, 0)").pretty)
     }
 
     @Test
     fun precisionFormStillWins() {
-        assertEquals("decimal(9, 2)", typeOf("decimal(9, 2)").pretty())
-        assertEquals("decimal(2, 0)", typeOf("decimal(-99..99, 0)").pretty())
-        assertEquals("decimal(9, 2, wrap)", typeOf("decimal(9, 2, wrap)").pretty())
-        assertEquals("decimal(-5..5, 0)", typeOf("decimal(-5..5, 0)").pretty())
+        assertEquals("decimal(9, 2)", typeOf("decimal(9, 2)").pretty)
+        assertEquals("decimal(2, 0)", typeOf("decimal(-99..99, 0)").pretty)
+        assertEquals("decimal(9, 2, wrap)", typeOf("decimal(9, 2, wrap)").pretty)
+        assertEquals("decimal(-5..5, 0)", typeOf("decimal(-5..5, 0)").pretty)
     }
 
     @Test
@@ -169,6 +170,6 @@ class Shorthands {
     fun insideAFullSchema() =
         assertEquals(
             "record A {\n  small: u8,\n  big: i64(wrap),\n  money: decimal(9, 2),\n}",
-            parsed("record A { small: decimal(0..255, 0), big: i64(wrap), money: decimal(9, 2) }").pretty(),
+            parsed("record A { small: decimal(0..255, 0), big: i64(wrap), money: decimal(9, 2) }").pretty,
         )
 }

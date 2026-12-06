@@ -13,6 +13,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Scoped tables: an `id<T>` points into the innermost `table<T>` held by an enclosing record or member, and a `table<T>` may
@@ -206,7 +207,7 @@ class Scopes {
         assertEquals(listOf("IDL110"), kinds.map { it.code.id })
         assertEquals(decl, kinds.single().decl)
         assertEquals(RecordPath(field), kinds.single().fieldPath())
-        // assertTrue("P" in kinds.single().message && "field t" in kinds.single().message, kinds.single().message) // TODO: re-enable after diagnostics system redesign
+        assertTrue("P" in kinds.single().message && "field t" in kinds.single().message, kinds.single().message)
     }
 
     @Test

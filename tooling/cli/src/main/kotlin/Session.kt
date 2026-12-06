@@ -21,7 +21,7 @@ class Session {
                 accepted.map { it.syntax }
             }
 
-        val output = if (debug) SchemaSyntax(accepted).toString() else SchemaSyntax(accepted).pretty()
+        val output = if (debug) SchemaSyntax(accepted).toString() else SchemaSyntax(accepted).pretty
         val blocks =
             diagnostics.sortedWith(compareBy(nullsLast()) { it.at?.start }).map { it.render(source) } +
                 listOf(output).filter { it.isNotEmpty() }

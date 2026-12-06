@@ -28,32 +28,12 @@ import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InvalidType
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.PrecisionOutOfRange
 import xyz.malefic.parz.idl.syntax.TypeSyntax.Primitive
 
-/** The inclusive range of an integer shorthand such as `u8` or `i32`. */
-internal data class Bounds(
-    val min: BigInteger,
-    val max: BigInteger,
-)
-
 /** An item parsed between an [open] and a [close] symbol, such as the `bool` in `seq<bool>`. */
 private data class Enclosed<out T>(
     val open: Token.Symbol,
     val inner: T,
     val close: Token.Symbol,
 )
-
-internal val integerShorthandMap =
-    mapOf(
-        "u8" to Bounds(BigInteger.ZERO, BigInteger(2).pow(8).dec()),
-        "u16" to Bounds(BigInteger.ZERO, BigInteger(2).pow(16).dec()),
-        "u32" to Bounds(BigInteger.ZERO, BigInteger(2).pow(32).dec()),
-        "u64" to Bounds(BigInteger.ZERO, BigInteger(2).pow(64).dec()),
-        "i8" to Bounds(BigInteger(2).pow(7).negate(), BigInteger(2).pow(7).dec()),
-        "i16" to Bounds(BigInteger(2).pow(15).negate(), BigInteger(2).pow(15).dec()),
-        "i32" to Bounds(BigInteger(2).pow(31).negate(), BigInteger(2).pow(31).dec()),
-        "i64" to Bounds(BigInteger(2).pow(63).negate(), BigInteger(2).pow(63).dec()),
-    )
-
-internal val shorthandIntegerMap = integerShorthandMap.entries.associate { [name, bounds] -> bounds to name }
 
 context(sink: Sink<SyntaxDiagnostic>)
 fun parse(tokens: List<Token>) = Parser(tokens, sink).schema()
@@ -137,8 +117,8 @@ internal class Parser(
                 decimal(span)
             }
 
-            in integerShorthandMap.keys -> {
-                integerShorthandMap[text]!!.let { (val min, val max) ->
+            in Decimal.integerShorthandMap.keys -> {
+                Decimal.integerShorthandMap[text]!!.let { (val min, val max) ->
                     decimalShorthand(span, min, max)
                 }
             }
@@ -348,7 +328,7 @@ internal class Parser(
             if (peek(',')) {
                 if (first !in BigInteger.ZERO..BigInteger(38)) fail(PrecisionOutOfRange(first), firstSpan)
                 val bound = BigInteger.TEN.pow(first).dec()
-                Bounds(-bound, bound)
+                Decimal.Bounds(-bound, bound)
             } else if (accept('.') && accept('.')) {
                 if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
                 val max = (if (accept('-')) -BigInteger.ONE else BigInteger.ONE) * int().bigInt
@@ -356,7 +336,7 @@ internal class Parser(
                     .check(first, max)
                     .firstOrNull()
                     ?.let { fail(InvalidType(it), firstSpan) }
-                Bounds(first, max)
+                Decimal.Bounds(first, max)
             } else {
                 fail(ExpectedDecimalBounds(current), current.span)
             }

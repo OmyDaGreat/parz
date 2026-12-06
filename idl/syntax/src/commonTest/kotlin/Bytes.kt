@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
  */
 class Bytes {
     private fun assertRoundTrips(text: String) {
-        val printed = typeOf(text).pretty()
+        val printed = typeOf(text).pretty
         assertEquals(typeOf(text).toType(), typeOf(printed).toType(), "$text printed as $printed")
     }
 
@@ -32,12 +32,12 @@ class Bytes {
 
     @Test
     fun printsShortestForm() {
-        assertEquals("bytes", typeOf("bytes").pretty())
-        assertEquals("bytes(4)", typeOf("bytes(4)").pretty())
-        assertEquals("bytes(4)", typeOf("bytes(4..4)").pretty())
-        assertEquals("bytes(0)", typeOf("bytes(0..0)").pretty())
-        assertEquals("bytes(1..5)", typeOf("bytes(1..5)").pretty())
-        assertEquals("bytes(0..5)", typeOf("bytes(0..5)").pretty())
+        assertEquals("bytes", typeOf("bytes").pretty)
+        assertEquals("bytes(4)", typeOf("bytes(4)").pretty)
+        assertEquals("bytes(4)", typeOf("bytes(4..4)").pretty)
+        assertEquals("bytes(0)", typeOf("bytes(0..0)").pretty)
+        assertEquals("bytes(1..5)", typeOf("bytes(1..5)").pretty)
+        assertEquals("bytes(0..5)", typeOf("bytes(0..5)").pretty)
     }
 
     @Test
@@ -53,7 +53,7 @@ class Bytes {
 
     @Test
     fun insideContainers() =
-        assertEquals("record A {\n  x: option<seq<bytes(2)>>,\n}", parsed("record A { x: option<seq<bytes(2)>> }").pretty())
+        assertEquals("record A {\n  x: option<seq<bytes(2)>>,\n}", parsed("record A { x: option<seq<bytes(2)>> }").pretty)
 
     @Test
     fun emptyRange() {

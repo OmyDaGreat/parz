@@ -29,15 +29,15 @@ class Ids {
 
     @Test
     fun prints() {
-        assertEquals("id<Para>", typeOf("id<Para>").pretty())
-        assertEquals("table<Para>", typeOf("table<Para>").pretty())
-        assertEquals("map<id<Para>, table<Para>>", typeOf("map<id<Para>, table<Para>>").pretty())
+        assertEquals("id<Para>", typeOf("id<Para>").pretty)
+        assertEquals("table<Para>", typeOf("table<Para>").pretty)
+        assertEquals("map<id<Para>, table<Para>>", typeOf("map<id<Para>, table<Para>>").pretty)
     }
 
     @Test
     fun roundTrips() =
         listOf("id<Para>", "table<Para>", "option<id<P>>", "map<id<P>, bool>").forEach { text ->
-            assertEquals(typeOf(text).toType(), typeOf(typeOf(text).pretty()).toType(), text)
+            assertEquals(typeOf(text).toType(), typeOf(typeOf(text).pretty).toType(), text)
         }
 
     @Test

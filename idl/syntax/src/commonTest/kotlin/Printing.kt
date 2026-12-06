@@ -9,19 +9,19 @@ import kotlin.test.assertEquals
 class Printing {
     private fun assertRoundTrips(source: String) {
         val first = parsed(source)
-        val printed = first.pretty()
+        val printed = first.pretty
         (val second = value, val errors = diagnostics) = SchemaSyntax.parse(printed)
         assertEquals(emptyList(), errors, "pretty output does not parse:\n$printed")
         assertEquals(lower(first).value, lower(second).value, "pretty output means something else:\n$printed")
     }
 
-    @Test fun alias() = assertEquals("type Payments = seq<Payment>", parsed("type Payments = seq<Payment>").pretty())
+    @Test fun alias() = assertEquals("type Payments = seq<Payment>", parsed("type Payments = seq<Payment>").pretty)
 
-    @Test fun singleFieldRecord() = assertEquals("record A {\n  x: option<B>,\n}", parsed("record A { x: option<B> }").pretty())
+    @Test fun singleFieldRecord() = assertEquals("record A {\n  x: option<B>,\n}", parsed("record A { x: option<B> }").pretty)
 
-    @Test fun enum() = assertEquals("enum E {\n  a = 0,\n}", parsed("enum E { a }").pretty())
+    @Test fun enum() = assertEquals("enum E {\n  a = 0,\n}", parsed("enum E { a }").pretty)
 
-    @Test fun declsSeparatedByBlankLine() = assertEquals("type A = bool\n\ntype B = void", parsed("type A = bool type B = void").pretty())
+    @Test fun declsSeparatedByBlankLine() = assertEquals("type A = bool\n\ntype B = void", parsed("type A = bool type B = void").pretty)
 
     @Test fun roundTripAlias() = assertRoundTrips("type A = seq<option<B>>")
 

@@ -104,7 +104,7 @@ sealed class SchemaIssueKind(
         val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.InvalidMapKey) {
         override val message get() =
-            "Invalid map key${if (path != null) " in field $path" else ""}: ${(key as? Type.Ref)?.name ?: key.kind}" +
+            "Invalid map key${if (path != null) " in field $path" else ""}: ${key.pretty}" +
                 " (keys must be bool, string, id, bytes, decimal, or an enum)"
     }
 
@@ -128,15 +128,10 @@ sealed class SchemaIssueKind(
         override val decl: Decl,
         val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.InvalidTarget) {
+        private val target get() = (type as? Type.Collection.Single.Table)?.inner?.pretty ?: (type as Type.Primitive.Id).target
         override val message get() =
             "${if (type is Type.Primitive.Id) "Id" else "Table"} target must be a record or variant" +
-                "${if (path != null) " in field $path" else ""}: ${
-                    when (type) {
-                        is Type.Primitive.Id -> type.target
-                        is Type.Collection.Single.Table -> (type.inner as? Type.Ref)?.name ?: type.inner.kind
-                        else -> type.kind
-                    }
-                }"
+                "${if (path != null) " in field $path" else ""}: $target"
     }
 
     data class MisplacedTable(
@@ -146,7 +141,7 @@ sealed class SchemaIssueKind(
     ) : SchemaIssueKind(SchemaCode.MisplacedTable) {
         override val message get() =
             "Table<…> must be used as a field type, not nested in another type" +
-                "${if (path != null) " in field $path" else ""}: ${type.kind}"
+                "${if (path != null) " in field $path" else ""}: ${type.pretty}"
     }
 
     data class DuplicateTable(

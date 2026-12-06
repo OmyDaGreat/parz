@@ -27,7 +27,7 @@ val directives: Map<String, Directive> =
         },
         Directive("show", "#show <name>", "Show the value of a declaration") { args ->
             val name = args.singleOrNull() ?: return@Directive println("usage: #show <name>")
-            decls[name]?.let { println(it.syntax.pretty()) } ?: println("No declaration named $name")
+            decls[name]?.let { println(it.syntax.pretty) } ?: println("No declaration named $name")
         },
         Directive("reset", "#reset", "Clear the session") { decls.clear() },
         Directive("debug", "#debug", "Toggle debug output") {

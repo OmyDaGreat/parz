@@ -46,26 +46,26 @@ sealed class SyntaxErrorKind(
     data class ExpectedDeclKeyword(
         val found: Token,
     ) : SyntaxErrorKind(SyntaxCode.ExpectedDeclKeyword) {
-        override val message get() = "Expected 'record', 'variant', 'enum', or 'type', but instead found ${found.pretty()}"
+        override val message get() = "Expected 'record', 'variant', 'enum', or 'type', but instead found ${found.pretty}"
     }
 
     data class ExpectedSymbol(
         val expected: Char,
         val found: Token,
     ) : SyntaxErrorKind(SyntaxCode.ExpectedSymbol) {
-        override val message get() = "Expected '$expected', but instead found ${found.pretty()}"
+        override val message get() = "Expected '$expected', but instead found ${found.pretty}"
     }
 
     data class ExpectedWord(
         val found: Token,
     ) : SyntaxErrorKind(SyntaxCode.ExpectedWord) {
-        override val message get() = "Expected a word, but instead found ${found.pretty()}"
+        override val message get() = "Expected a word, but instead found ${found.pretty}"
     }
 
     data class ExpectedInt(
         val found: Token,
     ) : SyntaxErrorKind(SyntaxCode.ExpectedInt) {
-        override val message get() = "Expected an integer, but instead found ${found.pretty()}"
+        override val message get() = "Expected an integer, but instead found ${found.pretty}"
     }
 
     data class ExpectedOption(
@@ -84,7 +84,7 @@ sealed class SyntaxErrorKind(
     data class ExpectedDecimalBounds(
         val found: Token,
     ) : SyntaxErrorKind(SyntaxCode.ExpectedDecimalBounds) {
-        override val message get() = "Expected ',' or '..' in the decimal type, but instead found ${found.pretty()}"
+        override val message get() = "Expected ',' or '..' in the decimal type, but instead found ${found.pretty}"
     }
 
     data class InvalidType(
