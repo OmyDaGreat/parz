@@ -31,6 +31,27 @@ sealed interface SchemaIssueKind : DiagnosticKind {
         }
     }
 
+    sealed interface DuplicateSchemaIssueKind : SchemaIssueKind {
+        val path: FieldPath
+
+        data class DuplicateFieldName(
+            override val path: FieldPath,
+            override val decl: Decl,
+        ) : DuplicateSchemaIssueKind {
+            override val code get() = "IDL102"
+            override val message get() = "Duplicate field ${path.field.name} in ${decl.name}"
+        }
+
+        data class DuplicateTable(
+            val target: String,
+            override val decl: Decl,
+            override val path: FieldPath,
+        ) : DuplicateSchemaIssueKind {
+            override val code get() = "IDL111"
+            override val message get() = "Duplicate table<$target> in field $path"
+        }
+    }
+
     data class UnknownType(
         val name: String,
         override val decl: Decl,
@@ -38,14 +59,6 @@ sealed interface SchemaIssueKind : DiagnosticKind {
     ) : SchemaIssueKind {
         override val code get() = "IDL101"
         override val message get() = "Unknown type${if (path != null) " in field $path" else ""}: $name"
-    }
-
-    data class DuplicateFieldName(
-        val path: FieldPath,
-        override val decl: Decl,
-    ) : SchemaIssueKind {
-        override val code get() = "IDL102"
-        override val message get() = "Duplicate field ${path.field.name} in ${decl.name}"
     }
 
     sealed interface MemberIssue : SchemaIssueKind {
@@ -131,6 +144,17 @@ sealed interface SchemaIssueKind : DiagnosticKind {
                         else -> type.kind
                     }
                 }"
+    }
+
+    data class MisplacedTable(
+        val type: Type,
+        override val decl: Decl,
+        val path: FieldPath?,
+    ) : SchemaIssueKind {
+        override val code get() = "IDL110"
+        override val message get() =
+            "Table<…> must be used as a field type, not nested in another type" +
+                "${if (path != null) " in field $path" else ""}: ${type.kind}"
     }
 }
 

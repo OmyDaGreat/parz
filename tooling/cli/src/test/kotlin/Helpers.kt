@@ -21,4 +21,5 @@ fun captured(block: () -> Unit): String {
 @IgnorableReturnValue
 fun Session.output(source: String) = captured { run(source) }
 
+@IgnorableReturnValue
 fun Session.directiveOutput(line: String) = captured { directive(line) }

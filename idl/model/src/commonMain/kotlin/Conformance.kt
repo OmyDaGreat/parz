@@ -4,7 +4,6 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Reason.DanglingId
-import xyz.malefic.parz.idl.model.Reason.DuplicateTable
 import xyz.malefic.parz.idl.model.Reason.ExtraField
 import xyz.malefic.parz.idl.model.Reason.Fit.InexactLength
 import xyz.malefic.parz.idl.model.Reason.Fit.InexactScale
@@ -121,13 +120,6 @@ sealed interface Reason {
      * There's an id for [target] but no `table<target>` under the root value.
      */
     data class MissingTable(
-        val target: String,
-    ) : Reason
-
-    /**
-     * There's more than one `table<target>` under the root value, so ids for [target] would be ambiguous.
-     */
-    data class DuplicateTable(
         val target: String,
     ) : Reason
 
@@ -366,8 +358,7 @@ private fun checkFields(
 }
 
 /**
- * Check that every `id<T>` inside [value] points at an entry of the root's single `table<T>`:
- * - Each target may have at most one table under the root ([DuplicateTable])
+ * Check that every `id<T>` inside [value] points at an enclosing `table<T>`:
  * - Every id needs a table for its target ([MissingTable])
  * - Every id must be less than its table's size ([DanglingId])
  *
@@ -378,16 +369,11 @@ fun checkReferences(
     root: Type,
     schema: Schema,
 ) = collecting {
-    val sizes = mutableMapOf<String, Int>()
-    walk(value, root, schema, emptyList()) { type, v, path ->
-        if (type is Type.Collection.Table) {
-            val target = (type.inner as? Type.Ref)?.name ?: return@walk
-            if (target in sizes) mismatch(path, DuplicateTable(target)) else sizes[target] = (v as Value.Seq).items.size
-        }
-    }
-    walk(value, root, schema, emptyList()) { type, v, path ->
+    val rootTable = (schema.resolve(root) as? Resolved.Other)?.type as? Type.Collection.Table
+    val start = (rootTable?.inner as? Type.Ref)?.let { mapOf(it.name to (value as Value.Seq).items.size) }.orEmpty()
+    walk(value, root, schema, emptyList(), start) { type, v, path, scope ->
         if (type is Type.Primitive.Id) {
-            val size = sizes[type.target]
+            val size = scope[type.target]
             when {
                 size == null -> mismatch(path, MissingTable(type.target))
                 (v as Value.Id).index >= size -> mismatch(path, DanglingId(type.target, v, size))
@@ -395,6 +381,18 @@ fun checkReferences(
         }
     }
 }.diagnostics
+
+/**
+ * Return a list of (name, size) pairs for every `table<T>` in the schema, where `name` is the name of the target type and `size` is the number of entries in the table.
+ */
+private fun owned(
+    declared: List<Decl.Record.Field>,
+    values: Value.Fields,
+    schema: Schema,
+) = declared.mapNotNull { (val name, val type) ->
+    val table = (schema.resolve(type) as? Resolved.Other)?.type as? Type.Collection.Table
+    (table?.inner as? Type.Ref)?.let { it.name to (values.getValue(name) as Value.Seq).items.size }
+}
 
 /**
  * Visit every (type, value, path) inside a value that conforms to [type], parents before children.
@@ -405,28 +403,29 @@ private fun walk(
     type: Type,
     schema: Schema,
     path: List<Segment>,
-    visit: (Type, Value, List<Segment>) -> Unit,
+    scope: Map<String, Int> = emptyMap(),
+    visit: (Type, Value, List<Segment>, Map<String, Int>) -> Unit,
 ) {
-    visit(type, value, path)
+    visit(type, value, path, scope)
     when (type) {
         is Type.Primitive -> {}
 
         is Type.Collection.Option -> {
-            if (value is Value.Some) walk(value.v, type.inner, schema, path + Segment.Inner, visit)
+            if (value is Value.Some) walk(value.v, type.inner, schema, path + Segment.Inner, scope, visit)
         }
 
         is Type.Collection.Seq -> {
-            (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), visit) }
+            (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), scope, visit) }
         }
 
         is Type.Collection.Table -> {
-            (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), visit) }
+            (value as Value.Seq).items.forEachIndexed { i, item -> walk(item, type.inner, schema, path + Segment.Index(i), scope, visit) }
         }
 
         is Type.Collection.Map -> {
             (value as Value.Map).entries.forEach { (val key, val value) ->
-                walk(key, type.keys, schema, path + Segment.Key(key), visit)
-                walk(value, type.values, schema, path + Segment.Entry(key), visit)
+                walk(key, type.keys, schema, path + Segment.Key(key), scope, visit)
+                walk(value, type.values, schema, path + Segment.Entry(key), scope, visit)
             }
         }
 
@@ -434,21 +433,27 @@ private fun walk(
             when (val resolved = schema.resolve(type)) {
                 is Resolved.Record -> {
                     val fields = (value as Value.Record).fields
+                    val inner = scope + owned(resolved.decl.fields, fields, schema)
                     resolved.decl.fields.forEach { (val name, val type) ->
-                        walk(fields.getValue(name), type, schema, path + Segment.Field(name), visit)
+                        walk(fields.getValue(name), type, schema, path + Segment.Field(name), inner, visit)
                     }
                 }
 
                 is Resolved.Variant -> {
                     (val member = name, val payload) = value as Value.Variant
                     val memberPath = path + Segment.Member(member)
-                    resolved.decl.members.first { it.name == member }.payload.forEach { (val name, val type) ->
-                        walk(payload.getValue(name), type, schema, memberPath + Segment.Field(name), visit)
+                    val memberPayload =
+                        resolved.decl.members
+                            .first { it.name == member }
+                            .payload
+                    val inner = scope + owned(memberPayload, payload, schema)
+                    memberPayload.forEach { (val name, val type) ->
+                        walk(payload.getValue(name), type, schema, memberPath + Segment.Field(name), inner, visit)
                     }
                 }
 
                 is Resolved.Other -> {
-                    walk(value, resolved.type, schema, path, visit)
+                    walk(value, resolved.type, schema, path, scope, visit)
                 }
             }
         }

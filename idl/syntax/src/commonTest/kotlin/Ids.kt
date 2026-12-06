@@ -71,7 +71,7 @@ class Ids {
     @Test
     fun nestedTableOfUnnamedType() {
         val source = "record A { t: seq<table<bool>> }"
-        assertEquals(listOf("IDL109" to source.span("table<bool>")), located(source))
+        assertEquals(setOf("IDL109" to source.span("table<bool>"), "IDL110" to source.span("table<bool>")), located(source).toSet())
     }
 
     @Test

@@ -99,7 +99,7 @@ fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
             syntax.typeAt(kind.decl, kind.path)?.let { it.findMapKey(kind.key) ?: it.span }
         }
 
-        is SchemaIssueKind.DuplicateFieldName -> {
+        is SchemaIssueKind.DuplicateSchemaIssueKind -> {
             when (val decl = kind.decl) {
                 is Decl.Record -> {
                     val i = decl.fields.indexOfFirst { it === kind.path.field }
@@ -136,6 +136,10 @@ fun List<Accepted>.locate(kind: SchemaIssueKind): SourceSpan? {
         }
 
         is SchemaIssueKind.InvalidTarget -> {
+            syntax.typeAt(kind.decl, kind.path)?.let { it.findType(kind.type) ?: it.span }
+        }
+
+        is SchemaIssueKind.MisplacedTable -> {
             syntax.typeAt(kind.decl, kind.path)?.let { it.findType(kind.type) ?: it.span }
         }
     }

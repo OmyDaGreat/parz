@@ -11,7 +11,8 @@ import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant
 import xyz.malefic.parz.idl.model.SchemaIssueKind.CyclicType
 import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateDecl
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateFieldName
+import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateSchemaIssueKind.DuplicateFieldName
+import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateSchemaIssueKind.DuplicateTable
 import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
@@ -20,6 +21,43 @@ import xyz.malefic.parz.idl.model.SchemaIssueKind.MemberIssue.DuplicateMemberNam
 import xyz.malefic.parz.idl.model.SchemaIssueKind.MemberIssue.DuplicateMemberTag
 import xyz.malefic.parz.idl.model.SchemaIssueKind.MissingTable
 import xyz.malefic.parz.idl.model.SchemaIssueKind.UnknownType
+
+context(sink: Sink<Diagnostic<SchemaIssueKind>>)
+private fun Type.misplacedTables(
+    decl: Decl,
+    path: SchemaIssueKind.FieldPath?,
+    map: Map<String, Decl>,
+    top: Boolean = true,
+) {
+    fun Type.report() = sink.report(Diagnostic(SchemaIssueKind.MisplacedTable(this, decl, path), null))
+    when (this) {
+        is Type.Collection.Table -> {
+            if (!top) {
+                report()
+            }
+            inner.misplacedTables(decl, path, map, false)
+        }
+
+        is Type.Collection.Option -> {
+            inner.misplacedTables(decl, path, map, false)
+        }
+
+        is Type.Collection.Seq -> {
+            inner.misplacedTables(decl, path, map, false)
+        }
+
+        is Type.Collection.Map -> {
+            keys.misplacedTables(decl, path, map, false)
+            values.misplacedTables(decl, path, map, false)
+        }
+
+        is Type.Ref -> {
+            if (!top && tableOf(map) != null) report()
+        }
+
+        else -> {}
+    }
+}
 
 /**
  * Validates the fields of a record. Also calls [checkMapKeys].
@@ -39,17 +77,23 @@ private fun checkFieldDecls(
 ) {
     fun report(kind: SchemaIssueKind) = sink.report(Diagnostic(kind, null))
     val fieldNames = mutableSetOf<String>()
+    val targets = mutableSetOf<String>()
     fields.forEach { field ->
+        val path = pathOf(field)
         field.type
+            .also { it.misplacedTables(decl, path, declarationMap, true) }
             .refs()
             .filter { it !in declarationMap }
             .forEach {
-                report(UnknownType(it, decl, pathOf(field)))
+                report(UnknownType(it, decl, path))
             }
-        checkMapKeys(field.type, decl, pathOf(field), declarationMap)
-        checkReferenceTypes(field.type, decl, pathOf(field), declarationMap, tables)
+        checkMapKeys(field.type, decl, path, declarationMap)
+        checkReferenceTypes(field.type, decl, path, declarationMap, tables)
         if (!fieldNames.add(field.name.generatorDistinct())) {
-            report(DuplicateFieldName(pathOf(field), decl))
+            report(DuplicateFieldName(path, decl))
+        }
+        (field.type.tableOf(declarationMap)?.inner as? Type.Ref)?.let {
+            if (!targets.add(it.name)) report(DuplicateTable(it.name, decl, path))
         }
     }
 }
@@ -226,6 +270,7 @@ fun validate(decls: List<Decl>): Errors<Diagnostic<SchemaIssueKind>> =
                 }
 
                 is Alias -> {
+                    decl.type.misplacedTables(decl, null, declarationMap, true)
                     decl.isCyclic(declarationMap)?.let { it ->
                         if (it.none { it in reportedCycles }) {
                             reportedCycles += it
@@ -282,3 +327,13 @@ fun Type.refs(): Set<String> =
     }
 
 fun String.generatorDistinct() = replace("_", "").lowercase()
+
+private fun Type.tableOf(
+    declarationMap: Map<String, Decl>,
+    seen: Set<String> = emptySet(),
+): Type.Collection.Table? =
+    when (this) {
+        is Type.Collection.Table -> this
+        is Type.Ref -> (declarationMap[name] as? Alias)?.takeIf { name !in seen }?.type?.tableOf(declarationMap, seen + name)
+        else -> null
+    }

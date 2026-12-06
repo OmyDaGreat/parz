@@ -153,12 +153,8 @@ A map's key type must be one of the following, directly or through aliases:
 === References
 * The target of an `id<T>` or `table<T>` must name a record or variant directly; aliases and unnamed types aren't allowed
 * Every `id<T>` should have a `table<T>` somewhere in the schema. Without one, no value could hold its entries, but this is only a warning (as opposed to an error).
-
-A value that holds ids must also follow these rules:
-
-* It holds at most one `table<T>` for each target `T`
-* Every `id<T>` in it has a `table<T>` in it
-* An id is an index starting at 0, so it must be less than its table's size
+* A `table<T>` is in scope for everything inside the record or member whose field holds it (including its own entries). If the root's type is a table, that table is in scope for its entries.
+* Each `id<T>` points into the innermost `table<T>` in scope, and must be less than that table's size.
 
 == Diagnostics
 [cols="1,1,5"]
@@ -174,6 +170,8 @@ A value that holds ids must also follow these rules:
 |IDL107 |error |a map key type isn't allowed
 |IDL108 |warning |an `id<T>` has no `table<T>` in the schema
 |IDL109 |error |an id or table target isn't a record or variant
+|IDL110 |error |a `table<T>` is used outside a field or alias
+|IDL111 |error |a record or member holds more than one `table<T>` for the same `T`
 |IDL120 |error |a record has no fields
 |IDL121 |error |a variant has no members
 |IDL122 |error |a name is empty

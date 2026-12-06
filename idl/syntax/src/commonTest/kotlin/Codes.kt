@@ -50,7 +50,7 @@ class Codes {
     private val schema =
         listOf(
             SchemaIssueKind.UnknownType("X", decl, null),
-            SchemaIssueKind.DuplicateFieldName(RecordPath(Field("f", Bool)), decl),
+            SchemaIssueKind.DuplicateSchemaIssueKind.DuplicateFieldName(RecordPath(Field("f", Bool)), decl),
             SchemaIssueKind.MemberIssue.DuplicateMemberName("m", decl, member),
             SchemaIssueKind.MemberIssue.DuplicateMemberTag(0, decl, member),
             SchemaIssueKind.CyclicType(emptyList(), decl),

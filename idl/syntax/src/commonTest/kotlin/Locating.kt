@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.syntax
 
+import xyz.malefic.parz.core.SourceSpan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -87,4 +88,34 @@ class Locating {
 
     @Test
     fun enumMapKeyIsFine() = assertEquals(emptyList(), located("enum S { a, b } record A { m: map<S, bool> }"))
+
+    @Test
+    fun tableNestedInAField() {
+        val source = "record P { x: bool }\nrecord A { t: seq<table<P>> }"
+        assertEquals(listOf("IDL110" to source.span("table<P>")), located(source))
+    }
+
+    @Test
+    fun aliasToATableNestedInAField() {
+        val source = "record P { x: bool }\ntype Ps = table<P>\nrecord A { t: seq<Ps> }"
+        assertEquals(listOf("IDL110" to source.span("Ps", 1)), located(source))
+    }
+
+    @Test
+    fun tableNestedInAnAlias() {
+        val source = "record P { x: bool }\ntype T = option<table<P>>"
+        assertEquals(listOf("IDL110" to source.span("table<P>")), located(source))
+    }
+
+    @Test
+    fun duplicateTableField() {
+        val source = "record P { x: bool }\nrecord A { a: table<P>, b: table<P> }"
+        assertEquals(listOf("IDL111" to source.span("b: table").let { SourceSpan(it.start, it.start + 1) }), located(source))
+    }
+
+    @Test
+    fun duplicateTableFieldInMember() {
+        val source = "record P { x: bool }\nvariant V { m(a: table<P>, b: table<P>) }"
+        assertEquals(listOf("IDL111" to source.span("b: table").let { SourceSpan(it.start, it.start + 1) }), located(source))
+    }
 }

@@ -145,11 +145,8 @@ class References {
         )
 
     @Test
-    fun oneTablePerTargetUnderTheRoot() =
-        assertEquals(
-            listOf(Mismatch(listOf(Segment.Index(1), Segment.Field("paras")), Reason.DuplicateTable("Para"))),
-            references(Value.Seq(listOf(prog(listOf(para())), prog(listOf(para())))), Seq(prog)),
-        )
+    fun siblingTablesForOneTargetAreFine() =
+        assertEquals(emptyList(), references(Value.Seq(listOf(prog(listOf(para())), prog(listOf(para())))), Seq(prog)))
 
     @Test
     fun onlyTheHeldMemberIsWalked() = assertEquals(emptyList(), references(prog(listOf(para(stop)))))
@@ -228,9 +225,10 @@ class References {
         val field = Field("t", Seq(Table(Bool)))
         val decl = Decl.Record("A", listOf(field))
         val kinds = kinds(decl)
-        assertEquals(listOf(InvalidTarget(Table(Bool), decl, RecordPath(field))), kinds)
-        assertEquals("IDL109", kinds.single().code)
-        assertEquals("Table target must be a record or variant in field t: bool", kinds.single().message)
+        val invalid = kinds.filterIsInstance<InvalidTarget>()
+        assertEquals(listOf(InvalidTarget(Table(Bool), decl, RecordPath(field))), invalid)
+        assertEquals("IDL109", invalid.single().code)
+        assertEquals("Table target must be a record or variant in field t: bool", invalid.single().message)
     }
 
     @Test
