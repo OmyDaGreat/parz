@@ -1,13 +1,9 @@
 package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import xyz.malefic.parz.idl.model.Decl
-import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
 import xyz.malefic.parz.idl.model.ShapeErrorKind
-import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,7 +14,6 @@ import kotlin.text.unicode.toCodePoint
  */
 class Codes {
     private val token = Token.EOF(0)
-    private val decl = Decl.Alias("A", Bool)
     private val member = Member("m", 0)
 
     private val syntax =
@@ -49,12 +44,12 @@ class Codes {
 
     private val schema =
         listOf(
-            SchemaIssueKind.UnknownType("X", decl, null),
-            SchemaIssueKind.DuplicateFieldName(RecordPath(Field("f", Bool)), decl),
-            SchemaIssueKind.DuplicateMemberName("m", decl, member),
-            SchemaIssueKind.DuplicateMemberTag(0, decl, member),
-            SchemaIssueKind.CyclicType(emptyList(), decl),
-            SchemaIssueKind.DuplicateDecl(decl),
+            SchemaIssueKind.UnknownType("X"),
+            SchemaIssueKind.DuplicateFieldName("f"),
+            SchemaIssueKind.DuplicateMemberName("m"),
+            SchemaIssueKind.DuplicateMemberTag(0),
+            SchemaIssueKind.CyclicType(emptyList()),
+            SchemaIssueKind.DuplicateDecl("A"),
         )
 
     @Test

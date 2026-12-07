@@ -16,7 +16,7 @@ class Cycles {
     private fun cycles(vararg decls: Decl): List<String> {
         val diagnostics = validate(decls.toList()).diagnostics.map { it.kind }
         assertTrue(diagnostics.all { it is CyclicType }, "only cycle errors expected, got $diagnostics")
-        return diagnostics.map { (it as CyclicType).path.joinToString(" -> ") }
+        return diagnostics.map { (it as CyclicType).cycle.joinToString(" -> ") }
     }
 
     private fun ref(name: String) = Type.Ref(name)
@@ -117,9 +117,9 @@ class Cycles {
 
     @Test
     fun cycleIsAttachedToFirstDeclInPath() {
-        val kind = validate(listOf(record("A", "b" to ref("B")), record("B", "a" to ref("A")))).diagnostics.single().kind as CyclicType
-        assertEquals(kind.path.first(), kind.decl.name)
-        assertEquals("Cyclic type definition: A -> B -> A", kind.message)
+        val issue = issues(record("A", "b" to ref("B")), record("B", "a" to ref("A"))).single()
+        assertEquals(SchemaLocation(0), issue.at)
+        assertEquals("Cyclic type definition: A -> B -> A", issue.kind.message)
     }
 
     @Test

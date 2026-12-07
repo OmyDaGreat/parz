@@ -3,9 +3,10 @@ package xyz.malefic.parz.idl.model
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
+import xyz.malefic.parz.idl.model.Step.Inner
+import xyz.malefic.parz.idl.model.Step.Key
+import xyz.malefic.parz.idl.model.Step.Value
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -21,8 +22,6 @@ import kotlin.test.assertTrue
  * [InvalidMapKey]: map keys must be bool, string, id, bytes, decimal, or an enum-like variant, directly or through aliases.
  */
 class MapKeys {
-    private fun kinds(vararg decls: Decl) = validate(decls.toList()).diagnostics.map { it.kind }
-
     private val count = Decimal(BigInteger.ZERO, BigInteger(255), 0)
 
     private val status = Decl.Variant("Status", listOf(Member("pending", 0), Member("done", 1)))
@@ -103,37 +102,33 @@ class MapKeys {
     }
 
     @Test
-    fun nestedMapsAreChecked() {
+    fun nestedMapsAreCheckedAndLocatedAtTheKey() {
         val inSeq = Field("m", Seq(Map(Void, Bool)))
         val inOption = Field("n", Option(Map(Seq(Bool), Bool)))
         val inValue = Field("o", Map(Str(), Map(Void, Bool)))
         val inKey = Field("p", Map(Map(Void, Bool), Bool))
-        val decl = Decl.Record("A", listOf(inSeq, inOption, inValue, inKey))
         assertEquals(
             listOf(
-                InvalidMapKey(Void, decl, RecordPath(inSeq)),
-                InvalidMapKey(Seq(Bool), decl, RecordPath(inOption)),
-                InvalidMapKey(Void, decl, RecordPath(inValue)),
-                InvalidMapKey(Map(Void, Bool), decl, RecordPath(inKey)),
-                InvalidMapKey(Void, decl, RecordPath(inKey)),
+                issue(0, InvalidMapKey(Void), DeclLocation(field = 0, type = path(Inner, Key))),
+                issue(0, InvalidMapKey(Seq(Bool)), DeclLocation(field = 1, type = path(Inner, Key))),
+                issue(0, InvalidMapKey(Void), DeclLocation(field = 2, type = path(Value, Key))),
+                issue(0, InvalidMapKey(Map(Void, Bool)), DeclLocation(field = 3, type = path(Key))),
+                issue(0, InvalidMapKey(Void), DeclLocation(field = 3, type = path(Key, Key))),
             ),
-            kinds(decl),
+            issues(Decl.Record("A", listOf(inSeq, inOption, inValue, inKey))),
         )
     }
 
     @Test
-    fun inVariantMember() {
-        val field = Field("m", Map(Void, Bool))
-        val member = Member("lit", 0, listOf(field))
-        val decl = Decl.Variant("V", listOf(member))
-        assertEquals(listOf(InvalidMapKey(Void, decl, VariantPath(member, field))), kinds(decl))
-    }
+    fun inVariantMember() =
+        assertEquals(
+            listOf(issue(0, InvalidMapKey(Void), DeclLocation(member = 0, field = 0, type = path(Key)))),
+            issues(Decl.Variant("V", listOf(Member("lit", 0, listOf(Field("m", Map(Void, Bool))))))),
+        )
 
     @Test
-    fun inAlias() {
-        val decl = Decl.Alias("T", Map(Void, Bool))
-        assertEquals(listOf(InvalidMapKey(Void, decl, null)), kinds(decl))
-    }
+    fun inAlias() =
+        assertEquals(listOf(issue(0, InvalidMapKey(Void), DeclLocation(type = path(Key)))), issues(Decl.Alias("T", Map(Void, Bool))))
 
     @Test
     fun valuesCanBeAnything() {
@@ -143,18 +138,16 @@ class MapKeys {
 
     @Test
     fun messages() {
-        val field = Field("m", Map(Type.Ref("Point"), Bool))
-        val decl = Decl.Record("A", listOf(field))
         assertEquals(
-            "Invalid map key in field m: Point (keys must be bool, string, id, bytes, decimal, or an enum)",
-            InvalidMapKey(Type.Ref("Point"), decl, RecordPath(field)).message,
+            "Invalid map key: Point (keys must be bool, string, id, bytes, decimal, or an enum)",
+            InvalidMapKey(Type.Ref("Point")).message,
         )
         assertEquals(
             "Invalid map key: void (keys must be bool, string, id, bytes, decimal, or an enum)",
-            InvalidMapKey(Void, Decl.Alias("T", Map(Void, Bool)), null).message,
+            InvalidMapKey(Void).message,
         )
     }
 
     @Test
-    fun code() = assertEquals("IDL107", InvalidMapKey(Void, Decl.Alias("T", Map(Void, Bool)), null).code.id)
+    fun code() = assertEquals("IDL107", InvalidMapKey(Void).code.id)
 }

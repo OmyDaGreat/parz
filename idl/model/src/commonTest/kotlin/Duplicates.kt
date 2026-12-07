@@ -6,85 +6,77 @@ import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateDecl
 import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateFieldName
 import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateMemberName
 import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateMemberTag
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Duplicates {
-    private fun kinds(vararg decls: Decl) = validate(decls.toList()).diagnostics.map { it.kind }
-
     private val flag = Field("x", Bool)
 
     @Test
     fun duplicateDecl() {
-        val first = Decl.Record("A", listOf(flag))
-        val second = Decl.Alias("A", Bool)
-        val kinds = kinds(first, second)
-        assertEquals(listOf(DuplicateDecl(second)), kinds)
-        assertEquals("Duplicate declaration: A", kinds.single().message)
+        val issues = issues(Decl.Record("A", listOf(flag)), Decl.Alias("A", Bool))
+        assertEquals(listOf(issue(1, DuplicateDecl("A"))), issues)
+        assertEquals("Duplicate declaration: A", issues.single().kind.message)
     }
 
     @Test
-    fun duplicateDeclIgnoresCaseAndUnderscores() {
-        val second = Decl.Alias("foobar", Bool)
-        assertEquals(listOf(DuplicateDecl(second)), kinds(Decl.Alias("Foo_Bar", Bool), second))
-    }
+    fun duplicateDeclIgnoresCaseAndUnderscores() =
+        assertEquals(listOf(issue(1, DuplicateDecl("foobar"))), issues(Decl.Alias("Foo_Bar", Bool), Decl.Alias("foobar", Bool)))
 
     @Test
-    fun duplicateDeclIsNotValidatedFurther() {
-        val second = Decl.Alias("A", Type.Ref("Nope"))
-        assertEquals(listOf(DuplicateDecl(second)), kinds(Decl.Alias("A", Bool), second))
-    }
+    fun duplicateDeclIsNotValidatedFurther() =
+        assertEquals(listOf(issue(1, DuplicateDecl("A"))), issues(Decl.Alias("A", Bool), Decl.Alias("A", Type.Ref("Nope"))))
+
+    @Test
+    fun duplicateDeclIsLocatedAtItsOwnIndex() =
+        assertEquals(
+            listOf(issue(2, DuplicateDecl("A"))),
+            issues(Decl.Alias("A", Bool), Decl.Alias("B", Bool), Decl.Alias("A", Bool)),
+        )
 
     @Test
     fun duplicateRecordField() {
-        val second = Field("my_field", Str())
-        val decl = Decl.Record("A", listOf(Field("myField", Bool), second))
-        val kinds = kinds(decl)
-        assertEquals(listOf(DuplicateFieldName(RecordPath(second), decl)), kinds)
-        assertEquals("Duplicate field my_field in A", kinds.single().message)
+        val issues = issues(Decl.Record("A", listOf(Field("myField", Bool), Field("my_field", Str()))))
+        assertEquals(listOf(issue(0, DuplicateFieldName("my_field"), DeclLocation(field = 1))), issues)
+        assertEquals("Duplicate field name: my_field", issues.single().kind.message)
     }
 
     @Test
     fun duplicateMemberField() {
-        val second = Field("x", Str())
-        val member = Member("m", 0, listOf(flag, second))
-        val decl = Decl.Variant("V", listOf(member))
-        assertEquals(listOf(DuplicateFieldName(VariantPath(member, second), decl)), kinds(decl))
+        val decl = Decl.Variant("V", listOf(Member("m", 0, listOf(flag, Field("x", Str())))))
+        assertEquals(listOf(issue(0, DuplicateFieldName("x"), DeclLocation(member = 0, field = 1))), issues(decl))
     }
 
     @Test
     fun sameFieldInDifferentMembers() {
-        assertEquals(emptyList(), kinds(Decl.Variant("V", listOf(Member("a", 0, listOf(flag)), Member("b", 1, listOf(flag))))))
+        assertEquals(emptyList(), issues(Decl.Variant("V", listOf(Member("a", 0, listOf(flag)), Member("b", 1, listOf(flag))))))
     }
 
     @Test
     fun duplicateMemberName() {
-        val second = Member("Pending", 1)
-        val decl = Decl.Variant("V", listOf(Member("pending", 0), second))
-        val kinds = kinds(decl)
-        assertEquals(listOf(DuplicateMemberName("Pending", decl, second)), kinds)
-        assertEquals("Duplicate member name: Pending", kinds.single().message)
+        val issues = issues(Decl.Variant("V", listOf(Member("pending", 0), Member("Pending", 1))))
+        assertEquals(listOf(issue(0, DuplicateMemberName("Pending"), DeclLocation(member = 1))), issues)
+        assertEquals("Duplicate member name: Pending", issues.single().kind.message)
     }
 
     @Test
     fun duplicateMemberTag() {
-        val second = Member("b", 3)
-        val decl = Decl.Variant("V", listOf(Member("a", 3), second))
-        val kinds = kinds(decl)
-        assertEquals(listOf(DuplicateMemberTag(3, decl, second)), kinds)
-        assertEquals("Duplicate member tag: 3", kinds.single().message)
+        val issues = issues(Decl.Variant("V", listOf(Member("a", 3), Member("b", 3))))
+        assertEquals(listOf(issue(0, DuplicateMemberTag(3), DeclLocation(member = 1, tag = true))), issues)
+        assertEquals("Duplicate member tag: 3", issues.single().kind.message)
     }
 
     @Test
-    fun nameAndTagBothDuplicated() {
-        val second = Member("a", 0)
-        val decl = Decl.Variant("V", listOf(Member("a", 0), second))
-        assertEquals(listOf(DuplicateMemberName("a", decl, second), DuplicateMemberTag(0, decl, second)), kinds(decl))
-    }
+    fun nameAndTagBothDuplicated() =
+        assertEquals(
+            listOf(
+                issue(0, DuplicateMemberName("a"), DeclLocation(member = 1)),
+                issue(0, DuplicateMemberTag(0), DeclLocation(member = 1, tag = true)),
+            ),
+            issues(Decl.Variant("V", listOf(Member("a", 0), Member("a", 0)))),
+        )
 
     @Test
     fun generatorDistinct() {

@@ -6,10 +6,10 @@ import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.Code
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
+import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
-import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 
 enum class SchemaCode(
@@ -32,67 +32,40 @@ enum class SchemaCode(
 sealed class SchemaIssueKind(
     override val code: SchemaCode,
 ) : DiagnosticKind {
-    abstract val decl: Decl
-
-    sealed interface FieldPath {
-        val field: Field
-
-        data class RecordPath(
-            override val field: Field,
-        ) : FieldPath {
-            override fun toString() = field.name
-        }
-
-        data class VariantPath(
-            val member: Member,
-            override val field: Field,
-        ) : FieldPath {
-            override fun toString() = "${member.name}.${field.name}"
-        }
-    }
-
     data class UnknownType(
         val name: String,
-        override val decl: Decl,
-        val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.UnknownType) {
-        override val message get() = "Unknown type${if (path != null) " in field $path" else ""}: $name"
+        override val message get() = "Unknown type: $name"
     }
 
     data class DuplicateFieldName(
-        val path: FieldPath,
-        override val decl: Decl,
+        val name: String,
     ) : SchemaIssueKind(SchemaCode.DuplicateFieldName) {
-        override val message get() = "Duplicate field ${path.field.name} in ${decl.name}"
+        override val message get() = "Duplicate field name: $name"
     }
 
     data class DuplicateMemberName(
         val name: String,
-        override val decl: Decl,
-        val member: Member,
     ) : SchemaIssueKind(SchemaCode.DuplicateMemberName) {
         override val message get() = "Duplicate member name: $name"
     }
 
     data class DuplicateMemberTag(
         val tag: Int,
-        override val decl: Decl,
-        val member: Member,
     ) : SchemaIssueKind(SchemaCode.DuplicateMemberTag) {
         override val message get() = "Duplicate member tag: $tag"
     }
 
     data class CyclicType(
-        val path: List<String>,
-        override val decl: Decl,
+        val cycle: List<String>,
     ) : SchemaIssueKind(SchemaCode.CyclicType) {
-        override val message get() = "Cyclic type definition: ${path.joinToString(" -> ")}"
+        override val message get() = "Cyclic type definition: ${cycle.joinToString(" -> ")}"
     }
 
     data class DuplicateDecl(
-        override val decl: Decl,
+        val name: String,
     ) : SchemaIssueKind(SchemaCode.DuplicateDecl) {
-        override val message get() = "Duplicate declaration: ${decl.name}"
+        override val message get() = "Duplicate declaration: $name"
     }
 
     /**
@@ -100,12 +73,9 @@ sealed class SchemaIssueKind(
      */
     data class InvalidMapKey(
         val key: Type,
-        override val decl: Decl,
-        val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.InvalidMapKey) {
         override val message get() =
-            "Invalid map key${if (path != null) " in field $path" else ""}: ${key.pretty}" +
-                " (keys must be bool, string, id, bytes, decimal, or an enum)"
+            "Invalid map key: ${key.pretty} (keys must be bool, string, id, bytes, decimal, or an enum)"
     }
 
     /**
@@ -113,10 +83,8 @@ sealed class SchemaIssueKind(
      */
     data class MissingTable(
         val name: String,
-        override val decl: Decl,
-        val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.MissingTable) {
-        override val message get() = "No table<$name> for id<$name>${if (path != null) " in field $path" else ""}"
+        override val message get() = "No table<$name> for id<$name>"
     }
 
     /**
@@ -125,33 +93,37 @@ sealed class SchemaIssueKind(
      */
     data class InvalidTarget(
         val type: Type,
-        override val decl: Decl,
-        val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.InvalidTarget) {
         private val target get() = (type as? Type.Collection.Single.Table)?.inner?.pretty ?: (type as Type.Primitive.Id).target
         override val message get() =
-            "${if (type is Type.Primitive.Id) "Id" else "Table"} target must be a record or variant" +
-                "${if (path != null) " in field $path" else ""}: $target"
+            "${if (type is Type.Primitive.Id) "Id" else "Table"} target must be a record or variant: $target"
     }
 
     data class MisplacedTable(
         val type: Type,
-        override val decl: Decl,
-        val path: FieldPath?,
     ) : SchemaIssueKind(SchemaCode.MisplacedTable) {
-        override val message get() =
-            "Table<…> must be used as a field type, not nested in another type" +
-                "${if (path != null) " in field $path" else ""}: ${type.pretty}"
+        override val message get() = "Table<…> must be used as a field type, not nested in another type: ${type.pretty}"
     }
 
     data class DuplicateTable(
         val target: String,
-        override val decl: Decl,
-        val path: FieldPath,
     ) : SchemaIssueKind(SchemaCode.DuplicateTable) {
-        override val message get() = "Duplicate table<$target> in field $path"
+        override val message get() = "Duplicate table<$target>"
     }
 }
+
+data class DeclLocation(
+    val member: Int? = null,
+    val field: Int? = null,
+    val type: TypePath? = null,
+    val tag: Boolean = false,
+)
+
+data class SchemaLocation(
+    val decl: Int,
+    val part: DeclLocation = DeclLocation(),
+)
+typealias SchemaIssue = Located<SchemaLocation, SchemaIssueKind>
 
 enum class ShapeCode(
     override val id: String,
@@ -165,6 +137,7 @@ enum class ShapeCode(
     NonPositiveLength("IDL125", Severity.ERROR),
     EnumPayload("IDL126", Severity.ERROR),
     NegativeLength("IDL127", Severity.ERROR),
+    VariantNoPayloads("IDL128", Severity.INFO), // TODO: Add ShapeErrorKind for this
 }
 
 sealed class ShapeErrorKind(

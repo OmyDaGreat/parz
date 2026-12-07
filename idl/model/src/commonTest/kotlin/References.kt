@@ -4,10 +4,10 @@ import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.RecordPath
-import xyz.malefic.parz.idl.model.SchemaIssueKind.FieldPath.VariantPath
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidTarget
 import xyz.malefic.parz.idl.model.SchemaIssueKind.MissingTable
+import xyz.malefic.parz.idl.model.Step.Inner
+import xyz.malefic.parz.idl.model.Step.Key
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -171,70 +171,65 @@ class References {
 
     // Schema validation
 
-    private fun kinds(vararg decls: Decl) = validate(decls.toList()).diagnostics.map { it.kind }
-
     private val p = Decl.Record("P", listOf(Field("x", Bool)))
 
     @Test
     fun idWithATableIsValid() =
-        assertEquals(emptyList(), kinds(p, Decl.Record("A", listOf(Field("t", Table(Type.Ref("P"))), Field("e", Id("P"))))))
+        assertEquals(emptyList(), issues(p, Decl.Record("A", listOf(Field("t", Table(Type.Ref("P"))), Field("e", Id("P"))))))
 
     @Test
     fun tableMayBeInAnotherDeclaration() {
         val holder = Decl.Record("Holder", listOf(Field("t", Table(Type.Ref("P")))))
-        assertEquals(emptyList(), kinds(p, holder, Decl.Record("A", listOf(Field("e", Option(Id("P")))))))
+        assertEquals(emptyList(), issues(p, holder, Decl.Record("A", listOf(Field("e", Option(Id("P")))))))
     }
 
     @Test
     fun idWithoutATable() {
-        val field = Field("e", Seq(Id("P")))
-        val decl = Decl.Record("A", listOf(field))
-        val kinds = kinds(p, decl)
-        assertEquals(listOf(MissingTable("P", decl, RecordPath(field))), kinds)
-        assertEquals("IDL108", kinds.single().code.id)
-        assertEquals("No table<P> for id<P> in field e", kinds.single().message)
-        assertEquals(Severity.WARNING, kinds.single().severity)
+        val issues = issues(p, Decl.Record("A", listOf(Field("e", Seq(Id("P"))))))
+        assertEquals(listOf(issue(1, MissingTable("P"), DeclLocation(field = 0, type = path(Inner)))), issues)
+        val kind = issues.single().kind
+        assertEquals("IDL108", kind.code.id)
+        assertEquals("No table<P> for id<P>", kind.message)
+        assertEquals(Severity.WARNING, kind.severity)
     }
 
     @Test
     fun idWithoutATableInMemberMapKeyAndAlias() {
-        val field = Field("m", Map(Id("P"), Bool))
-        val member = Member("a", 0, listOf(field))
-        val variant = Decl.Variant("V", listOf(member))
-        val alias = Decl.Alias("T", Id("P"))
+        val variant = Decl.Variant("V", listOf(Member("a", 0, listOf(Field("m", Map(Id("P"), Bool))))))
         assertEquals(
-            listOf(MissingTable("P", variant, VariantPath(member, field)), MissingTable("P", alias, null)),
-            kinds(p, variant, alias),
+            listOf(
+                issue(1, MissingTable("P"), DeclLocation(member = 0, field = 0, type = path(Key))),
+                issue(2, MissingTable("P"), DeclLocation(type = path())),
+            ),
+            issues(p, variant, Decl.Alias("T", Id("P"))),
         )
     }
 
     @Test
     fun targetsMustBeRecordsOrVariants() {
-        val q = Decl.Alias("Q", Type.Ref("P"))
-        val table = Field("t", Table(Type.Ref("Q")))
-        val id = Field("e", Id("Q"))
-        val decl = Decl.Record("A", listOf(table, id))
+        val decl = Decl.Record("A", listOf(Field("t", Table(Type.Ref("Q"))), Field("e", Id("Q"))))
         assertEquals(
-            listOf(InvalidTarget(Table(Type.Ref("Q")), decl, RecordPath(table)), InvalidTarget(Id("Q"), decl, RecordPath(id))),
-            kinds(p, q, decl),
+            listOf(
+                issue(2, InvalidTarget(Table(Type.Ref("Q"))), DeclLocation(field = 0, type = path())),
+                issue(2, InvalidTarget(Id("Q")), DeclLocation(field = 1, type = path())),
+            ),
+            issues(p, Decl.Alias("Q", Type.Ref("P")), decl),
         )
     }
 
     @Test
     fun tablesOfUnnamedTypes() {
-        val field = Field("t", Seq(Table(Bool)))
-        val decl = Decl.Record("A", listOf(field))
-        val kinds = kinds(decl)
-        val invalid = kinds.filterIsInstance<InvalidTarget>()
-        assertEquals(listOf(InvalidTarget(Table(Bool), decl, RecordPath(field))), invalid)
-        assertEquals("IDL109", invalid.single().code.id)
-        assertEquals("Table target must be a record or variant in field t: bool", invalid.single().message)
+        val invalid = issues(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).filter { it.kind is InvalidTarget }
+        assertEquals(listOf(issue(0, InvalidTarget(Table(Bool)), DeclLocation(field = 0, type = path(Inner)))), invalid)
+        val kind = invalid.single().kind
+        assertEquals("IDL109", kind.code.id)
+        assertEquals("Table target must be a record or variant: bool", kind.message)
     }
 
     @Test
     fun variantTargetsAreFine() {
         val v = Decl.Variant("V", listOf(Member("a", 0)))
-        assertEquals(emptyList(), kinds(v, Decl.Record("A", listOf(Field("t", Table(Type.Ref("V"))), Field("e", Id("V"))))))
+        assertEquals(emptyList(), issues(v, Decl.Record("A", listOf(Field("t", Table(Type.Ref("V"))), Field("e", Id("V"))))))
     }
 
     @Test
@@ -246,5 +241,5 @@ class References {
 
     @Test
     fun selfReferenceIsNotACycle() =
-        assertEquals(emptyList(), kinds(Decl.Record("N", listOf(Field("next", Option(Id("N"))), Field("all", Table(Type.Ref("N")))))))
+        assertEquals(emptyList(), issues(Decl.Record("N", listOf(Field("next", Option(Id("N"))), Field("all", Table(Type.Ref("N")))))))
 }

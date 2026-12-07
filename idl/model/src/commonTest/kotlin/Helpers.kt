@@ -17,6 +17,30 @@ fun dec(
 fun mismatch(reason: Reason) = Mismatch(listOf(), reason)
 
 /**
+ * Validates [decls] and returns every issue with its location.
+ */
+fun issues(vararg decls: Decl) = validate(decls.toList()).diagnostics
+
+/**
+ * Validates [decls] and returns only the kind of every issue.
+ */
+fun kinds(vararg decls: Decl) = issues(*decls).map { it.kind }
+
+/**
+ * An issue in the declaration at index [decl] of the validated list, at [part] of it.
+ */
+fun issue(
+    decl: Int,
+    kind: SchemaIssueKind,
+    part: DeclLocation = DeclLocation(),
+) = SchemaIssue(SchemaLocation(decl, part), kind)
+
+/**
+ * A type path, written as its steps.
+ */
+fun path(vararg steps: Step): TypePath = steps.toList()
+
+/**
  * One value of every kind, used to check that a type rejects kinds it does not model.
  */
 private val samples =

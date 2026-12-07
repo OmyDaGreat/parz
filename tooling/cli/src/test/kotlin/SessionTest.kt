@@ -21,7 +21,7 @@ class SessionTest {
     @Test
     fun reportsSchemaErrorWithLocation() {
         val out = session.output("record A { x: Nope }")
-        assertContains(out, "ERROR: Unknown type in field x: Nope at line 1:15")
+        assertContains(out, "ERROR: Unknown type: Nope at line 1:15")
         assertTrue(session.decls.isEmpty())
     }
 
@@ -88,10 +88,17 @@ class SessionTest {
     }
 
     @Test
+    fun everyCycleMemberIsRejectedButNothingElse() {
+        val out = session.output("record A { b: B }\nrecord C { x: bool }\nrecord B { a: A }")
+        assertEquals(1, Regex("Cyclic type definition").findAll(out).count(), out)
+        assertEquals(listOf("C"), session.decls.keys.toList())
+    }
+
+    @Test
     fun warningsAreShownButDoNotReject() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P> }")
-        assertContains(out, "WARNING: No table<P> for id<P> in field e at line 1:15")
+        assertContains(out, "WARNING: No table<P> for id<P> at line 1:15")
         assertContains(out, "record A {\n  e: id<P>,\n}")
         assertEquals(listOf("P", "A"), session.decls.keys.toList())
     }
@@ -116,7 +123,7 @@ class SessionTest {
     fun rejectedDeclarationsOnlyShowErrors() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P>, y: Nope }")
-        assertContains(out, "ERROR: Unknown type in field y: Nope")
+        assertContains(out, "ERROR: Unknown type: Nope at line 1:25")
         assertFalse(out.contains("WARNING"), out)
         assertEquals(listOf("P"), session.decls.keys.toList())
     }

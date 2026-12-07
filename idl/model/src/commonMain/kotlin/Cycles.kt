@@ -23,12 +23,12 @@ private fun Decl.buildable(
  * @param decls The list of declarations to check.
  * @return A set of names of the buildable declarations.
  */
-internal fun buildable(decls: List<Decl>): Set<String> {
-    val declared = decls.mapTo(HashSet()) { it.name }
+internal fun buildable(decls: IndexedDecls): Set<String> {
+    val declared = decls.mapTo(HashSet()) { it.value.name }
     val known = HashSet<String>()
     do {
-        val added = decls.filter { it.name !in known && it.buildable(known, declared) }
-        added.mapTo(known) { it.name }
+        val added = decls.filter { it.value.name !in known && it.value.buildable(known, declared) }
+        added.mapTo(known) { it.value.name }
     } while (added.isNotEmpty())
     return known
 }
@@ -56,7 +56,7 @@ internal fun Decl.blame(
  * @param byName A map of declaration names to declarations.
  * @return A `List<String>` of the path to the cycle, or null if the type isn't cyclic.
  */
-internal fun Alias.isCyclic(byName: Map<String, Decl>): List<String>? {
+internal fun Alias.isCyclic(byName: Map<String, IndexedValue<Decl>>): List<String>? {
     val seen = LinkedHashSet<String>()
     val pending = ArrayDeque(type.refs())
     while (pending.isNotEmpty()) {
@@ -69,7 +69,7 @@ internal fun Alias.isCyclic(byName: Map<String, Decl>): List<String>? {
             }
         }
         if (!seen.add(name)) continue
-        (byName[name] as? Alias)?.let { pending += it.type.refs() }
+        (byName[name]?.value as? Alias)?.let { pending += it.type.refs() }
     }
     return null
 }
