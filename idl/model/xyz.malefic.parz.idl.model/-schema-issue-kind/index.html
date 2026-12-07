@@ -110,7 +110,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-cyclic-type/index.html">CyclicType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-cyclic-type/index.html">CyclicType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>cycle<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -125,7 +125,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-decl/index.html">DuplicateDecl</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-decl/index.html">DuplicateDecl</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -140,7 +140,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-field-name/index.html">DuplicateFieldName</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-field-name/index.html">DuplicateFieldName</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -155,7 +155,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-member-name/index.html">DuplicateMemberName</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>member<span class="token operator">: </span><a href="../-decl/-variant/-member/index.html">Decl.Variant.Member</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-member-name/index.html">DuplicateMemberName</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-member-tag/index.html">DuplicateMemberTag</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>tag<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>member<span class="token operator">: </span><a href="../-decl/-variant/-member/index.html">Decl.Variant.Member</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-member-tag/index.html">DuplicateMemberTag</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>tag<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -185,22 +185,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-table/index.html">DuplicateTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>target<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-<a data-name="102532476%2FClasslikes%2F-1612577447" anchor-label="FieldPath" id="102532476%2FClasslikes%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="-field-path/index.html"><span>Field</span><wbr><span><span>Path</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="102532476%2FClasslikes%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">interface </span><a href="-field-path/index.html">FieldPath</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-duplicate-table/index.html">DuplicateTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>target<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -215,7 +200,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-invalid-map-key/index.html">InvalidMapKey</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>key<span class="token operator">: </span><a href="../-type/index.html">Type</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">A map's key type isn't a bool, string, id, bytes, decimal, or variant without payloads (an enum), directly or through aliases.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-invalid-map-key/index.html">InvalidMapKey</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>key<span class="token operator">: </span><a href="../-type/index.html">Type</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">A map's key type isn't a bool, string, id, bytes, decimal, or variant without payloads (an enum), directly or through aliases.</p></div></div></div>
                 </div>
               </div>
             </div>
@@ -230,7 +215,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-invalid-target/index.html">InvalidTarget</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>type<span class="token operator">: </span><a href="../-type/index.html">Type</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">id&lt;…&gt;</code> or <code class="lang-kotlin">table&lt;…&gt;</code> (<a href="-invalid-target/type.html">type</a>) doesn't name a record or variant directly. Ids index tables of declarations, so aliases and unnamed types can't be targets.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-invalid-target/index.html">InvalidTarget</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>type<span class="token operator">: </span><a href="../-type/index.html">Type</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">id&lt;…&gt;</code> or <code class="lang-kotlin">table&lt;…&gt;</code> (<a href="-invalid-target/type.html">type</a>) doesn't name a record or variant directly. Ids index tables of declarations, so aliases and unnamed types can't be targets.</p></div></div></div>
                 </div>
               </div>
             </div>
@@ -245,7 +230,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-misplaced-table/index.html">MisplacedTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>type<span class="token operator">: </span><a href="../-type/index.html">Type</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-misplaced-table/index.html">MisplacedTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>type<span class="token operator">: </span><a href="../-type/index.html">Type</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -260,7 +245,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-missing-table/index.html">MissingTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">id&lt;[name]&gt;</code> is used, but no <code class="lang-kotlin">table&lt;[name]&gt;</code> appears anywhere in the schema, so no value could ever hold its entries.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-missing-table/index.html">MissingTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">id&lt;[name]&gt;</code> is used, but no <code class="lang-kotlin">table&lt;[name]&gt;</code> appears anywhere in the schema, so no value could ever hold its entries.</p></div></div></div>
                 </div>
               </div>
             </div>
@@ -275,7 +260,7 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-unknown-type/index.html">UnknownType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>decl<span class="token operator">: </span><a href="../-decl/index.html">Decl</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>path<span class="token operator">: </span><a href="-field-path/index.html">SchemaIssueKind.FieldPath</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-unknown-type/index.html">UnknownType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="index.html">SchemaIssueKind</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -295,21 +280,6 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="code.html">code</a><span class="token operator">: </span><a href="../-schema-code/index.html">SchemaCode</a></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-<a data-name="-1028461272%2FProperties%2F-1612577447" anchor-label="decl" id="-1028461272%2FProperties%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="decl.html"><span><span>decl</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1028461272%2FProperties%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">val </span><a href="decl.html">decl</a><span class="token operator">: </span><a href="../-decl/index.html">Decl</a></div></div></div>
                 </div>
               </div>
             </div>
