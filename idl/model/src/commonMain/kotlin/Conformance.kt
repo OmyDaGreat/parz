@@ -6,16 +6,17 @@ import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Reason.DanglingId
 import xyz.malefic.parz.idl.model.Reason.ExtraField
-import xyz.malefic.parz.idl.model.Reason.Fit.InexactLength
-import xyz.malefic.parz.idl.model.Reason.Fit.InexactScale
-import xyz.malefic.parz.idl.model.Reason.Fit.NegativeId
-import xyz.malefic.parz.idl.model.Reason.Fit.OutOfRange
-import xyz.malefic.parz.idl.model.Reason.Fit.TooLong
-import xyz.malefic.parz.idl.model.Reason.Fit.TooShort
+import xyz.malefic.parz.idl.model.Reason.InexactLength
+import xyz.malefic.parz.idl.model.Reason.InexactScale
 import xyz.malefic.parz.idl.model.Reason.MissingField
 import xyz.malefic.parz.idl.model.Reason.MissingTable
+import xyz.malefic.parz.idl.model.Reason.NegativeId
+import xyz.malefic.parz.idl.model.Reason.OutOfRange
+import xyz.malefic.parz.idl.model.Reason.TooLong
+import xyz.malefic.parz.idl.model.Reason.TooShort
 import xyz.malefic.parz.idl.model.Reason.UnknownMember
 import xyz.malefic.parz.idl.model.Reason.WrongKind
+import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Bounds
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import kotlin.text.unicode.codePointCount
 
@@ -71,12 +72,15 @@ sealed interface Segment {
  * A reason for a mismatch.
  */
 sealed interface Reason {
+    val message: String
+
     /**
      * The value has a kind differing from the type.
      */
     data class WrongKind(
         val expected: String,
         val actual: String,
+        override val message: String = "Wrong kind: expected $expected, actual $actual",
     ) : Reason
 
     /**
@@ -84,6 +88,7 @@ sealed interface Reason {
      */
     data class UnknownMember(
         val name: String,
+        override val message: String = "Unknown member: $name",
     ) : Reason
 
     /**
@@ -91,6 +96,7 @@ sealed interface Reason {
      */
     data class MissingField(
         val name: String,
+        override val message: String = "Missing field: $name",
     ) : Reason
 
     /**
@@ -98,6 +104,7 @@ sealed interface Reason {
      */
     data class ExtraField(
         val name: String,
+        override val message: String = "Extra field: $name",
     ) : Reason
 
     /**
@@ -107,6 +114,7 @@ sealed interface Reason {
         val target: String,
         val id: Value.Id,
         val size: Int,
+        override val message: String = "Dangling id: $id is at or past the end of the table for $target, which has $size entries",
     ) : Reason
 
     /**
@@ -114,59 +122,62 @@ sealed interface Reason {
      */
     data class MissingTable(
         val target: String,
+        override val message: String = "Missing table: no table found for $target",
     ) : Reason
 
     /**
-     * A reason for a mismatch that indicates the value does not fit within the type's constraints.
+     * The id value is negative and should be non-negative.
      */
-    sealed interface Fit : Reason {
-        /**
-         * The id value is negative and should be non-negative.
-         */
-        data class NegativeId(
-            val value: Int,
-        ) : Fit
+    data class NegativeId(
+        val value: Int,
+        override val message: String = "Negative id: $value is negative and should be non-negative",
+    ) : Reason
 
-        /**
-         * The value is out of the range of the type.
-         */
-        data class OutOfRange(
-            val min: BigInteger,
-            val max: BigInteger,
-        ) : Fit
+    /**
+     * The value is out of the range of the type.
+     */
+    data class OutOfRange(
+        val value: BigInteger,
+        val min: BigInteger,
+        val max: BigInteger,
+        override val message: String = "Out of range: $value is not between $min and $max",
+    ) : Reason
 
-        /**
-         * The value is longer than the maximum length of the type.
-         */
-        data class TooLong(
-            val maxLen: Long,
-            val actual: Long,
-        ) : Fit
+    /**
+     * The value is longer than the maximum length of the type.
+     */
+    data class TooLong(
+        val maxLen: Long,
+        val actual: Long,
+        override val message: String = "Too long: $actual is longer than $maxLen",
+    ) : Reason
 
-        /**
-         * The value is shorter than the minimum length of the type.
-         */
-        data class TooShort(
-            val minLen: Long,
-            val actual: Long,
-        ) : Fit
+    /**
+     * The value is shorter than the minimum length of the type.
+     */
+    data class TooShort(
+        val minLen: Long,
+        val actual: Long,
+        override val message: String = "Too short: $actual is shorter than $minLen",
+    ) : Reason
 
-        /**
-         * The value does not have the expected length from the type.
-         */
-        data class InexactLength(
-            val exactLen: Long,
-            val actual: Long,
-        ) : Fit
+    /**
+     * The value does not have the expected length from the type.
+     */
+    data class InexactLength(
+        val exactLen: Long,
+        val actual: Long,
+        override val message: String = "Inexact length: $actual does not match expected length of $exactLen",
+    ) : Reason
 
-        /**
-         * The value has a different scale than the type.
-         */
-        data class InexactScale(
-            val expected: Int,
-            val actual: Int,
-        ) : Fit
-    }
+    /**
+     * The value has a different scale than the type.
+     */
+    data class InexactScale(
+        val expected: Int,
+        val actual: Int,
+        override val message: String = "Inexact scale: $actual does not match expected scale of $expected",
+    ) : Reason
 }
 
 /**
@@ -251,8 +262,10 @@ fun Type.checkInto(
                 if (!dec.isExactAt(scale)) mismatch(path, InexactScale(scale, dec.scale))
                 val common = maxOf(scale, dec.scale)
                 val factor = BigInteger.TEN.pow(common - scale)
-                if (dec.rescale(common, PROHIBITED).unscaled !in (min * factor)..(max * factor)) {
-                    mismatch(path, OutOfRange(min, max))
+                val value = dec.rescale(common, PROHIBITED).unscaled
+                val (min, max) = Bounds(min * factor, max * factor)
+                if (value !in min..max) {
+                    mismatch(path, OutOfRange(value, min, max))
                 }
             }
         }

@@ -6,12 +6,6 @@ import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Severity.ERROR
 import xyz.malefic.parz.idl.model.Mismatch
 import xyz.malefic.parz.idl.model.Reason
-import xyz.malefic.parz.idl.model.Reason.Fit.InexactLength
-import xyz.malefic.parz.idl.model.Reason.Fit.InexactScale
-import xyz.malefic.parz.idl.model.Reason.Fit.NegativeId
-import xyz.malefic.parz.idl.model.Reason.Fit.OutOfRange
-import xyz.malefic.parz.idl.model.Reason.Fit.TooLong
-import xyz.malefic.parz.idl.model.Reason.Fit.TooShort
 import xyz.malefic.parz.idl.model.Value
 
 enum class SexpCode(
@@ -100,16 +94,7 @@ sealed class CodecErrorKind(
     data class DoesNotFit(
         val reason: Reason,
     ) : CodecErrorKind(CodecCode.DoesNotFit) {
-        override val message get() =
-            when (reason) {
-                is OutOfRange -> "Out of range (unscaled ${reason.min}..${reason.max})"
-                is InexactScale -> "Too many decimal places (at most ${reason.expected})"
-                is TooLong -> "Too long (${reason.actual} > ${reason.maxLen})"
-                is TooShort -> "Too short (${reason.actual} < ${reason.minLen})"
-                is InexactLength -> "Expected a length of ${reason.exactLen}, got ${reason.actual}"
-                is NegativeId -> "Negative id ${reason.value}"
-                else -> "Value does not fit: $reason"
-            }
+        override val message get() = reason.message
     }
 
     data class ExpectedOneValue(
