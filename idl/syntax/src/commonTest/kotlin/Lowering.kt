@@ -7,6 +7,7 @@ import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EnumPayload
+import xyz.malefic.parz.idl.model.ShapeErrorKind.VariantNoPayloads
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -61,9 +62,17 @@ class Lowering {
         (val value, val diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
         assertEquals(
-            listOf(Diagnostic(source.span("a"), EnumPayload(Member("a", 1, listOf(Field("x", Bool)))))),
+            listOf(Diagnostic(source.span("a"), EnumPayload("a"))),
             diagnostics,
         )
+    }
+
+    @Test
+    fun variantWithoutPayloadsIsLoweredWithAnInfo() {
+        val source = "variant V { a, b }"
+        (val value, val diagnostics) = lowered(source)
+        assertEquals(listOf(Decl.Variant("V", listOf(Member("a", 0), Member("b", 1)))), value)
+        assertEquals(listOf(Diagnostic(source.span("variant V"), VariantNoPayloads)), diagnostics)
     }
 
     @Test

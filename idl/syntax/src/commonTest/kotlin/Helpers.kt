@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.syntax
 
+import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.validate
@@ -64,6 +65,6 @@ fun located(source: String): List<Pair<String, SourceSpan?>> {
                 s.toDecl()?.let { Accepted(s, it) }
             }
         }
-    assertEquals(emptyList(), diagnostics)
+    assertEquals(emptyList(), diagnostics.filter { it.kind.severity == Severity.ERROR })
     return validate(value.map { it.decl }).diagnostics.map { it.kind.code.id to value.locate(it.at) }
 }

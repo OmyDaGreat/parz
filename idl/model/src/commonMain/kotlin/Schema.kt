@@ -5,10 +5,6 @@ import xyz.malefic.parz.idl.model.Decl.Alias
 import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyName
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeTag
 
 sealed interface Decl {
     val name: String
@@ -17,13 +13,17 @@ sealed interface Decl {
         override val name: String,
         val fields: List<Field>,
     ) : Decl {
-        init { requireShape(EmptyName.check(name) + EmptyRecord.check(fields)) }
+        init {
+            requireShape { recordShape(name, fields) }
+        }
 
         data class Field(
-            val name: String,
+            override val name: String,
             val type: Type,
-        ) {
-            init { requireShape(EmptyName.check(name)) }
+        ) : FieldLike {
+            init {
+                requireShape(nameShape(name))
+            }
         }
     }
 
@@ -33,21 +33,17 @@ sealed interface Decl {
         val isEnum: Boolean = false,
     ) : Decl {
         init {
-            requireShape(
-                buildList {
-                    addAll(EmptyName.check(this@Variant.name))
-                    addAll(EmptyVariant.check(this@Variant.members))
-                    addAll(if (this@Variant.isEnum) this@Variant.members.flatMap { ShapeErrorKind.EnumPayload.check(it) } else emptyList())
-                },
-            )
+            requireShape { variantShape(name, members, isEnum) }
         }
 
         data class Member(
-            val name: String,
-            val tag: Int,
-            val payload: List<Field> = emptyList(),
-        ) {
-            init { requireShape(EmptyName.check(name) + NegativeTag.check(tag)) }
+            override val name: String,
+            override val tag: Int,
+            override val payload: List<Field> = emptyList(),
+        ) : MemberLike {
+            init {
+                requireShape(nameShape(name) ?: tagShape(tag))
+            }
         }
     }
 
@@ -55,7 +51,9 @@ sealed interface Decl {
         override val name: String,
         val type: Type,
     ) : Decl {
-        init { requireShape(EmptyName.check(name)) }
+        init {
+            requireShape { aliasShape(name) }
+        }
     }
 }
 

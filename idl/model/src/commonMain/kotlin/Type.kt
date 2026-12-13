@@ -1,9 +1,6 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
 
 /**
  * The type system for the IDL.
@@ -78,8 +75,7 @@ sealed interface Type {
             val exact = minLen == maxLen
 
             init {
-                requireShape(NegativeLength.check(minLen))
-                requireShape(EmptyRange.check(minLen, maxLen))
+                requireShape(bytesShape(minLen, maxLen))
             }
         }
 
@@ -93,7 +89,7 @@ sealed interface Type {
             override val pretty get() = if (maxLen == Long.MAX_VALUE) "string" else "string($maxLen)"
 
             init {
-                requireShape(NonPositiveLength.check(maxLen))
+                requireShape(strShape(maxLen))
             }
         }
 
@@ -149,7 +145,7 @@ sealed interface Type {
             }
 
             init {
-                requireShape(EmptyRange.check(min, max))
+                requireShape(decimalShape(min, max))
             }
 
             /**

@@ -5,9 +5,6 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
-import xyz.malefic.parz.idl.model.ShapeErrorKind
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
@@ -16,6 +13,9 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.bytesShape
+import xyz.malefic.parz.idl.model.decimalShape
+import xyz.malefic.parz.idl.model.strShape
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDeclKeyword
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
@@ -225,16 +225,12 @@ internal class Parser(
                     val minLen = minOrExactToken.exactLong()
                     val maxLenToken = int()
                     val maxLen = maxLenToken.exactLong()
-                    NegativeLength.check(minLen).firstOrNull()?.let { fail(InvalidType(it), minOrExactToken.span) }
-                    ShapeErrorKind.EmptyRange
-                        .check(minLen, maxLen)
-                        .firstOrNull()
-                        ?.let { fail(InvalidType(it), minOrExactToken.span) }
+                    bytesShape(minLen, maxLen)?.let { fail(InvalidType(it), minOrExactToken.span) }
                     endSpan = expect(')').span.end
                     Bytes(minLen..maxLen)
                 } else {
                     val exactLen = minOrExactToken.exactLong()
-                    NegativeLength.check(exactLen).firstOrNull()?.let { fail(InvalidType(it), minOrExactToken.span) }
+                    bytesShape(exactLen, exactLen)?.let { fail(InvalidType(it), minOrExactToken.span) }
                     endSpan = expect(')').span.end
                     Bytes(exactLen)
                 }
@@ -251,7 +247,7 @@ internal class Parser(
             if (accept('(')) {
                 val n = int()
                 val maxLen = n.exactLong()
-                NonPositiveLength.check(maxLen).firstOrNull()?.let { fail(InvalidType(it), n.span) }
+                strShape(maxLen)?.let { fail(InvalidType(it), n.span) }
                 endSpan = expect(')').span.end
                 Str(maxLen)
             } else {
@@ -332,10 +328,7 @@ internal class Parser(
             } else if (accept('.') && accept('.')) {
                 if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
                 val max = (if (accept('-')) -BigInteger.ONE else BigInteger.ONE) * int().bigInt
-                ShapeErrorKind.EmptyRange
-                    .check(first, max)
-                    .firstOrNull()
-                    ?.let { fail(InvalidType(it), firstSpan) }
+                decimalShape(first, max)?.let { fail(InvalidType(it), firstSpan) }
                 Decimal.Bounds(first, max)
             } else {
                 fail(ExpectedDecimalBounds(current), current.span)

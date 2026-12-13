@@ -1,16 +1,21 @@
 package xyz.malefic.parz.idl.syntax
 
 import xyz.malefic.parz.core.AnyDiagnostic
+import xyz.malefic.parz.core.Diagnostic
+import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Decl
-import xyz.malefic.parz.idl.model.ShapeErrorKind
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyName
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeTag
+import xyz.malefic.parz.idl.model.FieldLike
+import xyz.malefic.parz.idl.model.MemberLike
+import xyz.malefic.parz.idl.model.ShapeIssue
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.reportAt
+import xyz.malefic.parz.idl.model.aliasShape
+import xyz.malefic.parz.idl.model.recordShape
+import xyz.malefic.parz.idl.model.variantShape
+import xyz.malefic.parz.idl.syntax.FieldSyntax.Companion.toFields
+import xyz.malefic.parz.idl.syntax.MemberSyntax.Companion.toMembers
 
 interface PrettySyntax {
     val span: SourceSpan
@@ -70,27 +75,37 @@ sealed interface TypeSyntax : PrettySyntax {
 }
 
 data class FieldSyntax(
-    val name: String,
+    override val name: String,
     override val span: SourceSpan,
     val type: TypeSyntax,
-) : PrettySyntax {
+) : PrettySyntax,
+    FieldLike {
     override val pretty get() = "$name: ${type.pretty}"
 
     fun toField() = Decl.Record.Field(name, type.toType())
+
+    companion object {
+        fun List<FieldSyntax>.toFields() = map { it.toField() }
+    }
 }
 
 data class MemberSyntax(
-    val name: String,
+    override val name: String,
     override val span: SourceSpan,
-    val tag: Int,
+    override val tag: Int,
     val tagSpan: SourceSpan?,
-    val payload: List<FieldSyntax> = emptyList(),
-) : PrettySyntax {
+    override val payload: List<FieldSyntax> = emptyList(),
+) : PrettySyntax,
+    MemberLike {
     override val pretty get() = "$name${payload.takeIf { it.isNotEmpty() }?.let { fields ->
         " (${ fields.joinToString(", ") { it.pretty } })"
     } ?: ""} = $tag"
 
     fun toMember() = Decl.Variant.Member(name, tag, payload.map { it.toField() })
+
+    companion object {
+        fun List<MemberSyntax>.toMembers() = map { it.toMember() }
+    }
 }
 
 sealed interface DeclSyntax : PrettySyntax {
@@ -113,12 +128,7 @@ sealed interface DeclSyntax : PrettySyntax {
             }
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl(): Decl.Record? {
-            var ok = EmptyName.check(name).reportAt(span)
-            ok = EmptyRecord.check(fields).reportAt(span) && ok
-            for ((val name, val span) in fields) ok = EmptyName.check(name).reportAt(span) && ok
-            return if (ok) Decl.Record(name, fields.map { it.toField() }) else null
-        }
+        override fun toDecl() = shaped({ recordShape(name, fields) }) { Decl.Record(name, fields.toFields()) }
     }
 
     data class Variant(
@@ -135,22 +145,7 @@ sealed interface DeclSyntax : PrettySyntax {
             }
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl(): Decl.Variant? {
-            var ok = EmptyName.check(name).reportAt(span)
-            ok = EmptyVariant.check(members).reportAt(span) && ok
-            members.forEach {
-                ok = EmptyName.check(it.name).reportAt(it.span) && ok
-                ok = NegativeTag.check(it.tag).reportAt(it.tagSpan) && ok
-                if (isEnum) {
-                    ok = ShapeErrorKind.EnumPayload.check(it.toMember()).reportAt(it.span) && ok
-                }
-            }
-            return if (ok) {
-                Decl.Variant(name, members.map { it.toMember() }, isEnum)
-            } else {
-                null
-            }
-        }
+        override fun toDecl() = shaped({ variantShape(name, members, isEnum) }) { Decl.Variant(name, members.toMembers(), isEnum) }
     }
 
     data class Alias(
@@ -161,8 +156,18 @@ sealed interface DeclSyntax : PrettySyntax {
         override val pretty get() = "type $name = ${type.pretty}"
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl() = if (EmptyName.check(name).reportAt(span)) Decl.Alias(name, type.toType()) else null
+        override fun toDecl() = shaped({ aliasShape(name) }) { Decl.Alias(name, type.toType()) }
     }
+}
+
+context(sink: Sink<AnyDiagnostic>)
+private fun <D : Decl> DeclSyntax.shaped(
+    check: context(Sink<ShapeIssue>) () -> Unit,
+    build: () -> D,
+): D? {
+    val issues = collecting(check).diagnostics
+    issues.forEach { (val at, val kind) -> sink.report(Diagnostic(spanOf(at), kind)) }
+    return if (issues.none { it.kind.severity == Severity.ERROR }) build() else null
 }
 
 data class SchemaSyntax(

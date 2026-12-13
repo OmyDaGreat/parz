@@ -37,17 +37,17 @@ class Bytes {
         assertEquals("bytes", any.kind)
     }
 
-    @Suppress("EmptyRange", "KotlinMisorderedAssertEqualsArguments")
+    @Suppress("EmptyRange")
     @Test
     fun invalidShapes() {
         assertFailsWith<IllegalArgumentException> { Bytes(-1L) }
         assertFailsWith<IllegalArgumentException> { Bytes(-1L..5L) }
         assertFailsWith<IllegalArgumentException> { Bytes(5L..2L) }
-        assertEquals(listOf(NegativeLength(-1)), NegativeLength.check(-1))
-        assertEquals(emptyList(), NegativeLength.check(0))
+        assertEquals(NegativeLength(-1), bytesShape(-1, 5))
+        assertEquals(null, bytesShape(0, 0))
         assertEquals("IDL127", NegativeLength(-1).code.id)
         assertEquals("Length -1 must be non-negative", NegativeLength(-1).message)
-        assertEquals(listOf(EmptyRange(5L.toBigInteger(), 2L.toBigInteger())), EmptyRange.check(5L, 2L))
+        assertEquals(EmptyRange(5L.toBigInteger(), 2L.toBigInteger()), bytesShape(5, 2))
     }
 
     @Test

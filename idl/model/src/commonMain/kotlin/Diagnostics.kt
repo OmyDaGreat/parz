@@ -1,18 +1,12 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import com.ionspin.kotlin.bignum.integer.toBigInteger
-import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.Code
-import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
 import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Severity.ERROR
 import xyz.malefic.parz.core.Severity.WARNING
-import xyz.malefic.parz.core.Sink
-import xyz.malefic.parz.core.SourceSpan
-import xyz.malefic.parz.idl.model.Decl.Variant.Member
 
 enum class SchemaCode(
     override val id: String,
@@ -142,7 +136,7 @@ enum class ShapeCode(
     NonPositiveLength("IDL125", ERROR),
     EnumPayload("IDL126", ERROR),
     NegativeLength("IDL127", ERROR),
-    VariantNoPayloads("IDL128", Severity.INFO), // TODO: Add ShapeErrorKind for this
+    VariantNoPayloads("IDL128", Severity.INFO),
 }
 
 /**
@@ -153,30 +147,20 @@ sealed class ShapeErrorKind(
 ) : DiagnosticKind {
     data object EmptyRecord : ShapeErrorKind(ShapeCode.EmptyRecord) {
         override val message get() = "Record must have at least one field"
-
-        fun check(fields: List<*>) = listOfNotNull(EmptyRecord.takeIf { fields.isEmpty() })
     }
 
     data object EmptyVariant : ShapeErrorKind(ShapeCode.EmptyVariant) {
         override val message get() = "Variant must have at least one member"
-
-        fun check(members: List<*>) = listOfNotNull(EmptyVariant.takeIf { members.isEmpty() })
     }
 
     data object EmptyName : ShapeErrorKind(ShapeCode.EmptyName) {
         override val message get() = "Name must not be empty"
-
-        fun check(name: String) = listOfNotNull(EmptyName.takeIf { name.isBlank() })
     }
 
     data class NegativeTag(
         val tag: Int,
     ) : ShapeErrorKind(ShapeCode.NegativeTag) {
         override val message get() = "Variant member tag $tag must be non-negative"
-
-        companion {
-            fun check(tag: Int) = listOfNotNull(NegativeTag(tag).takeIf { tag < 0 })
-        }
     }
 
     data class EmptyRange(
@@ -184,63 +168,27 @@ sealed class ShapeErrorKind(
         val max: BigInteger,
     ) : ShapeErrorKind(ShapeCode.EmptyRange) {
         override val message get() = "Range must not be empty or negative: [$min, $max]"
-
-        companion {
-            fun check(
-                min: BigInteger,
-                max: BigInteger,
-            ) = listOfNotNull(EmptyRange(min, max).takeIf { min > max })
-
-            fun check(
-                min: Long,
-                max: Long,
-            ) = listOfNotNull(EmptyRange(min.toBigInteger(), max.toBigInteger()).takeIf { min > max })
-        }
     }
 
     data class NonPositiveLength(
         val length: Long,
     ) : ShapeErrorKind(ShapeCode.NonPositiveLength) {
         override val message get() = "Length $length must be positive"
-
-        companion {
-            fun check(maxLen: Long) = listOfNotNull(NonPositiveLength(maxLen).takeIf { maxLen <= 0 })
-        }
     }
 
     data class EnumPayload(
-        val member: Member,
+        val member: String,
     ) : ShapeErrorKind(ShapeCode.EnumPayload) {
-        override val message get() = "Payload of variant member '${member.name}' must be empty when declared as enum"
-
-        companion {
-            fun check(member: Member) = listOfNotNull(EnumPayload(member).takeIf { member.payload.isNotEmpty() })
-        }
+        override val message get() = "Payload of variant member '$member' must be empty when declared as enum"
     }
 
     data class NegativeLength(
         val length: Long,
     ) : ShapeErrorKind(ShapeCode.NegativeLength) {
         override val message get() = "Length $length must be non-negative"
+    }
 
-        companion {
-            fun check(length: Long) = listOfNotNull(NegativeLength(length).takeIf { length < 0 })
-        }
+    data object VariantNoPayloads : ShapeErrorKind(ShapeCode.VariantNoPayloads) {
+        override val message get() = "No member of this variant has a payload; it could be an enum"
     }
 }
-
-/**
- * Reports a list of shape errors.
- * @param span The span to report the errors at.
- * @return `true` if the list is empty, `false` otherwise.
- */
-context(sink: Sink<AnyDiagnostic>)
-fun List<ShapeErrorKind>.reportAt(span: SourceSpan?) = isEmpty().also { forEach { sink.report(Diagnostic(span, it)) } }
-
-/**
- * Requires that the list of shape errors is empty, throwing an exception with a message if not.
- */
-fun requireShape(errors: List<ShapeErrorKind>) =
-    require(errors.isEmpty()) {
-        "Shape validation failed: ${errors.joinToString { it.message }}"
-    }

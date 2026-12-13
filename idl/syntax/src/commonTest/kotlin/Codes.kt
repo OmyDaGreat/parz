@@ -1,7 +1,6 @@
 package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind
 import xyz.malefic.parz.idl.model.ShapeErrorKind
 import kotlin.test.Test
@@ -14,7 +13,6 @@ import kotlin.text.unicode.toCodePoint
  */
 class Codes {
     private val token = Token.EOF(0)
-    private val member = Member("m", 0)
 
     private val syntax =
         listOf(
@@ -39,7 +37,9 @@ class Codes {
             ShapeErrorKind.NegativeTag(-1),
             ShapeErrorKind.EmptyRange(BigInteger.ONE, BigInteger.ZERO),
             ShapeErrorKind.NonPositiveLength(0),
-            ShapeErrorKind.EnumPayload(member),
+            ShapeErrorKind.EnumPayload("m"),
+            ShapeErrorKind.NegativeLength(-1),
+            ShapeErrorKind.VariantNoPayloads,
         )
 
     private val schema =
@@ -74,7 +74,7 @@ class Codes {
     @Test
     fun releasedCodesAreStable() {
         assertEquals(
-            listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL125", "IDL126"),
+            listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL125", "IDL126", "IDL127", "IDL128"),
             shape.map { it.code.id },
         )
         assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.code.id })
