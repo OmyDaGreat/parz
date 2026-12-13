@@ -28,7 +28,7 @@ class DirectiveTest {
     fun show() {
         session.output("record A { x: bool }")
         assertEquals("record A {\n  x: bool,\n}\n", session.directiveOutput("#show A"))
-        assertEquals("No declaration named Z\n", session.directiveOutput("#show Z"))
+        assertEquals("no declaration named `Z`\n", session.directiveOutput("#show Z"))
         assertEquals("usage: #show <name>\n", session.directiveOutput("#show"))
         assertEquals("usage: #show <name>\n", session.directiveOutput("#show A B"))
     }
@@ -67,7 +67,7 @@ class DirectiveTest {
     }
 
     @Test
-    fun loadMissingFile() = assertContains(session.directiveOutput("#load /no/such/file.idl"), "File not found: /no/such/file.idl")
+    fun loadMissingFile() = assertContains(session.directiveOutput("#load /no/such/file.idl"), "file not found: `/no/such/file.idl`")
 
     @Test
     fun loadUsage() = assertEquals("usage: #load <file>\n", session.directiveOutput("#load"))
@@ -79,5 +79,5 @@ class DirectiveTest {
     }
 
     @Test
-    fun unknownDirective() = assertEquals("Unknown directive #nope. Try #help\n", session.directiveOutput("#nope"))
+    fun unknownDirective() = assertEquals("unknown directive `#nope`; try `#help`\n", session.directiveOutput("#nope"))
 }

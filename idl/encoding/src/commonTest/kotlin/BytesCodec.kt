@@ -1,9 +1,9 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.idl.encoding.CodecErrorKind.DoesNotFit
-import xyz.malefic.parz.idl.model.Reason.Fit.InexactLength
-import xyz.malefic.parz.idl.model.Reason.Fit.TooLong
-import xyz.malefic.parz.idl.model.Reason.Fit.TooShort
+import xyz.malefic.parz.idl.model.Reason.InexactLength
+import xyz.malefic.parz.idl.model.Reason.TooLong
+import xyz.malefic.parz.idl.model.Reason.TooShort
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
@@ -58,15 +58,15 @@ class BytesCodec {
     @Test
     fun malformed() {
         listOf("#xc1c", "#xzz", "#x-1", "#x+1", "#xg0", "#X00", "c1c2", "0xc1", "#c1", "x00").forEach { text ->
-            assertEquals(CodecErrorKind.Expected("bytes like #xc1c2"), error(text, any), text)
+            assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error(text, any), text)
         }
     }
 
     @Test
     fun wrongForms() {
-        assertEquals(CodecErrorKind.Expected("bytes like #xc1c2"), error("\"#xc1\"", any))
-        assertEquals(CodecErrorKind.Expected("bytes like #xc1c2"), error("(#xc1)", any))
-        assertEquals(CodecErrorKind.Expected("bytes like #xc1c2"), error("()", any))
+        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("\"#xc1\"", any))
+        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("(#xc1)", any))
+        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("()", any))
     }
 
     @Test
@@ -74,7 +74,7 @@ class BytesCodec {
         assertEquals(bytes(1, 2), decodeOk("#x0102", Bytes(2L)))
         assertEquals(DoesNotFit(InexactLength(2, 1)), error("#x01", Bytes(2L)))
         assertEquals(DoesNotFit(InexactLength(2, 3)), error("#x010203", Bytes(2L)))
-        assertEquals("Expected a length of 2, got 1", error("#x01", Bytes(2L)).message)
+        assertEquals("expected length 2, found 1", error("#x01", Bytes(2L)).message)
     }
 
     @Test
@@ -82,7 +82,7 @@ class BytesCodec {
         val type = Bytes(1L..3L)
         assertEquals(DoesNotFit(TooShort(1, 0)), error("#x", type))
         assertEquals(DoesNotFit(TooLong(3, 4)), error("#x01020304", type))
-        assertEquals("Too short (0 < 1)", error("#x", type).message)
+        assertEquals("too short: length 0, at least 1", error("#x", type).message)
     }
 
     @Test

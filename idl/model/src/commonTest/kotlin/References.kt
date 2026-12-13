@@ -67,7 +67,7 @@ class References {
     @Test
     fun ids() {
         Id("Para").assertAccepts(Value.Id(0), Value.Id(Int.MAX_VALUE))
-        assertEquals(listOf(mismatch(Reason.Fit.NegativeId(-1))), Id("Para") check Value.Id(-1))
+        assertEquals(listOf(mismatch(Reason.NegativeId(-1))), Id("Para") check Value.Id(-1))
         Id("Para").assertRejectsOtherKinds()
     }
 
@@ -189,7 +189,7 @@ class References {
         assertEquals(listOf(issue(1, MissingTable("P"), DeclLocation(field = 0, type = path(Inner)))), issues)
         val kind = issues.single().kind
         assertEquals("IDL108", kind.code.id)
-        assertEquals("No table<P> for id<P>", kind.message)
+        assertEquals("no `table<P>` for `id<P>`", kind.message)
         assertEquals(Severity.WARNING, kind.severity)
     }
 
@@ -223,7 +223,7 @@ class References {
         assertEquals(listOf(issue(0, InvalidTarget(Table(Bool)), DeclLocation(field = 0, type = path(Inner)))), invalid)
         val kind = invalid.single().kind
         assertEquals("IDL109", kind.code.id)
-        assertEquals("Table target must be a record or variant: bool", kind.message)
+        assertEquals("`table` target must be a record or variant, found `bool`", kind.message)
     }
 
     @Test

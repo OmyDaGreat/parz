@@ -119,7 +119,7 @@ class Cycles {
     fun cycleIsAttachedToFirstDeclInPath() {
         val issue = issues(record("A", "b" to ref("B")), record("B", "a" to ref("A"))).single()
         assertEquals(SchemaLocation(0), issue.at)
-        assertEquals("Cyclic type definition: A -> B -> A", issue.kind.message)
+        assertEquals("cyclic type definition `A -> B -> A`", issue.kind.message)
     }
 
     @Test

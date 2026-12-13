@@ -132,9 +132,9 @@ class Shape {
 
     @Test
     fun messages() {
-        assertEquals("Name must not be empty", EmptyName.message)
-        assertEquals("Variant member tag -1 must be non-negative", NegativeTag(-1).message)
-        assertEquals("Payload of variant member 'a' must be empty when declared as enum", EnumPayload("a").message)
-        assertEquals("Range must not be empty or negative: [2, 1]", EmptyRange(BigInteger(2), BigInteger(1)).message)
+        assertEquals("name must not be empty", EmptyName.message)
+        assertEquals("member tag `-1` must be non-negative", NegativeTag(-1).message)
+        assertEquals("enum member `a` must not have a payload", EnumPayload("a").message)
+        assertEquals("range `2..1` is empty", EmptyRange(BigInteger(2), BigInteger(1)).message)
     }
 }

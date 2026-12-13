@@ -21,21 +21,21 @@ class SessionTest {
     @Test
     fun reportsSchemaErrorWithLocation() {
         val out = session.output("record A { x: Nope }")
-        assertContains(out, "ERROR: Unknown type: Nope at line 1:15")
+        assertContains(out, "ERROR: unknown type `Nope` at line 1:15")
         assertTrue(session.decls.isEmpty())
     }
 
     @Test
     fun reportsSyntaxErrorWithLocation() {
         val out = session.output("record A { x bool }")
-        assertContains(out, "ERROR: Expected ':', but instead found 'bool' at line 1:14")
+        assertContains(out, "ERROR: expected `:`, found `bool` at line 1:14")
         assertTrue(session.decls.isEmpty())
     }
 
     @Test
     fun reportsShapeErrorWithLocation() {
         val out = session.output("record A {}")
-        assertContains(out, "ERROR: Record must have at least one field at line 1:1")
+        assertContains(out, "ERROR: record must have at least one field at line 1:1")
         assertTrue(session.decls.isEmpty())
     }
 
@@ -58,7 +58,7 @@ class SessionTest {
     fun rejectsRedefinition() {
         session.output("record A { x: bool }")
         val out = session.output("record A { y: bool }")
-        assertContains(out, "Duplicate declaration: A")
+        assertContains(out, "duplicate declaration `A`")
         assertContains(
             session.decls
                 .getValue("A")
@@ -82,15 +82,15 @@ class SessionTest {
     @Test
     fun cycleReportedWithoutCascade() {
         val out = session.output("record A { b: B }\nrecord B { a: A }")
-        assertContains(out, "Cyclic type definition: A -> B -> A")
-        assertFalse("Unknown type" in out, out)
+        assertContains(out, "cyclic type definition `A -> B -> A`")
+        assertFalse("unknown type" in out, out)
         assertTrue(session.decls.isEmpty())
     }
 
     @Test
     fun everyCycleMemberIsRejectedButNothingElse() {
         val out = session.output("record A { b: B }\nrecord C { x: bool }\nrecord B { a: A }")
-        assertEquals(1, Regex("Cyclic type definition").findAll(out).count(), out)
+        assertEquals(1, Regex("cyclic type definition").findAll(out).count(), out)
         assertEquals(listOf("C"), session.decls.keys.toList())
     }
 
@@ -98,7 +98,7 @@ class SessionTest {
     fun warningsAreShownButDoNotReject() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P> }")
-        assertContains(out, "WARNING: No table<P> for id<P> at line 1:15")
+        assertContains(out, "WARNING: no `table<P>` for `id<P>` at line 1:15")
         assertContains(out, "record A {\n  e: id<P>,\n}")
         assertEquals(listOf("P", "A"), session.decls.keys.toList())
     }
@@ -123,7 +123,7 @@ class SessionTest {
     fun rejectedDeclarationsOnlyShowErrors() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P>, y: Nope }")
-        assertContains(out, "ERROR: Unknown type: Nope at line 1:25")
+        assertContains(out, "ERROR: unknown type `Nope` at line 1:25")
         assertFalse(out.contains("WARNING"), out)
         assertEquals(listOf("P"), session.decls.keys.toList())
     }

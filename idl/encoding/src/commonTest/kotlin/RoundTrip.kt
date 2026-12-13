@@ -36,6 +36,11 @@ class RoundTrip {
             Value.Record(mapOf("lines" to Value.Seq(listOf(lineValue(100), lineValue(-250, "x"))), "status" to failed("", 0))) to order,
         )
 
+    @Test fun prettyMatchesTheEncoder() =
+        samples.forEach { [value, type] ->
+            assertEquals(encoded(value, type), value.pretty, "$value as $type")
+        }
+
     @Test fun valueSurvivesEncodeAndDecode() =
         samples.forEach { [value, type] -> assertEquals(value, decodeOk(encoded(value, type), type), "$value as $type") }
 

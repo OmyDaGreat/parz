@@ -131,7 +131,7 @@ class Headers {
         }
     }
 
-    @Test fun unsupportedVersionMessage() = assertEquals("Unsupported format version '2'", UnsupportedVersion("2").message)
+    @Test fun unsupportedVersionMessage() = assertEquals("unsupported format version `2`", UnsupportedVersion("2").message)
 
     @Test fun schemaMismatch() {
         listOf("(schema other 1)", "(schema shop 2)", "(schema shop 0)").forEach { given ->
@@ -184,7 +184,7 @@ class Headers {
     }
 
     @Test fun schemaMismatchMessage() =
-        assertEquals("Schema mismatch: expected 'shop 1', found '(schema shop 2)'", SchemaMismatch(id, "(schema shop 2)").message)
+        assertEquals("expected schema `shop 1`, found `(schema shop 2)`", SchemaMismatch(id, "(schema shop 2)").message)
 
     @Test fun unknownRootType() = assertEquals(UnknownRootType("Nope"), headerError("(parz 1 (schema shop 1) Nope)", at = "Nope").kind)
 

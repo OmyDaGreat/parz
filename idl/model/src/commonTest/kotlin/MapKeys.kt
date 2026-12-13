@@ -139,11 +139,11 @@ class MapKeys {
     @Test
     fun messages() {
         assertEquals(
-            "Invalid map key: Point (keys must be bool, string, id, bytes, decimal, or an enum)",
+            "invalid map key `Point` (keys must be bool, string, id, bytes, decimal, or an enum)",
             InvalidMapKey(Type.Ref("Point")).message,
         )
         assertEquals(
-            "Invalid map key: void (keys must be bool, string, id, bytes, decimal, or an enum)",
+            "invalid map key `void` (keys must be bool, string, id, bytes, decimal, or an enum)",
             InvalidMapKey(Void).message,
         )
     }

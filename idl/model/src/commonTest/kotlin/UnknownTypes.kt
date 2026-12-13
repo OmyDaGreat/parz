@@ -21,7 +21,7 @@ class UnknownTypes {
     fun inRecordField() {
         val issues = issues(Decl.Record("A", listOf(Field("x", nope))))
         assertEquals(listOf(issue(0, UnknownType("Nope"), DeclLocation(field = 0, type = path()))), issues)
-        assertEquals("Unknown type: Nope", issues.single().kind.message)
+        assertEquals("unknown type `Nope`", issues.single().kind.message)
     }
 
     @Test

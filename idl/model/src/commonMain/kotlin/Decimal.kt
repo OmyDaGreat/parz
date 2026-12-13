@@ -9,6 +9,9 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
  * Decimal arithmetic: rescaling and rounding values, and coercing them into a decimal type's range.
  */
 
+/**
+ * Convert a decimal to a string, optionally rescaling it to [scale] first.
+ */
 fun Value.Decimal.text(scale: Int = this.scale): String {
     var unscaled = unscaled
     if (scale != this.scale) unscaled = rescale(scale, PROHIBITED).unscaled

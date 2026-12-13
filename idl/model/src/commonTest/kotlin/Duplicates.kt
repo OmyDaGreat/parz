@@ -18,7 +18,7 @@ class Duplicates {
     fun duplicateDecl() {
         val issues = issues(Decl.Record("A", listOf(flag)), Decl.Alias("A", Bool))
         assertEquals(listOf(issue(1, DuplicateDecl("A"))), issues)
-        assertEquals("Duplicate declaration: A", issues.single().kind.message)
+        assertEquals("duplicate declaration `A`", issues.single().kind.message)
     }
 
     @Test
@@ -40,7 +40,7 @@ class Duplicates {
     fun duplicateRecordField() {
         val issues = issues(Decl.Record("A", listOf(Field("myField", Bool), Field("my_field", Str()))))
         assertEquals(listOf(issue(0, DuplicateFieldName("my_field"), DeclLocation(field = 1))), issues)
-        assertEquals("Duplicate field name: my_field", issues.single().kind.message)
+        assertEquals("duplicate field name `my_field`", issues.single().kind.message)
     }
 
     @Test
@@ -58,14 +58,14 @@ class Duplicates {
     fun duplicateMemberName() {
         val issues = issues(Decl.Variant("V", listOf(Member("pending", 0), Member("Pending", 1))))
         assertEquals(listOf(issue(0, DuplicateMemberName("Pending"), DeclLocation(member = 1))), issues)
-        assertEquals("Duplicate member name: Pending", issues.single().kind.message)
+        assertEquals("duplicate member name `Pending`", issues.single().kind.message)
     }
 
     @Test
     fun duplicateMemberTag() {
         val issues = issues(Decl.Variant("V", listOf(Member("a", 3), Member("b", 3))))
         assertEquals(listOf(issue(0, DuplicateMemberTag(3), DeclLocation(member = 1, tag = true))), issues)
-        assertEquals("Duplicate member tag: 3", issues.single().kind.message)
+        assertEquals("duplicate member tag `3`", issues.single().kind.message)
     }
 
     @Test

@@ -16,11 +16,12 @@ import xyz.malefic.parz.idl.model.Reason.TooLong
 import xyz.malefic.parz.idl.model.Reason.TooShort
 import xyz.malefic.parz.idl.model.Reason.UnknownMember
 import xyz.malefic.parz.idl.model.Reason.WrongKind
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Bounds
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import kotlin.text.unicode.codePointCount
 
-/** A mismatch between a type and a value. */
+/**
+ * A mismatch between a type and a value.
+ */
 typealias Mismatch = Located<List<Segment>, Reason>
 
 /**
@@ -69,6 +70,30 @@ sealed interface Segment {
 }
 
 /**
+ * This path as it reads in a message: `.field` (no dot at the start), `::member`, `[index]`, `[key]` for the value under a map
+ * key, `{key}` for the key itself, and `?` for an option's inner value. The empty path is `root`.
+ */
+val List<Segment>.pretty: String get() =
+    if (isEmpty()) {
+        "root"
+    } else {
+        buildString {
+            for (segment in this@pretty) {
+                append(
+                    when (segment) {
+                        is Segment.Field -> if (isEmpty()) segment.name else ".${segment.name}"
+                        is Segment.Member -> if (isEmpty()) segment.name else "::${segment.name}"
+                        is Segment.Index -> "[${segment.i}]"
+                        is Segment.Entry -> "[${segment.key.pretty}]"
+                        is Segment.Key -> "{${segment.key.pretty}}"
+                        Segment.Inner -> "?"
+                    },
+                )
+            }
+        }
+    }
+
+/**
  * A reason for a mismatch.
  */
 sealed interface Reason {
@@ -80,32 +105,36 @@ sealed interface Reason {
     data class WrongKind(
         val expected: String,
         val actual: String,
-        override val message: String = "Wrong kind: expected $expected, actual $actual",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "expected `$expected`, found `$actual`"
+    }
 
     /**
      * The value has a member not reflected in the type.
      */
     data class UnknownMember(
         val name: String,
-        override val message: String = "Unknown member: $name",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "unknown member `$name`"
+    }
 
     /**
      * The value is missing a field from the type.
      */
     data class MissingField(
         val name: String,
-        override val message: String = "Missing field: $name",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "missing field `$name`"
+    }
 
     /**
      * The value has a field not reflected in the type.
      */
     data class ExtraField(
         val name: String,
-        override val message: String = "Extra field: $name",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "unknown field `$name`"
+    }
 
     /**
      * The id is at or past the end of its target's table, which has [size] entries.
@@ -114,34 +143,39 @@ sealed interface Reason {
         val target: String,
         val id: Value.Id,
         val size: Int,
-        override val message: String = "Dangling id: $id is at or past the end of the table for $target, which has $size entries",
-    ) : Reason
+    ) : Reason {
+        override val message get() =
+            "id `${id.index}` is past the end of `table<$target>`, which has $size ${if (size == 1) "entry" else "entries"}"
+    }
 
     /**
      * There's an id for [target] but no `table<target>` under the root value.
      */
     data class MissingTable(
         val target: String,
-        override val message: String = "Missing table: no table found for $target",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "no `table<$target>` under the root value"
+    }
 
     /**
      * The id value is negative and should be non-negative.
      */
     data class NegativeId(
         val value: Int,
-        override val message: String = "Negative id: $value is negative and should be non-negative",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "id `$value` must be non-negative"
+    }
 
     /**
      * The value is out of the range of the type.
      */
     data class OutOfRange(
-        val value: BigInteger,
-        val min: BigInteger,
-        val max: BigInteger,
-        override val message: String = "Out of range: $value is not between $min and $max",
-    ) : Reason
+        val value: Value.Decimal,
+        val min: Value.Decimal,
+        val max: Value.Decimal,
+    ) : Reason {
+        override val message get() = "`${value.text()}` is out of range `${min.text()}..${max.text()}`"
+    }
 
     /**
      * The value is longer than the maximum length of the type.
@@ -149,8 +183,9 @@ sealed interface Reason {
     data class TooLong(
         val maxLen: Long,
         val actual: Long,
-        override val message: String = "Too long: $actual is longer than $maxLen",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "too long: length $actual, at most $maxLen"
+    }
 
     /**
      * The value is shorter than the minimum length of the type.
@@ -158,8 +193,9 @@ sealed interface Reason {
     data class TooShort(
         val minLen: Long,
         val actual: Long,
-        override val message: String = "Too short: $actual is shorter than $minLen",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "too short: length $actual, at least $minLen"
+    }
 
     /**
      * The value does not have the expected length from the type.
@@ -167,8 +203,9 @@ sealed interface Reason {
     data class InexactLength(
         val exactLen: Long,
         val actual: Long,
-        override val message: String = "Inexact length: $actual does not match expected length of $exactLen",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "expected length $exactLen, found $actual"
+    }
 
     /**
      * The value has a different scale than the type.
@@ -176,8 +213,9 @@ sealed interface Reason {
     data class InexactScale(
         val expected: Int,
         val actual: Int,
-        override val message: String = "Inexact scale: $actual does not match expected scale of $expected",
-    ) : Reason
+    ) : Reason {
+        override val message get() = "expected at most $expected decimal places, found $actual"
+    }
 }
 
 /**
@@ -262,10 +300,8 @@ fun Type.checkInto(
                 if (!dec.isExactAt(scale)) mismatch(path, InexactScale(scale, dec.scale))
                 val common = maxOf(scale, dec.scale)
                 val factor = BigInteger.TEN.pow(common - scale)
-                val value = dec.rescale(common, PROHIBITED).unscaled
-                val (min, max) = Bounds(min * factor, max * factor)
-                if (value !in min..max) {
-                    mismatch(path, OutOfRange(value, min, max))
+                if (dec.rescale(common, PROHIBITED).unscaled !in min * factor..max * factor) {
+                    mismatch(path, OutOfRange(dec, Value.Decimal(min, scale), Value.Decimal(max, scale)))
                 }
             }
         }

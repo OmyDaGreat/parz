@@ -131,6 +131,10 @@ class IdsCodec {
             diagnostics.map { it.kind },
         )
         assertEquals(
+            "bad reference at `paras[0].body[0]::goTo.target`: id `3` is past the end of `table<Para>`, which has 1 entry",
+            diagnostics.single().kind.message,
+        )
+        assertEquals(
             "IDL223",
             diagnostics
                 .single()

@@ -194,7 +194,7 @@ class Scopes {
     fun tableInASeqFieldIsMisplaced() {
         val issues = issues(p, Decl.Record("A", listOf(Field("t", Seq(tableOfP)))))
         assertEquals(listOf(issue(1, MisplacedTable(tableOfP), DeclLocation(field = 0, type = path(Step.Inner)))), issues)
-        assertEquals("Table<…> must be used as a field type, not nested in another type: table<P>", issues.single().kind.message)
+        assertEquals("`table<P>` must be a field's whole type, not nested in another type", issues.single().kind.message)
     }
 
     @Test
@@ -266,7 +266,7 @@ class Scopes {
     fun twoTableFieldsForOneTarget() {
         val issues = issues(p, Decl.Record("A", listOf(Field("a", tableOfP), Field("b", tableOfP))))
         assertEquals(listOf(issue(1, DuplicateTable("P"), DeclLocation(field = 1))), issues)
-        assertEquals("Duplicate table<P>", issues.single().kind.message)
+        assertEquals("duplicate `table<P>`", issues.single().kind.message)
     }
 
     @Test

@@ -27,7 +27,7 @@ val directives: Map<String, Directive> =
         },
         Directive("show", "#show <name>", "Show the value of a declaration") { args ->
             val name = args.singleOrNull() ?: return@Directive println("usage: #show <name>")
-            decls[name]?.let { println(it.syntax.pretty) } ?: println("No declaration named $name")
+            decls[name]?.let { println(it.syntax.pretty) } ?: println("no declaration named `$name`")
         },
         Directive("reset", "#reset", "Clear the session") { decls.clear() },
         Directive("debug", "#debug", "Toggle debug output") {
@@ -36,12 +36,12 @@ val directives: Map<String, Directive> =
         },
         Directive("load", "#load <file>", "Run a file as an entry") { args ->
             val path = Path(args.singleOrNull() ?: return@Directive println("usage: #load <file>"))
-            if (path.exists()) run(path.readText()) else println("File not found: $path")
+            if (path.exists()) run(path.readText()) else println("file not found: `$path`")
         },
         Directive("check", "#check <file> [Root]", "Check a value file against the session") { args ->
             val text =
                 Path(args.firstOrNull() ?: return@Directive println("usage: #check <file> [Root]")).let {
-                    if (it.exists()) it.readText() else return@Directive println("File not found: $it")
+                    if (it.exists()) it.readText() else return@Directive println("file not found: `$it`")
                 }
             val schema = Schema(decls.values.map { it.decl })
             val root = args.getOrNull(1)?.let(Type::Ref)
@@ -66,6 +66,6 @@ fun Session.directive(line: String) {
             .removePrefix("#")
             .removeSuffix(";;")
             .split("\\s+".toRegex())
-    val d = directives[words.first()] ?: return println("Unknown directive #${words.first()}. Try #help")
+    val d = directives[words.first()] ?: return println("unknown directive `#${words.first()}`; try `#help`")
     d.action(this, words.drop(1))
 }

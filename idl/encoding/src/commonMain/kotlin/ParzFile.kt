@@ -134,7 +134,7 @@ companion fun ParzFile.read(
 
         fun malformed(span: SourceSpan? = null) =
             fail(
-                CodecErrorKind.Expected("(parz <version> (schema <name> <version>) <Root>)"),
+                CodecErrorKind.Expected("`(parz <version> (schema <name> <version>) <Root>)`"),
                 span ?: sexps.first().span,
             )
 

@@ -87,14 +87,14 @@ class Lexing {
             result.diagnostics
                 .single()
                 .kind.message
-        assertEquals("Unexpected character '😀'", message)
+        assertEquals("unexpected character `😀`", message)
     }
 
     @Test
     fun prettyTokens() {
-        assertEquals("'record'", Token.Word("record", SourceSpan(0, 6)).pretty)
-        assertEquals("12", Token.Number("12", SourceSpan(0, 2)).pretty)
-        assertEquals("'{'", Token.Symbol('{', SourceSpan(0, 1)).pretty)
+        assertEquals("`record`", Token.Word("record", SourceSpan(0, 6)).pretty)
+        assertEquals("`12`", Token.Number("12", SourceSpan(0, 2)).pretty)
+        assertEquals("`{`", Token.Symbol('{', SourceSpan(0, 1)).pretty)
         assertEquals("end of input", Token.EOF(0).pretty)
     }
 }

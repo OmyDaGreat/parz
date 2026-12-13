@@ -59,14 +59,14 @@ fun decode(
 ): Value? =
     when (type) {
         Type.Primitive.Void -> {
-            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Void else sexp.fail(CodecErrorKind.Expected("()"))
+            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Void else sexp.fail(CodecErrorKind.Expected("`()`"))
         }
 
         Type.Primitive.Bool -> {
             when ((sexp as? Sexp.Atom)?.text) {
                 "true" -> Value.Bool(true)
                 "false" -> Value.Bool(false)
-                else -> sexp.fail(CodecErrorKind.Expected("true or false"))
+                else -> sexp.fail(CodecErrorKind.Expected("`true` or `false`"))
             }
         }
 
@@ -83,10 +83,10 @@ fun decode(
 
         is Type.Primitive.Bytes -> {
             if (sexp !is Sexp.Atom || !sexp.text.startsWith("#x")) {
-                sexp.fail(CodecErrorKind.Expected("bytes like #xc1c2"))
+                sexp.fail(CodecErrorKind.Expected("bytes like `#xc1c2`"))
             } else {
                 val hex =
-                    sexp.text.substring(2).takeIf { HEX.matches(it) } ?: return sexp.fail(CodecErrorKind.Expected("bytes like #xc1c2"))
+                    sexp.text.substring(2).takeIf { HEX.matches(it) } ?: return sexp.fail(CodecErrorKind.Expected("bytes like `#xc1c2`"))
                 fits(Value.Bytes(hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()), type, sexp)
             }
         }
@@ -104,7 +104,7 @@ fun decode(
             when {
                 sexp is Sexp.Atom && sexp.text == "none" -> Value.None
                 sexp.isForm("some") && (sexp as Sexp.List).items.size == 2 -> decode(sexp.items[1], type.inner, schema)?.let(Value::Some)
-                else -> sexp.fail(CodecErrorKind.Expected("none or (some ...)"))
+                else -> sexp.fail(CodecErrorKind.Expected("`none` or `(some ...)`"))
             }
         }
 
@@ -122,12 +122,12 @@ fun decode(
                 var failed = false
                 for (pair in sexp.items) {
                     if (pair !is Sexp.List) {
-                        pair.fail(CodecErrorKind.Expected("(key value)"))
+                        pair.fail(CodecErrorKind.Expected("`(key value)`"))
                         failed = true
                         continue
                     }
                     if (pair.items.size != 2) {
-                        pair.fail(CodecErrorKind.Expected("(key value)"))
+                        pair.fail(CodecErrorKind.Expected("`(key value)`"))
                         failed = true
                         continue
                     }
@@ -198,7 +198,7 @@ private fun decodeVariant(
             is Sexp.Atom -> sexp
             is Sexp.List -> sexp.items.firstOrNull() as? Sexp.Atom
             is Sexp.Str -> null
-        } ?: return sexp.fail(CodecErrorKind.Expected("a member of ${decl.name}"))
+        } ?: return sexp.fail(CodecErrorKind.Expected("a member of `${decl.name}`"))
     (val name, val payload) = decl.members.find { it.name == head.text } ?: return head.fail(CodecErrorKind.UnknownMember(head.text))
     return when {
         payload.isEmpty() && sexp is Sexp.Atom -> {
@@ -212,11 +212,11 @@ private fun decodeVariant(
         }
 
         payload.isEmpty() -> {
-            sexp.fail(CodecErrorKind.Expected("'$name' without fields"))
+            sexp.fail(CodecErrorKind.Expected("`$name` without fields"))
         }
 
         else -> {
-            sexp.fail(CodecErrorKind.Expected("($name (field value) ...)"))
+            sexp.fail(CodecErrorKind.Expected("`($name (field value) ...)`"))
         }
     }
 }
@@ -237,7 +237,7 @@ private fun decodeFields(
         val name = entry.fieldName()
         when {
             name == null -> {
-                entry.fail(CodecErrorKind.Expected("(field value)"))
+                entry.fail(CodecErrorKind.Expected("`(field value)`"))
                 failed = true
             }
 

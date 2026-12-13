@@ -7,6 +7,7 @@ import xyz.malefic.parz.core.Severity.ERROR
 import xyz.malefic.parz.idl.model.Mismatch
 import xyz.malefic.parz.idl.model.Reason
 import xyz.malefic.parz.idl.model.Value
+import xyz.malefic.parz.idl.model.pretty
 
 enum class SexpCode(
     override val id: String,
@@ -22,19 +23,19 @@ sealed class SexpErrorKind(
     override val code: SexpCode,
 ) : DiagnosticKind {
     data object UnexpectedClose : SexpErrorKind(SexpCode.UnexpectedClose) {
-        override val message get() = "Unexpected ')'"
+        override val message get() = "unexpected `)`"
     }
 
     data object UnclosedList : SexpErrorKind(SexpCode.UnclosedList) {
-        override val message get() = "Unclosed '('"
+        override val message get() = "unclosed `(`"
     }
 
     data object UnterminatedString : SexpErrorKind(SexpCode.UnterminatedString) {
-        override val message get() = "Unterminated string"
+        override val message get() = "unterminated string"
     }
 
     data object BadEscape : SexpErrorKind(SexpCode.BadEscape) {
-        override val message get() = "Invalid escape sequence"
+        override val message get() = "invalid escape sequence"
     }
 }
 
@@ -64,31 +65,31 @@ sealed class CodecErrorKind(
     data class Expected(
         val what: String,
     ) : CodecErrorKind(CodecCode.Expected) {
-        override val message get() = "Expected $what"
+        override val message get() = "expected $what"
     }
 
     data class UnknownMember(
         val name: String,
     ) : CodecErrorKind(CodecCode.UnknownMember) {
-        override val message get() = "Unknown member '$name'"
+        override val message get() = "unknown member `$name`"
     }
 
     data class MissingField(
         val name: String,
     ) : CodecErrorKind(CodecCode.MissingField) {
-        override val message get() = "Missing field '$name'"
+        override val message get() = "missing field `$name`"
     }
 
     data class UnknownField(
         val name: String,
     ) : CodecErrorKind(CodecCode.UnknownField) {
-        override val message get() = "Unknown field '$name'"
+        override val message get() = "unknown field `$name`"
     }
 
     data class DuplicateField(
         val name: String,
     ) : CodecErrorKind(CodecCode.DuplicateField) {
-        override val message get() = "Duplicate field '$name'"
+        override val message get() = "duplicate field `$name`"
     }
 
     data class DoesNotFit(
@@ -100,48 +101,48 @@ sealed class CodecErrorKind(
     data class ExpectedOneValue(
         val found: Int,
     ) : CodecErrorKind(CodecCode.ExpectedOneValue) {
-        override val message get() = "Expected exactly one value, found $found"
+        override val message get() = "expected exactly one value, found $found"
     }
 
     data object MissingHeader : CodecErrorKind(CodecCode.MissingHeader) {
-        override val message get() = "Missing header"
+        override val message get() = "missing header"
     }
 
     data class UnsupportedVersion(
         val found: String,
     ) : CodecErrorKind(CodecCode.UnsupportedVersion) {
-        override val message get() = "Unsupported format version '$found'"
+        override val message get() = "unsupported format version `$found`"
     }
 
     data class SchemaMismatch(
         val expected: SchemaId,
         val found: String,
     ) : CodecErrorKind(CodecCode.SchemaMismatch) {
-        override val message get() = "Schema mismatch: expected '$expected', found '$found'"
+        override val message get() = "expected schema `$expected`, found `$found`"
     }
 
     data class UnknownRootType(
         val name: String,
     ) : CodecErrorKind(CodecCode.UnknownRootType) {
-        override val message get() = "Unknown root type '$name'"
+        override val message get() = "unknown root type `$name`"
     }
 
     data class WrongRootType(
         val expected: String,
         val found: String,
     ) : CodecErrorKind(CodecCode.WrongRootType) {
-        override val message get() = "Wrong root type: expected '$expected', found '$found'"
+        override val message get() = "expected root type `$expected`, found `$found`"
     }
 
     data class DuplicateKey(
         val key: Value,
     ) : CodecErrorKind(CodecCode.DuplicateKey) {
-        override val message get() = "Duplicate key '$key'"
+        override val message get() = "duplicate key `${key.pretty}`"
     }
 
     data class BadReference(
         val mismatch: Mismatch,
     ) : CodecErrorKind(CodecCode.BadReference) {
-        override val message get() = "Bad reference at ${mismatch.at}: ${mismatch.kind}"
+        override val message get() = "bad reference at `${mismatch.at.pretty}`: ${mismatch.kind.message}"
     }
 }

@@ -19,7 +19,7 @@ class Codes {
     @Test
     fun messages() =
         assertEquals(
-            listOf("Unexpected ')'", "Unclosed '('", "Unterminated string", "Invalid escape sequence"),
+            listOf("unexpected `)`", "unclosed `(`", "unterminated string", "invalid escape sequence"),
             kinds.map { it.message },
         )
 
@@ -30,7 +30,7 @@ class Codes {
             CodecErrorKind.MissingField("f"),
             CodecErrorKind.UnknownField("f"),
             CodecErrorKind.DuplicateField("f"),
-            CodecErrorKind.DoesNotFit(Reason.Fit.TooLong(1, 2)),
+            CodecErrorKind.DoesNotFit(Reason.TooLong(1, 2)),
             CodecErrorKind.ExpectedOneValue(0),
             CodecErrorKind.MissingHeader,
             CodecErrorKind.UnsupportedVersion("2"),
@@ -65,18 +65,18 @@ class Codes {
     fun codecMessages() =
         assertEquals(
             listOf(
-                "Expected a decimal",
-                "Unknown member 'm'",
-                "Missing field 'f'",
-                "Unknown field 'f'",
-                "Duplicate field 'f'",
-                "Too long (2 > 1)",
-                "Expected exactly one value, found 0",
-                "Missing header",
-                "Unsupported format version '2'",
-                "Schema mismatch: expected 'ir 3', found '(schema ir 2)'",
-                "Unknown root type 'Nope'",
-                "Wrong root type: expected 'Program', found 'Line'",
+                "expected a decimal",
+                "unknown member `m`",
+                "missing field `f`",
+                "unknown field `f`",
+                "duplicate field `f`",
+                "too long: length 2, at most 1",
+                "expected exactly one value, found 0",
+                "missing header",
+                "unsupported format version `2`",
+                "expected schema `ir 3`, found `(schema ir 2)`",
+                "unknown root type `Nope`",
+                "expected root type `Program`, found `Line`",
             ),
             codecKinds.map { it.message },
         )

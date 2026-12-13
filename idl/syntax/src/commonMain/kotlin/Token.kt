@@ -18,14 +18,14 @@ sealed interface Token {
         val text: String,
         override val span: SourceSpan,
     ) : Token {
-        override val pretty: String = "'$text'"
+        override val pretty: String = "`$text`"
     }
 
     data class Number(
         val text: String,
         override val span: SourceSpan,
     ) : Token {
-        override val pretty: String = text
+        override val pretty: String = "`$text`"
 
         val bigInt = BigInteger.parseString(text)
     }
@@ -34,7 +34,7 @@ sealed interface Token {
         val char: Char,
         override val span: SourceSpan,
     ) : Token {
-        override val pretty: String = "'$char'"
+        override val pretty: String = "`$char`"
     }
 
     data class EOF(

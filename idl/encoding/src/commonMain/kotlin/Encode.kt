@@ -69,7 +69,7 @@ private fun encodeChecked(
             val order = keyOrder(type.keys, schema)
             val entries = (value as Value.Map).entries.entries.sortedWith(compareBy(order) { it.key })
             entries.zipWithNext().firstOrNull { [a, b] -> order.compare(a.key, b.key) == 0 }?.let { [a, b] ->
-                throw IllegalArgumentException("Duplicate map key: ${a.key} and ${b.key} are the same ${type.keys.kind}")
+                throw IllegalArgumentException("Duplicate map key: ${a.key.pretty} and ${b.key.pretty} are the same ${type.keys.kind}")
             }
             Sexp.List(
                 entries.map { (val key, val value) ->
