@@ -1,6 +1,6 @@
 (executables
  (names miniml tests)
- (libraries str CS51Utils))
+ (public_names miniml -))
 
 (rule (alias runtest) (action (run %{exe:tests.exe})))
 

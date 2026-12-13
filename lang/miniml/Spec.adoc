@@ -10,8 +10,12 @@ link:miniml.idl[`miniml.idl`] describes the abstract syntax in link:../../idl/sy
 
 [source]
 ----
-enum UnOp { negate }
-enum BinOp { plus, minus, times, equals, less_than }
+enum UnOp { negate, not, string_length, int_of_string, string_of_int }
+enum BinOp {
+    plus, minus, times, concat,
+    equals, not_equals, less_than, less_than_equals, greater_than, greater_than_equals,
+    and, or
+}
 type VarId = string
 type Int = decimal(-4611686018427387904..4611686018427387903, 0)
 
@@ -19,6 +23,7 @@ variant Expr {
     var(name: VarId),
     int(value: Int),
     bool(value: bool),
+    string(value: string),
     unop(op: UnOp, arg: Expr),
     binop(op: BinOp, lhs: Expr, rhs: Expr),
     conditional(cond: Expr, then: Expr, else: Expr),
@@ -26,7 +31,8 @@ variant Expr {
     let(name: VarId, def: Expr, body: Expr),
     letrec(name: VarId, def: Expr, body: Expr),
     raise,
-    app(fn: Expr, arg: Expr)
+    app(fn: Expr, arg: Expr),
+    unit
 }
 ----
 
@@ -41,11 +47,11 @@ Each declaration matches a type in link:expr.ml[`expr.ml`]:
 
 |`unop`
 |`UnOp`
-|
+|member names are `abst_string_of_unop` in snake case (`StringLength` becomes `string_length`)
 
 |`binop`
 |`BinOp`
-|member names match `abst_string_of_binop`
+|member names are `abst_string_of_binop` in snake case (`LessThanEquals` becomes `less_than_equals`)
 
 |`varid`
 |`VarId`
@@ -62,14 +68,16 @@ Each declaration matches a type in link:expr.ml[`expr.ml`]:
 
 * OCaml constructors take positional arguments, so each member names its fields (`Binop of binop * expr * expr` becomes `binop(op: BinOp, lhs: Expr, rhs: Expr)`).
 These names are part of the file format.
+* The parser's sugar is expanded before it reaches the schema, so it has no members of its own: `x |> f` is stored as `app`, `~-3` as `int`, and an operator in parentheses, like `(+)`, as `fun`.
 * `Unassigned` is left out.
 Only the evaluators create it, as a placeholder while evaluating `let rec`, and the parser never does, so it never appears in a program.
-* `Expr` is recursive, and can be built without recursion through `var`, `int`, `bool` and `raise`, so the schema is accepted (see link:../../idl/model/Spec.adoc[the model's rules]).
+* `Expr` is recursive, and can be built without recursion through `var`, `int`, `bool`, `string`, `raise` and `unit`, so the schema is accepted (see link:../../idl/model/Spec.adoc[the model's rules]).
 
 === Versioning
 Files use member and field names, not tags, so reordering members doesn't change them.
 Renaming or removing a member or field, or changing a field's type, does.
-Each such change bumps the schema version (`miniml 1` to `miniml 2`), so that readers reject files written for the old schema.
+From parz 1.0.0, each such change bumps the schema version (`miniml 1` to `miniml 2`), so that readers reject files written for the old schema.
+Before 1.0.0 the schema is experimental, and it changes in place as `miniml 1`.
 
 == Program Files
 A program is stored as a parz file whose root is `Expr`, written in link:../../idl/encoding/Spec.adoc[the encoding]:
@@ -80,7 +88,7 @@ A program is stored as a parz file whose root is `Expr`, written in link:../../i
 <Expr value>
 ----
 
-For example, `let f = fun x -> x * 2 in f 21` is:
+For example, `let f = fun x -> "x = " ^ string_of_int (x * 2) in f 21` is:
 
 [source]
 ----
@@ -90,19 +98,30 @@ For example, `let f = fun x -> x * 2 in f 21` is:
   (def
     (fun
       (param "x")
-      (body (binop (op times) (lhs (var (name "x"))) (rhs (int (value 2)))))))
+      (body
+        (binop
+          (op concat)
+          (lhs (string (value "x = ")))
+          (rhs
+            (unop
+              (op string_of_int)
+              (arg
+                (binop
+                  (op times)
+                  (lhs (var (name "x")))
+                  (rhs (int (value 2)))))))))))
   (body (app (fn (var (name "f"))) (arg (int (value 21))))))
 ----
 
 * Members without fields are bare atoms (`times`, `raise`).
 * Members with fields are lists of the member name, then a `(<field> <value>)` list per field.
-* Variable names are strings, so they're quoted (`"x"`).
+* Variable names and string literals are strings, so they're quoted (`"x"`, `"x = "`).
 
 == Golden Files
 A _golden file_ is a checked-in program file that holds a known-correct encoding.
 It is changed only on purpose, and tests compare against it byte for byte.
 
-* Golden files are written in link:../../idl/encoding/Spec.adoc#_canonical_form[canonical form], so that comparing bytes is the same as comparing values.
+* Golden files are written in link:../../idl/encoding/Spec.adoc#canonical_form[canonical form], so that comparing bytes is the same as comparing values.
 * Each golden file must pass a check against `miniml.idl`.
 
 link:golden.parz[`golden.parz`] holds the example program above.

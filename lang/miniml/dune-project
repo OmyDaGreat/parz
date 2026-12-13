@@ -2,3 +2,7 @@
 (using menhir 2.1)
 
 (name miniml)
+
+(package
+ (name miniml)
+ (depends dune menhir))

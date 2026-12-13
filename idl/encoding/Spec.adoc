@@ -257,6 +257,7 @@ Readers must reject a file:
 * whose body isn't exactly one value
 * whose value breaks the reference rules in link:../model/Spec.adoc#references[the model spec]
 
+[#canonical_form]
 === Canonical Form
 Writers write a file in canonical form, so that equal values produce identical files:
 

@@ -4,5 +4,16 @@
   (def
     (fun
       (param "x")
-      (body (binop (op times) (lhs (var (name "x"))) (rhs (int (value 2)))))))
+      (body
+        (binop
+          (op concat)
+          (lhs (string (value "x = ")))
+          (rhs
+            (unop
+              (op string_of_int)
+              (arg
+                (binop
+                  (op times)
+                  (lhs (var (name "x")))
+                  (rhs (int (value 2)))))))))))
   (body (app (fn (var (name "f"))) (arg (int (value 21))))))

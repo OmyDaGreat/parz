@@ -1,8 +1,4 @@
-(* 
-                         CS 51 Final Project
-                      MiniML -- Lexical Analyzer
-
- *)
+(* MiniML -- Lexical Analyzer *)
 
 {
   open Printf ;;
@@ -25,54 +21,60 @@
                        ("true", TRUE);
                        ("false", FALSE);
                        ("fun", FUNCTION);
-                       ("function", FUNCTION)
-                     ]
-                     
-  let sym_table = 
-    create_hashtable 8 [
-                       ("=", EQUALS);
-                       ("<", LESSTHAN);
-                       ("->", ARROW);
-                       (";;", EOF);
-                       ("~-", NEG);
-                       ("+", PLUS);
-                       ("-", MINUS);
-                       ("*", TIMES);
-                       ("(", OPEN);
-                       (")", CLOSE)
+                       ("function", FUNCTION);
+                       ("string_length", STRLEN);
+                       ("int_of_string", INTSTR);
+                       ("string_of_int", STRINT);
                      ]
 }
 
 let digit = ['0'-'9']
 let id = ['a'-'z' '_'] ['a'-'z' '0'-'9' '_' '\'']*
-let sym = ['(' ')'] | (['$' '&' '*' '+' '-' '/' '=' '<' '>' '^'
-                            '.' '~' ';' '!' '?' '%' ':' '#']+)
 
 rule token = parse
   | digit+ as inum
-        { let num = int_of_string inum in
-          INT num
-        }
+         { let num = int_of_string inum in
+           INT num
+         }
   | id as word
-        { try
-            let token = Hashtbl.find keyword_table word in
-            token 
-          with Not_found ->
-            ID word
-        }
-  | sym as symbol
-        { try
-            let token = Hashtbl.find sym_table symbol in
-            token
-          with Not_found ->
-            printf "Ignoring unrecognized token: %s\n" symbol;
-            token lexbuf
-        }
+         { try
+             let token = Hashtbl.find keyword_table word in
+             token
+           with Not_found ->
+             ID word
+         }
+  | "&&" { AND }
+  | "||" { OR }
+  | "!"  { NOT }
+  | "<=" { LESSTHANEQUALS }
+  | ">=" { GREATERTHANEQUALS }
+  | "<>" { NOTEQUALS }
+  | "<"  { LESSTHAN }
+  | ">"  { GREATERTHAN }
+  | "="  { EQUALS }
+  | "|>" { PIPE }
+  | "->" { ARROW }
+  | "~-" { NEG }
+  | "+"  { PLUS }
+  | "-"  { MINUS }
+  | "*"  { TIMES }
+  | "^"  { CONCAT }
+  | ";;" { EOF }
+  | "("  { OPEN }
+  | ")"  { CLOSE }
+  | '"'  { STRING (read_string (Buffer.create 16) lexbuf) }
   | '{' [^ '\n']* '}'   { token lexbuf }    (* skip one-line comments *)
   | [' ' '\t' '\n']     { token lexbuf }    (* skip whitespace *)
-  | _ as c                                  (* warn & skip unrecognized chars *)
-        { printf "Ignoring unrecognized character: %c\n" c;
-          token lexbuf
-        }
-  | eof
-        { raise End_of_file }
+  | _ as c { Printf.sprintf "failing on unrecognized character: %c" c |> failwith }
+  | eof  { raise End_of_file }
+
+and read_string buf =
+  parse
+  | '"'                { Buffer.contents buf }
+  | "\\n"              { Buffer.add_char buf '\n'; read_string buf lexbuf }
+  | "\\t"              { Buffer.add_char buf '\t'; read_string buf lexbuf }
+  | "\\\\"             { Buffer.add_char buf '\\'; read_string buf lexbuf }
+  | "\\\""             { Buffer.add_char buf '"'; read_string buf lexbuf }
+  | "\\" (_ as c)      { Printf.sprintf "illegal escape \\%c" c |> failwith }
+  | [^ '"' '\\']+ as s { Buffer.add_string buf s; read_string buf lexbuf }
+  | eof                { failwith "unterminated string" }

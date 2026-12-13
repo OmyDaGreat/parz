@@ -22,7 +22,6 @@ scopes:
     - docs
     - gradle
     - publish
-    - miniml
   docs:
     - readme
     - spec

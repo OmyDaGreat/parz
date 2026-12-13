@@ -1,7 +1,4 @@
-(* 
-                         CS 51 Final Project
-                        MiniML -- Expressions
-*)
+(* MiniML -- Expressions *)
 
 (* ......................................................................
   Abstract syntax of MiniML expressions 
@@ -10,7 +7,13 @@
 (* Unary operators *)
 type unop =
   | Negate
+  | Not
+  | StringLength
+  | IntOfString
+  | StringOfInt
 ;;
+
+val string_of_unop : unop -> string ;;
 
 (* Binary operators *)
 type binop =
@@ -18,17 +21,27 @@ type binop =
   | Minus
   | Times
   | Equals
+  | NotEquals
   | LessThan
+  | LessThanEquals
+  | GreaterThan
+  | GreaterThanEquals
+  | And
+  | Or
+  | Concat
 ;;
+
+val string_of_binop : binop -> string ;;
 
 (* Variable identifers *)
 type varid = string ;;
-  
+
 (* Expressions *)
 type expr =
   | Var of varid                         (* variables *)
   | Int of int                           (* integers *)
   | Bool of bool                         (* booleans *)
+  | String of string                     (* string *)
   | Unop of unop * expr                  (* unary operators *)
   | Binop of binop * expr * expr         (* binary operators *)
   | Conditional of expr * expr * expr    (* if then else *)
@@ -38,8 +51,15 @@ type expr =
   | Raise                                (* exceptions *)
   | Unassigned                           (* (temporarily) unassigned *)
   | App of expr * expr                   (* function applications *)
+  | Unit                                 (* unit values *)
 ;;
-    
+
+val type_name : expr -> string
+
+val binop_error : binop -> expr -> expr -> string
+
+val unop_error : unop -> expr -> string
+
 (*......................................................................
   Manipulation of variable names (varids) and sets of them
  *)

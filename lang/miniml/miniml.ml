@@ -1,7 +1,4 @@
-(* 
-                         CS 51 Final Project
-                    MiniML -- Read-Eval-Print Loop
- *)
+(* MiniML -- Read-Eval-Print Loop *)
 
 module Ev = Evaluation ;;
 module MP = Miniml_parse ;;
@@ -42,20 +39,14 @@ let repl () =
         (* PRINT the result *)
         printf "==> %s\n" (Ev.Env.value_to_string res)
       with
-      | MP.Error -> printf "xx> parse error\n"
+      | MP.Error -> printf "xx> parse error\n"; Lexing.flush_input lexbuf
       | Ev.Eval_error msg -> printf "xx> evaluation error: %s\n" msg
       | Ev.Eval_exception -> printf "xx> evaluation exception\n"
       | End_of_file -> printf "Goodbye.\n"; exit 0
+      | Failure msg -> printf "xx> lexing error: %s\n" msg; Lexing.flush_input lexbuf
     );
     flush stdout
   done
 ;;
 
-(* Run REPL if called from command line *)
-
-try
-  let _ = Str.search_forward 
-            (Str.regexp "miniml\\.\\(byte\\|native\\|bc\\|exe\\)")
-            (Sys.argv.(0)) 0 in
-  repl ()
-with Not_found -> () ;;
+let () = repl () ;;

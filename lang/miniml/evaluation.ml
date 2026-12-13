@@ -1,7 +1,4 @@
-(* 
-                         CS 51 Final Project
-                         MiniML -- Evaluation
-*)
+(* MiniML -- Evaluation *)
 
 (* This module implements a small untyped ML-like language under
    various operational semantics.
@@ -82,9 +79,9 @@ module Env : ENV =
 
     let rec value_to_string ?(printenvp : bool = true) : value -> string =
       function
-      | Val exp -> exp_to_abstract_string exp
+      | Val exp -> exp_to_concrete_string exp
       | Closure (exp, env) ->
-        let exp_str = exp_to_abstract_string exp in
+        let exp_str = exp_to_concrete_string exp in
         if printenvp && env != empty () then "[" ^ env_to_string env ^ " ⊢ " ^ exp_str ^ "]"
         else exp_str
 
@@ -99,21 +96,15 @@ module Env : ENV =
   Evaluation functions
 
   Each of the evaluation functions below evaluates an expression `exp`
-  in an environment `env` returning a result of type `value`. We've
-  provided an initial implementation for a trivial evaluator, which
-  just converts the expression unchanged to a `value` and returns it,
-  along with "stub code" for three more evaluators: a substitution
-  model evaluator and dynamic and lexical environment model versions.
+  in an environment `env` returning a result of type `value`: a
+  trivial evaluator, which just converts the expression unchanged to a
+  `value`, a substitution model evaluator, and dynamic and lexical
+  environment model versions.
 
   Each evaluator is of type `expr -> Env.env -> Env.value` for
   consistency, though some of the evaluators don't need an
   environment, and some will only return values that are "bare
-  values" (that is, not closures). 
-
-  DO NOT CHANGE THE TYPE SIGNATURES OF THESE FUNCTIONS. Compilation
-  against our unit tests relies on their having these signatures. If
-  you want to implement an extension whose evaluator has a different
-  signature, implement it as `eval_e` below.  *)
+  values" (that is, not closures).  *)
 
 type eval = expr -> Env.env -> Env.value
 
@@ -126,44 +117,82 @@ let eval_t (exp : expr) (_env : Env.env) : Env.value =
   Env.Val exp
 ;;
 
-(* The SUBSTITUTION MODEL evaluator -- to be completed *)
+(* Utilities for the two more substantial evaluators *)
+
+let err str = Eval_error str |> raise
+
+let apply_unop (op : unop) (e : expr) =
+  match op, e with
+  | Negate, Int n -> Int (~-n)
+  | Not, Bool b -> Bool (not b)
+  | StringLength, String s -> Int (String.length s)
+  | IntOfString, String s ->
+    (match int_of_string_opt s with
+    | Some n -> Int n
+    | None -> unop_error op e |> err)
+  | StringOfInt, Int n -> String (string_of_int n)
+  | _ -> unop_error op e |> err
+
+let apply_binop (ev : expr -> expr) (op : binop) (e1 : expr) (e2 : expr) =
+  let cmp a b =
+    match a, b with
+    | Int a, Int b -> compare a b | Bool a, Bool b -> compare a b
+    | String a, String b -> compare a b | Unit, Unit -> 0
+    | _ -> binop_error op a b |> err in
+  let rel a b =
+    function
+    | Equals -> (=) 0
+    | NotEquals -> (<>) 0
+    | LessThan -> (>) 0
+    | LessThanEquals -> (>=) 0
+    | GreaterThan -> (<) 0
+    | GreaterThanEquals -> (<=) 0
+    | _ -> binop_error op a b |> err in
+  let bool side e =
+    match ev e with
+    | Bool b -> b
+    | v -> Printf.sprintf "%s expects a bool on the %s, got %s"
+            (string_of_binop op) side (type_name v) |> err in
+  match op with
+  | And -> Bool (bool "left" e1 && bool "right" e2)
+  | Or -> Bool (bool "left" e1 || bool "right" e2)
+  | _ ->
+    let a = ev e1 in
+    let b = ev e2 in
+    match op, a, b with
+    | Plus, Int a, Int b -> Int (a + b)
+    | Minus, Int a, Int b -> Int (a - b)
+    | Times, Int a, Int b -> Int (a * b)
+    | Concat, String a, String b -> String (a ^ b)
+    | _ -> Bool (cmp a b |> rel a b op)
+;;
+
+(* The SUBSTITUTION MODEL evaluator *)
 
 let eval_s (exp : expr) (_env : Env.env) : Env.value =
   let rec eval (e : expr) : expr =
     match e with
-    | Int _ | Bool _ | Fun _ -> e
-    | Var id -> Eval_error ("unbound variable " ^ id) |> raise
-    | Unop (Negate, e1) ->
-      (match eval e1 with
-      | Int n -> Int (~-n)
-      | _ -> Eval_error "bad argument for unop" |> raise)
-    | Binop (op, e1, e2) ->
-      (match op, eval e1, eval e2 with
-      | Plus, Int a, Int b -> Int (a + b)
-      | Minus, Int a, Int b -> Int (a - b)
-      | Times, Int a, Int b -> Int (a * b)
-      | Equals, Int a, Int b -> Bool (a = b)
-      | Equals, Bool a, Bool b -> Bool (a = b)
-      | LessThan, Int a, Int b -> Bool (a < b)
-      | LessThan, Bool a, Bool b -> Bool (a < b)
-      | _ -> Eval_error "bad argument(s) for binop" |> raise)
-    | Conditional (cond, et, ef) -> 
+    | Int _ | Bool _ | String _ | Fun _ | Unit -> e
+    | Var id -> "unbound variable " ^ id |> err
+    | Unop (op, e) -> apply_unop op (eval e)
+    | Binop (op, e1, e2) -> apply_binop eval op e1 e2
+    | Conditional (cond, et, ef) ->
       eval (
         match eval cond with
         | Bool b -> if b then et else ef
-        | _ -> Eval_error "expected bool value in conditional" |> raise
+        | v -> "if condition must be a bool, got " ^ type_name v |> err
       )
     | Let (id, ev, e) -> subst id (eval ev) e |> eval
     | Letrec (id, ev, e) ->
       let v_ev = eval ev in
       subst id (subst id (Letrec (id, v_ev, Var id)) v_ev) e |> eval
     | Raise -> raise Eval_exception
-    | Unassigned -> Eval_error "unassigned" |> raise
+    | Unassigned -> err "unassigned value"
     | App (ef, ea) ->
       eval (
         match eval ef with
         | Fun (id, e) -> subst id (eval ea) e
-        | _ -> Eval_error "expected function for function application" |> raise
+        | v -> "cannot call " ^ type_name v ^ " as a function" |> err
       )
   in Env.Val (eval exp)
 ;;
@@ -177,9 +206,10 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   let open Env in
   let recur e env = eval_env scope e env in
   let pass e = recur e env in
-  let err str = Eval_error str |> raise in
+  let value e = match pass e with
+    | Val v | Closure (v, _) -> v in
   match exp with
-  | Int _ | Bool _ -> Val exp
+  | Int _ | Bool _ | String _ | Unit -> Val exp
   | Fun _ ->
     (
       match scope with
@@ -189,34 +219,19 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
   | Var id ->
     (
       match lookup env id with
-      | Val Unassigned -> err ("variable " ^ id ^ " used before definition")
+      | Val Unassigned -> "variable " ^ id ^ " used before definition" |> err
       | v -> v
     )
-  | Unop (op, e) ->
-    Val (
-      match op, pass e with
-      | Negate, Val Int n -> Int (~-n)
-      | _ -> err "bad argument for unop"
-    )
-  | Binop (op, e1, e2) ->
-    Val (
-      match op, pass e1, pass e2 with
-      | Plus, Val Int a, Val Int b -> Int (a + b)
-      | Minus, Val Int a, Val Int b -> Int (a - b)
-      | Times, Val Int a, Val Int b -> Int (a * b)
-      | Equals, Val Int a, Val Int b -> Bool (a = b)
-      | Equals, Val Bool a, Val Bool b -> Bool (a = b)
-      | LessThan, Val Int a, Val Int b -> Bool (a < b)
-      | LessThan, Val Bool a, Val Bool b -> Bool (a < b)
-      | _ -> err "bad argument(s) for binop"
-    )
+  | Unop (op, e) -> Val (value e |> apply_unop op)
+  | Binop (op, e1, e2) -> Val (apply_binop value op e1 e2)
   | Conditional (cond, et, ef) ->
     recur (
       match pass cond with
       | Val Bool b -> if b then et else ef
-      | _ -> err "expected bool value in conditional"
+      | Val v -> "if condition must be a bool, got " ^ type_name v |> err
+      | Closure _ -> err "if condition must be a bool, got fun"
     ) env
-  | Let (id, ev, e) -> recur e (pass ev |> ref |> extend env id)
+  | Let (id, ev, e) -> pass ev |> ref |> extend env id |> recur e
   | Letrec (id, ev, e) ->
     (
       match scope with
@@ -236,7 +251,8 @@ let rec eval_env (scope : scope) (exp : expr) (env : Env.env) : Env.value =
         pass ea |> ref |> extend env id |> recur e
       | Lexical, Closure (Fun (id, e), fenv) ->
         pass ea |> ref |> extend fenv id |> recur e
-      | _ -> err "expected function for function application"
+      | _, Val v -> "cannot call " ^ type_name v ^ " as a function" |> err
+      | _, Closure _ -> "cannot call closure as a function" |> err
     )
 
 (* The DYNAMICALLY-SCOPED ENVIRONMENT MODEL evaluator *)
@@ -246,14 +262,6 @@ let eval_d : eval = eval_env Dynamic
 (* The LEXICALLY-SCOPED ENVIRONMENT MODEL evaluator *)
 
 let eval_l : eval = eval_env Lexical
-
-(* The EXTENDED evaluator -- if you want, you can provide your
-   extension as a separate evaluator, or if it is type- and
-   correctness-compatible with one of the above, you can incorporate
-   your extensions within `eval_s`, `eval_d`, or `eval_l`. *)
-
-let eval_e _ =
-  failwith "eval_e not implemented" ;;
 
 (* Connecting the evaluators to the external world. The REPL in
    `miniml.ml` uses a call to the single function `evaluate` defined

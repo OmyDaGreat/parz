@@ -17,17 +17,13 @@ sealed interface Decl {
         override val name: String,
         val fields: List<Field>,
     ) : Decl {
-        init {
-            requireShape(EmptyName.check(name) + EmptyRecord.check(fields))
-        }
+        init { requireShape(EmptyName.check(name) + EmptyRecord.check(fields)) }
 
         data class Field(
             val name: String,
             val type: Type,
         ) {
-            init {
-                requireShape(EmptyName.check(name))
-            }
+            init { requireShape(EmptyName.check(name)) }
         }
     }
 
@@ -51,9 +47,7 @@ sealed interface Decl {
             val tag: Int,
             val payload: List<Field> = emptyList(),
         ) {
-            init {
-                requireShape(EmptyName.check(name) + NegativeTag.check(tag))
-            }
+            init { requireShape(EmptyName.check(name) + NegativeTag.check(tag)) }
         }
     }
 
@@ -61,9 +55,7 @@ sealed interface Decl {
         override val name: String,
         val type: Type,
     ) : Decl {
-        init {
-            requireShape(EmptyName.check(name))
-        }
+        init { requireShape(EmptyName.check(name)) }
     }
 }
 

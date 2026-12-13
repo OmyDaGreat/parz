@@ -8,6 +8,8 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
 import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Severity
+import xyz.malefic.parz.core.Severity.ERROR
+import xyz.malefic.parz.core.Severity.WARNING
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
@@ -16,19 +18,22 @@ enum class SchemaCode(
     override val id: String,
     override val severity: Severity,
 ) : Code {
-    UnknownType("IDL101", Severity.ERROR),
-    DuplicateFieldName("IDL102", Severity.ERROR),
-    DuplicateMemberName("IDL103", Severity.ERROR),
-    DuplicateMemberTag("IDL104", Severity.ERROR),
-    CyclicType("IDL105", Severity.ERROR),
-    DuplicateDecl("IDL106", Severity.ERROR),
-    InvalidMapKey("IDL107", Severity.ERROR),
-    MissingTable("IDL108", Severity.WARNING),
-    InvalidTarget("IDL109", Severity.ERROR),
-    MisplacedTable("IDL110", Severity.ERROR),
-    DuplicateTable("IDL111", Severity.ERROR),
+    UnknownType("IDL101", ERROR),
+    DuplicateFieldName("IDL102", ERROR),
+    DuplicateMemberName("IDL103", ERROR),
+    DuplicateMemberTag("IDL104", ERROR),
+    CyclicType("IDL105", ERROR),
+    DuplicateDecl("IDL106", ERROR),
+    InvalidMapKey("IDL107", ERROR),
+    MissingTable("IDL108", WARNING),
+    InvalidTarget("IDL109", ERROR),
+    MisplacedTable("IDL110", ERROR),
+    DuplicateTable("IDL111", ERROR),
 }
 
+/**
+ * Diagnostics relevant to the parsing and processing of the schema.
+ */
 sealed class SchemaIssueKind(
     override val code: SchemaCode,
 ) : DiagnosticKind {
@@ -129,17 +134,20 @@ enum class ShapeCode(
     override val id: String,
     override val severity: Severity,
 ) : Code {
-    EmptyRecord("IDL120", Severity.ERROR),
-    EmptyVariant("IDL121", Severity.ERROR),
-    EmptyName("IDL122", Severity.ERROR),
-    NegativeTag("IDL123", Severity.ERROR),
-    EmptyRange("IDL124", Severity.ERROR),
-    NonPositiveLength("IDL125", Severity.ERROR),
-    EnumPayload("IDL126", Severity.ERROR),
-    NegativeLength("IDL127", Severity.ERROR),
+    EmptyRecord("IDL120", ERROR),
+    EmptyVariant("IDL121", ERROR),
+    EmptyName("IDL122", ERROR),
+    NegativeTag("IDL123", ERROR),
+    EmptyRange("IDL124", ERROR),
+    NonPositiveLength("IDL125", ERROR),
+    EnumPayload("IDL126", ERROR),
+    NegativeLength("IDL127", ERROR),
     VariantNoPayloads("IDL128", Severity.INFO), // TODO: Add ShapeErrorKind for this
 }
 
+/**
+ * Diagnostics relevant to the shapes of types and declarations.
+ */
 sealed class ShapeErrorKind(
     override val code: ShapeCode,
 ) : DiagnosticKind {
@@ -229,6 +237,9 @@ sealed class ShapeErrorKind(
 context(sink: Sink<AnyDiagnostic>)
 fun List<ShapeErrorKind>.reportAt(span: SourceSpan?) = isEmpty().also { forEach { sink.report(Diagnostic(span, it)) } }
 
+/**
+ * Requires that the list of shape errors is empty, throwing an exception with a message if not.
+ */
 fun requireShape(errors: List<ShapeErrorKind>) =
     require(errors.isEmpty()) {
         "Shape validation failed: ${errors.joinToString { it.message }}"
