@@ -400,9 +400,12 @@ private fun checkFields(
 }
 
 /**
- * Check that every `id<T>` inside [value] points at an enclosing `table<T>`:
- * - Every id needs a table for its target ([MissingTable])
- * - Every id must be less than its table's size ([DanglingId])
+ * Check that every `id<T>` inside [value] indexes the nearest enclosing `table<T>`:
+ * - An id's table is the closest one owned on the way from the root down to it ([owned]); an inner table hides an outer one
+ *   for the same target, and tables in sibling subtrees are out of scope
+ * - When [root] is itself a `table<T>` (directly or through an alias), it is in scope everywhere below it
+ * - Every id needs a table in scope for its target ([MissingTable])
+ * - Every id must be less than that table's size ([DanglingId])
  *
  * [value] must already conform to [root] (see [check]); ids are walked everywhere, including inside table entries and map keys.
  */
@@ -425,7 +428,11 @@ fun checkReferences(
 }.diagnostics
 
 /**
- * Return a list of (name, size) pairs for every `table<T>` in the schema, where `name` is the name of the target type and `size` is the number of entries in the table.
+ * The tables owned by one record, or one variant member's payload: a `(T, size)` pair for each of the [declared] fields whose
+ * type is `table<T>`, directly or through an alias, where `size` is the number of entries in that field's value in [values].
+ *
+ * Only a field can own a table (IDL110 rejects tables anywhere else), and the schema checker allows one per target (IDL111), so
+ * the pairs have distinct targets.
  */
 private fun owned(
     declared: List<Decl.Record.Field>,

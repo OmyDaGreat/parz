@@ -34,7 +34,7 @@ private fun encodeChecked(
 ): Sexp =
     when (type) {
         is Type.Primitive.Void -> {
-            Sexp.List(emptyList())
+            Sexp.List()
         }
 
         is Type.Primitive.Bool -> {
@@ -119,10 +119,10 @@ private fun fields(
     declared: List<Decl.Record.Field>,
     values: Value.Fields,
     schema: Schema,
-) = declared.map { (val name, val type) -> Sexp.List(listOf(Sexp.Atom(name), encodeChecked(values.getValue(name), type, schema))) }
+) = declared.map { (val name, val type) -> Sexp.List(Sexp.Atom(name), encodeChecked(values.getValue(name), type, schema)) }
 
 private fun option(
     value: Value,
     innerType: Type,
     schema: Schema,
-): Sexp = if (value is Value.Some) Sexp.List(listOf(Sexp.Atom("some"), encodeChecked(value.v, innerType, schema))) else Sexp.Atom("none")
+): Sexp = if (value is Value.Some) Sexp.List(Sexp.Atom("some"), encodeChecked(value.v, innerType, schema)) else Sexp.Atom("none")

@@ -29,7 +29,9 @@ sealed interface Sexp {
     data class List(
         val items: kotlin.collections.List<Sexp>,
         override val span: SourceSpan? = null,
-    ) : Sexp
+    ) : Sexp {
+        constructor(vararg items: Sexp) : this(items.toList())
+    }
 }
 
 fun Sexp.print(): String = buildString { write(this@print) }

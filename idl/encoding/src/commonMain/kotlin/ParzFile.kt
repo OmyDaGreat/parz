@@ -44,7 +44,7 @@ data class SchemaId(
         require(version >= 0) { "Invalid schema version: '$version'" }
     }
 
-    fun toSexp() = Sexp.List(listOf(Sexp.Atom("schema"), Sexp.Atom(name), Sexp.Atom("$version")))
+    fun toSexp() = Sexp.List(Sexp.Atom("schema"), Sexp.Atom(name), Sexp.Atom("$version"))
 
     override fun toString() = "$name $version"
 }
@@ -67,7 +67,7 @@ companion fun ParzFile.encode(
 private fun header(
     id: SchemaId,
     root: Type.Ref,
-) = Sexp.List(listOf(Sexp.Atom("parz"), Sexp.Atom("$FORMAT_VERSION"), id.toSexp(), Sexp.Atom(root.name)))
+) = Sexp.List(Sexp.Atom("parz"), Sexp.Atom("$FORMAT_VERSION"), id.toSexp(), Sexp.Atom(root.name))
 
 /**
  * Strictly decodes a given file (string w/ header and body) into a value. Either returns a value or diagnostics.
@@ -107,10 +107,12 @@ companion fun ParzFile.decodeLenient(
         if (value.body.size != 1) {
             return@collecting reportNull(CodecErrorKind.ExpectedOneValue(value.body.size), null)
         }
-        decode(value.body.single(), value.root, schema)
+        val body = value.body.single()
+        decode(body, value.root, schema)
             ?.also { decoded ->
-                val bad = checkReferences(decoded, value.root, schema)
-                bad.forEach { reportNull(CodecErrorKind.BadReference(it)) }
+                checkReferences(decoded, value.root, schema).forEach {
+                    reportNull(CodecErrorKind.BadReference(it), body.at(it.at, decoded) ?: value.rootSpan)
+                }
             }?.let { DecodedFile(value.id, value.root, it) }
     }
 

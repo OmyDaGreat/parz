@@ -134,6 +134,7 @@ class IdsCodec {
             "bad reference at `paras[0].body[0]::goTo.target`: id `3` is past the end of `table<Para>`, which has 1 entry",
             diagnostics.single().kind.message,
         )
+        assertEquals(text.span("3"), diagnostics.single().at)
         assertEquals(
             "IDL223",
             diagnostics
@@ -145,7 +146,9 @@ class IdsCodec {
     @Test
     fun decodeFileReportsEveryBadReference() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras (((body ((goTo (target 3))))))) (entry 9))\n"
-        assertEquals(listOf("IDL223", "IDL223"), codes(ParzFile.decode(text, schema, schemaId).diagnostics))
+        val diagnostics = ParzFile.decode(text, schema, schemaId).diagnostics
+        assertEquals(listOf("IDL223", "IDL223"), codes(diagnostics))
+        assertEquals(listOf(text.span("3"), text.span("9")), diagnostics.map { it.at })
     }
 
     @Test

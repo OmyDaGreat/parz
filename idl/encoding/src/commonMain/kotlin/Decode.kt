@@ -6,11 +6,13 @@ import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.Checked
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
+import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.core.sink
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Resolved
 import xyz.malefic.parz.idl.model.Schema
+import xyz.malefic.parz.idl.model.Segment
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Value
@@ -294,3 +296,69 @@ private fun <T : Any> all(items: List<T?>): List<T>? = if (null in items) null e
 @IgnorableReturnValue
 context(sink: Sink<Diagnostic<CodecErrorKind>>)
 private fun Sexp.fail(kind: CodecErrorKind): Value? = null.also { sink.report(Diagnostic(span, kind)) }
+
+/**
+ * The span of the part of this S-expression at [path], or of the deepest part the path reaches. [value] is what this was decoded
+ * into: map entries are found by their position among its keys, since a key can be written in more than one way.
+ */
+fun Sexp.at(
+    path: List<Segment>,
+    value: Value,
+): SourceSpan? {
+    var sexp = this
+    var decoded = value
+    for (segment in path) {
+        val [next, nextValue] = sexp.child(segment, decoded) ?: break
+        sexp = next
+        decoded = nextValue
+    }
+    return sexp.span
+}
+
+private fun Sexp.child(
+    segment: Segment,
+    value: Value,
+): Pair<Sexp, Value>? {
+    val items = (this as? Sexp.List)?.items ?: return null
+    return when (segment) {
+        is Segment.Field -> {
+            val fields = (value as? Value.Record)?.fields ?: (value as? Value.Variant)?.payload ?: return null
+            val pair = items.firstOrNull { it.fieldName()?.text == segment.name } as? Sexp.List ?: return null
+            pair.items[1] to (fields[segment.name] ?: return null)
+        }
+
+        // A member's fields are written in the same form as its name, so the fields that follow are found from here.
+        is Segment.Member -> {
+            this to value
+        }
+
+        is Segment.Index -> {
+            items.getOrNull(segment.i)?.let { it to ((value as? Value.Seq)?.items?.getOrNull(segment.i) ?: return null) }
+        }
+
+        is Segment.Key -> {
+            entry(items, value, segment.key)?.let { [pair] -> pair.items[0] to segment.key }
+        }
+
+        is Segment.Entry -> {
+            entry(items, value, segment.key)?.let { [pair, entryValue] -> pair.items[1] to entryValue }
+        }
+
+        Segment.Inner -> {
+            if (isForm("some")) items[1] to ((value as? Value.Some)?.v ?: return null) else null
+        }
+    }
+}
+
+/**
+ * The `(key value)` pair for [key] among a map's [items], with the value stored under it.
+ */
+private fun entry(
+    items: List<Sexp>,
+    value: Value,
+    key: Value,
+): Pair<Sexp.List, Value>? {
+    val entries = (value as? Value.Map)?.entries ?: return null
+    val pair = items.getOrNull(entries.keys.indexOf(key)) as? Sexp.List ?: return null
+    return pair to (entries[key] ?: return null)
+}
