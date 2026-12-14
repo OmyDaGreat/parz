@@ -9,12 +9,9 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Overflow
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedOption
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InlineDecl
@@ -51,16 +48,9 @@ class Types {
     fun decimalZeroPrecision() = assertEquals(Decimal(int(0), int(0), 0), typeOf("decimal(0, 0)").toType())
 
     @Test
-    fun decimalPoliciesIgnoreCase() =
-        assertEquals(
-            Decimal(int(-99), int(99), 0, Rounding.ROUND_HALF_TO_EVEN, Overflow.SATURATE),
-            typeOf("decimal(2, 0, round_half_to_even, Saturate)").toType(),
-        )
-
-    @Test
     fun decimalRange() {
         assertEquals(Decimal(int(-5), int(10), 1), typeOf("decimal(-5..10, 1)").toType())
-        assertEquals(Decimal(int(-10), int(-5), 0, Rounding.FLOOR), typeOf("decimal(-10..-5, 0, floor)").toType())
+        assertEquals(Decimal(int(-10), int(-5), 0), typeOf("decimal(-10..-5, 0)").toType())
         assertEquals(Decimal(int(3), int(3), 0), typeOf("decimal(3..3, 0)").toType())
     }
 
@@ -129,20 +119,12 @@ class Types {
     }
 
     @Test
-    fun unknownRounding() {
-        val source = "type T = decimal(9, 2, banana)"
+    fun decimalOptionsAreRejected() {
+        val source = "type T = decimal(9, 2, floor)"
         (val kind, val span = at) = error(source)
-        assertEquals(
-            ExpectedOption(Rounding.entries.map { it.name } + Overflow.entries.map { it.name }, "banana"),
-            kind,
-        )
-        assertEquals(source.span("banana"), span)
-    }
-
-    @Test
-    fun unknownOverflow() {
-        val source = "type T = decimal(9, 2, floor, banana)"
-        assertEquals(ExpectedOption(Overflow.entries.map { it.name }, "banana"), error(source).kind)
+        assertEquals(ExpectedSymbol(')', Token.Symbol(',', source.span(",", 1))), kind)
+        assertEquals("expected `)`, found `,`", kind.message)
+        assertEquals(source.span(",", 1), span)
     }
 
     @Test

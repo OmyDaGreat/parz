@@ -11,10 +11,10 @@ import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.core.sink
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Resolved
+import xyz.malefic.parz.idl.model.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Segment
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Value
 import xyz.malefic.parz.idl.model.check
 import xyz.malefic.parz.idl.model.isExactAt

@@ -16,7 +16,7 @@ import xyz.malefic.parz.idl.model.Reason.TooLong
 import xyz.malefic.parz.idl.model.Reason.TooShort
 import xyz.malefic.parz.idl.model.Reason.UnknownMember
 import xyz.malefic.parz.idl.model.Reason.WrongKind
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
+import xyz.malefic.parz.idl.model.Rounding.PROHIBITED
 import kotlin.text.unicode.codePointCount
 
 /**
@@ -245,7 +245,7 @@ private inline fun <reified V : Value> expect(
 /**
  * Check a value against a type, resolving any [Type.Ref] through [schema].
  *
- * Decimals are checked strictly (rounding and overflow are ignored).
+ * Decimals are checked strictly: a value is never rounded or clamped, so an inexact or out of range one is a mismatch.
  */
 fun Type.check(
     v: Value,

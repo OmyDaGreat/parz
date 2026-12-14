@@ -5,7 +5,7 @@ What each type and declaration means, and the rules a schema must follow, are co
 
 [source]
 ----
-type Money = decimal(9, 2, round_half_to_even)
+type Money = decimal(9, 2)
 record Payment { number: decimal(18, 0), amount: Money, status: Status }
 enum Status { pending, settled = 5 }
 variant Result { ok(payment: Payment), rejected(reason: string(200)) }
@@ -65,7 +65,7 @@ A schema is a sequence of declarations, separated only by whitespace.
 |`string` (any length) or `string(max)`
 
 |decimal
-|`decimal(precision, scale)`, `decimal(min..max, scale)`, or an <<integer_shorthands,integer shorthand>>, each with optional <<decimal_options,options>>
+|`decimal(precision, scale)`, `decimal(min..max, scale)`, or an <<integer_shorthands,integer shorthand>>
 
 |ref
 |`name`
@@ -87,31 +87,12 @@ A schema is a sequence of declarations, separated only by whitespace.
 * `precision` must be between 0 and 38, and gives the range `-(10^p^ - 1)..10^p^ - 1`; `decimal(9, 2)` holds `-9999999.99` to `9999999.99`
 * `min`, `max`, and `scale` may be negative: `decimal(-5..5, -2)`
 
-[#decimal_options]
-=== Decimal Options
-Options follow the scale, separated by commas: `decimal(9, 2, round_half_to_even, saturate)`.
-
-* At most one rounding mode and one overflow mode, in either order
-* Case-insensitive
-* Rounding defaults to `towards_zero` and overflow to `error`
-
-[cols="1,4"]
-|===
-|kind |options
-
-|rounding
-|`floor`, `ceiling`, `away_from_zero`, `towards_zero`, `round_half_away_from_zero`, `round_half_towards_zero`, `round_half_ceiling`, `round_half_floor`, `round_half_to_even`, `round_half_to_odd`, `prohibited`
-
-|overflow
-|`error`, `truncate_high`, `wrap`, `saturate`
-|===
-
-What each option does is covered in link:../model/Spec.adoc#decimals[the model spec].
+Rounding and overflow aren't part of a decimal type.
+How a number is fitted into a decimal type is covered in link:../model/Spec.adoc#decimal_policy[the model spec].
 
 [#integer_shorthands]
 === Integer Shorthands
 Each shorthand is a decimal with scale 0.
-Options go in parentheses after it: `u8(saturate, ceiling)`.
 
 [cols="2,3"]
 |===

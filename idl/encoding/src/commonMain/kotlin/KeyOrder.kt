@@ -1,9 +1,9 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.idl.model.Resolved
+import xyz.malefic.parz.idl.model.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding.PROHIBITED
 import xyz.malefic.parz.idl.model.Value
 import xyz.malefic.parz.idl.model.rescale
 import kotlin.text.unicode.codePointAt

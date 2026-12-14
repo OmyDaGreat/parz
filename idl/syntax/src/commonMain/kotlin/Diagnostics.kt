@@ -68,6 +68,9 @@ sealed class SyntaxErrorKind(
         override val message get() = "expected an integer, found ${found.pretty}"
     }
 
+    /**
+     * A word that isn't one of a fixed set of [options]. Unused since rounding and overflow left the decimal type but kept for future `@rounding(…)` and `@overflow(…)` annotations.
+     */
     data class ExpectedOption(
         val options: List<String>,
         val found: String,

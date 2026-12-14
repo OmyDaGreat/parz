@@ -8,8 +8,6 @@ import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Overflow
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
@@ -19,7 +17,6 @@ import xyz.malefic.parz.idl.model.strShape
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDeclKeyword
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedOption
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InlineDecl
@@ -118,9 +115,7 @@ internal class Parser(
             }
 
             in Decimal.integerShorthandMap.keys -> {
-                Decimal.integerShorthandMap[text]!!.let { (val min, val max) ->
-                    decimalShorthand(span, min, max)
-                }
+                Decimal.integerShorthandMap[text]!!.let { (val min, val max) -> Primitive(Decimal(min, max, 0), span) }
             }
 
             "option" -> {
@@ -183,11 +178,6 @@ internal class Parser(
         val token = current as? Token.Number ?: fail(ExpectedInt(current), current.span)
         pos++
         return token
-    }
-
-    private inline fun <reified T : Enum<T>> tryEnumWord(): T? {
-        val token = current as? Token.Word ?: return null
-        return enumValues<T>().find { it.name.equals(token.text, ignoreCase = true) }?.also { pos++ }
     }
 
     private fun <T> delimited(
@@ -335,48 +325,8 @@ internal class Parser(
             }
         expect(',')
         val scale = (if (accept('-')) -1 else 1) * int().exactInt()
-        val [rounding, overflow] = if (accept(',')) decimalOptions() else Rounding.TOWARDS_ZERO to Overflow.ERROR
         val endSpan = expect(')').span.end
-        return Primitive(Decimal(min, max, scale, rounding, overflow), SourceSpan(keywordSpan.start, endSpan))
-    }
-
-    private fun decimalShorthand(
-        keywordSpan: SourceSpan,
-        min: BigInteger,
-        max: BigInteger,
-        scale: Int = 0,
-    ): Primitive {
-        var endSpan = keywordSpan.end
-        val [rounding, overflow] =
-            if (accept('(')) decimalOptions().also { endSpan = expect(')').span.end } else Rounding.TOWARDS_ZERO to Overflow.ERROR
-        return Primitive(Decimal(min, max, scale, rounding, overflow), SourceSpan(keywordSpan.start, endSpan))
-    }
-
-    private fun decimalOptions(): Pair<Rounding, Overflow> {
-        var rounding: Rounding? = null
-        var overflow: Overflow? = null
-        do {
-            if (rounding == null) {
-                tryEnumWord<Rounding>()?.let {
-                    rounding = it
-                    continue
-                }
-            }
-            if (overflow == null) {
-                tryEnumWord<Overflow>()?.let {
-                    overflow = it
-                    continue
-                }
-            }
-            val (text, span) = word()
-            val expected =
-                buildList {
-                    if (rounding == null) addAll(Rounding.entries.map { it.name })
-                    if (overflow == null) addAll(Overflow.entries.map { it.name })
-                }
-            fail(ExpectedOption(expected, text), span)
-        } while ((rounding == null || overflow == null) && accept(','))
-        return (rounding ?: Rounding.TOWARDS_ZERO) to (overflow ?: Overflow.ERROR)
+        return Primitive(Decimal(min, max, scale), SourceSpan(keywordSpan.start, endSpan))
     }
 
     private fun Token.Number.exactInt(): Int =

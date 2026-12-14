@@ -35,7 +35,7 @@ class Printing {
 
     @Test fun roundTripString() = assertRoundTrips("type A = string type B = string(10)")
 
-    @Test fun roundTripDecimal() = assertRoundTrips("type A = decimal(9, 2, round_half_to_even, saturate)")
+    @Test fun roundTripDecimal() = assertRoundTrips("type A = decimal(9, 2)")
 
     @Test fun roundTripDecimalRange() = assertRoundTrips("type A = decimal(-5..10, 1)")
 }

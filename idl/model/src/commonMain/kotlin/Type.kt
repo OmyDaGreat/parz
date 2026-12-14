@@ -94,16 +94,16 @@ sealed interface Type {
         }
 
         /**
-         * A decimal type. [min] and [max] are inclusive unscaled big integers, allowing for easier comparison with the unscaled value of a decimal.
+         * A decimal type: the values from [min] to [max] (inclusive, unscaled) at [scale]. [Decimal] types with a [scale] of 0 are
+         * referred to as integers.
          *
-         * [Decimal] types with [scale] of 0 are referred to as Integers.
+         * A type is only a set of values. How a computed number is fitted into one (rounding and overflow) is a [DecimalPolicy] given
+         * to [coerce], not part of the type.
          */
         data class Decimal(
             val min: BigInteger,
             val max: BigInteger,
             val scale: Int,
-            val rounding: Rounding = Rounding.TOWARDS_ZERO,
-            val overflow: Overflow = Overflow.ERROR,
         ) : Primitive {
             /** The inclusive range of an integer shorthand such as `u8` or `i32`. */
             data class Bounds(
@@ -129,108 +129,17 @@ sealed interface Type {
 
             override val kind get() = "decimal"
             override val pretty: String get() {
-                val options =
-                    listOfNotNull(
-                        rounding.takeIf { it != Rounding.TOWARDS_ZERO },
-                        overflow.takeIf { it != Overflow.ERROR },
-                    ).map { it.name.lowercase() }
                 val shorthand = shorthandIntegerMap[Bounds(min, max)].takeIf { scale == 0 }
                 val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max }
-                val trailing = options.joinToString("") { ", $it" }
                 return when {
-                    shorthand != null -> shorthand + if (options.isEmpty()) "" else options.joinToString(", ", "(", ")")
-                    precision != null -> "decimal($precision, $scale$trailing)"
-                    else -> "decimal($min..$max, $scale$trailing)"
+                    shorthand != null -> shorthand
+                    precision != null -> "decimal($precision, $scale)"
+                    else -> "decimal($min..$max, $scale)"
                 }
             }
 
             init {
                 requireShape(decimalShape(min, max))
-            }
-
-            /**
-             * [Decimal]'s rounding modes, inspired by [com.ionspin.kotlin.bignum.decimal.RoundingMode].
-             */
-            enum class Rounding {
-                /**
-                 * Rounds towards negative infinity.
-                 */
-                FLOOR,
-
-                /**
-                 * Rounds towards positive infinity.
-                 */
-                CEILING,
-
-                /**
-                 * Rounds away from zero.
-                 */
-                AWAY_FROM_ZERO,
-
-                /**
-                 * Rounds towards zero (truncation).
-                 */
-                TOWARDS_ZERO,
-
-                /**
-                 * Rounds towards nearest value at the target's scale, using away from zero as tiebreaker.
-                 */
-                ROUND_HALF_AWAY_FROM_ZERO,
-
-                /**
-                 * Rounds towards nearest value at the target's scale, using towards zero as a tiebreaker.
-                 */
-                ROUND_HALF_TOWARDS_ZERO,
-
-                /**
-                 * Rounds towards nearest value at the target's scale, using towards infinity as tiebreaker.
-                 */
-                ROUND_HALF_CEILING,
-
-                /**
-                 * Rounds towards the nearest value at the target's scale, using towards negative infinity as a tiebreaker.
-                 */
-                ROUND_HALF_FLOOR,
-
-                /**
-                 * Rounds towards the nearest value at the target's scale, using towards even as a tiebreaker.
-                 */
-                ROUND_HALF_TO_EVEN,
-
-                /**
-                 * Rounds towards the nearest value at the target's scale, using towards odd as a tiebreaker.
-                 */
-                ROUND_HALF_TO_ODD,
-
-                /**
-                 * Prohibits rounding.
-                 */
-                PROHIBITED,
-            }
-
-            /**
-             * [Decimal]'s overflow modes.
-             */
-            enum class Overflow {
-                /**
-                 * Throws an error on overflow.
-                 */
-                ERROR,
-
-                /**
-                 * Truncates the higher-order digits.
-                 */
-                TRUNCATE_HIGH,
-
-                /**
-                 * Wraps around.
-                 */
-                WRAP,
-
-                /**
-                 * Stops at the max/min value.
-                 */
-                SATURATE,
             }
         }
     }

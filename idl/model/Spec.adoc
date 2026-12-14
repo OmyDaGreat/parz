@@ -29,7 +29,7 @@ How a schema is written as text is covered in link:../syntax/Spec.adoc[the synta
 |a Unicode string at most `maxLen` long, counted in Unicode code points
 
 |decimal
-|`min`, `max`, `scale`, `rounding`, `overflow` (see <<decimals>>)
+|`min`, `max`, `scale` (see <<decimals>>)
 |an exact decimal number `unscaled × 10^-scale^`, with `unscaled` in `min..max`
 
 |option<T>
@@ -62,7 +62,14 @@ For example, `min = -999`, `max = 999`, `scale = 2` holds `-9.99` to `9.99` in s
 
 A value is valid only if it is exact at `scale` and its unscaled value is in `min..max`.
 
-When a number is converted into a decimal type, `rounding` decides how to fit it to `scale` and `overflow` decides what happens if the result is still out of range. Validating or decoding a value never applies either; an inexact or out of range value is rejected.
+A decimal type is only a set of values; it doesn't say how numbers are fitted into it.
+Validating or decoding a value never rounds or clamps: an inexact or out of range value is rejected.
+
+[#decimal_policy]
+==== Conversion policy
+Fitting a computed number into a decimal type takes a _policy_: a rounding mode for when it isn't exact at `scale`, then an overflow mode for when the rounded value is still out of range.
+The policy is not part of the type, so `decimal(9, 2)` is one type whatever policy is used with it.
+A schema or field gives a default policy (as an annotation, not yet specified), and an operation in the IR can give its own; with neither, the defaults below apply.
 
 [cols="2,5"]
 |===
@@ -153,6 +160,8 @@ A map's key type must be one of the following, directly or through aliases:
 === References
 * The target of an `id<T>` or `table<T>` must name a record or variant directly; aliases and unnamed types aren't allowed
 * Every `id<T>` should have a `table<T>` somewhere in the schema. Without one, no value could hold its entries, but this is only a warning (as opposed to an error).
+* Only a field can hold a `table<T>`, as its whole type or through an alias; a table nested in another type (`seq<table<T>>`, `option<table<T>>`, a map key or value) is an error.
+* A record, or a variant member's payload, may hold at most one `table<T>` for each `T`.
 * A `table<T>` is in scope for everything inside the record or member whose field holds it (including its own entries). If the root's type is a table, that table is in scope for its entries.
 * Each `id<T>` points into the innermost `table<T>` in scope, and must be less than that table's size.
 
@@ -161,23 +170,24 @@ A map's key type must be one of the following, directly or through aliases:
 |===
 |code |severity |problem
 
-|IDL101 |error |a type refers to an undeclared name
-|IDL102 |error |two fields' names clash
-|IDL103 |error |two members' names clash
-|IDL104 |error |two members share a tag
-|IDL105 |error |a declaration is cyclic
-|IDL106 |error |two declarations' names clash
-|IDL107 |error |a map key type isn't allowed
-|IDL108 |warning |an `id<T>` has no `table<T>` in the schema
-|IDL109 |error |an id or table target isn't a record or variant
-|IDL110 |error |a `table<T>` is used outside a field or alias
-|IDL111 |error |a record or member holds more than one `table<T>` for the same `T`
-|IDL120 |error |a record has no fields
-|IDL121 |error |a variant has no members
-|IDL122 |error |a name is empty
-|IDL123 |error |a member tag is negative
-|IDL124 |error |a range is empty
-|IDL125 |error |a string length isn't positive
-|IDL126 |error |an enum member has a payload
-|IDL127 |error |a byte length is negative
+|IDL101 |error  |a type refers to an undeclared name
+|IDL102 |error  |two fields' names clash
+|IDL103 |error  |two members' names clash
+|IDL104 |error  |two members share a tag
+|IDL105 |error  |a declaration is cyclic
+|IDL106 |error  |two declarations' names clash
+|IDL107 |error  |a map key type isn't allowed
+|IDL108 |warning|an `id<T>` has no `table<T>` in the schema
+|IDL109 |error  |an id or table target isn't a record or variant
+|IDL110 |error  |a `table<T>` is used outside a field or alias
+|IDL111 |error  |a record or member holds more than one `table<T>` for the same `T`
+|IDL120 |error  |a record has no fields
+|IDL121 |error  |a variant has no members
+|IDL122 |error  |a name is empty
+|IDL123 |error  |a member tag is negative
+|IDL124 |error  |a range is empty
+|IDL125 |error  |a string length isn't positive
+|IDL126 |error  |an enum member has a payload
+|IDL127 |error  |a byte length is negative
+|IDL128 |info   |no member of a variant has a payload, so it could be an `enum`
 |===

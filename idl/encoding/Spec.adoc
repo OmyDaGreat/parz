@@ -8,7 +8,7 @@ The examples use this schema, written in link:../syntax/Spec.adoc[schema syntax]
 
 [source]
 ----
-type Money = decimal(9, 2, round_half_to_even)
+type Money = decimal(9, 2)
 record Payment { number: decimal(18, 0), amount: Money, status: Status }
 enum Status { pending, settled = 5 }
 variant Result { ok(payment: Payment), rejected(reason: string(200)) }

@@ -4,18 +4,12 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Bounds
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Overflow
-import xyz.malefic.parz.idl.model.Type.Primitive.Decimal.Rounding
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedOption
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 
 /**
- * The integer shorthands `u8`…`u64` and `i8`…`i64`: scale-0 decimals with the matching binary range, optionally with
- * rounding and overflow policies, and printed back as the shorthand whenever a decimal matches one exactly.
+ * The integer shorthands `u8`…`u64` and `i8`…`i64`: scale-0 decimals with the matching binary range, printed back as the
+ * shorthand whenever a decimal matches one exactly. They take no options, as rounding and overflow aren't part of a type.
  */
 class Shorthands {
     private fun two(power: Int) = BigInteger(2).pow(power)
@@ -52,65 +46,21 @@ class Shorthands {
     }
 
     @Test
-    fun policiesInEitherOrder() {
-        (val min, val max) = ranges.getValue("i32")
-        assertEquals(Decimal(min, max, 0, Rounding.FLOOR), typeOf("i32(floor)").toType())
-        assertEquals(Decimal(min, max, 0, overflow = Overflow.WRAP), typeOf("i32(wrap)").toType())
-        assertEquals(Decimal(min, max, 0, Rounding.FLOOR, Overflow.WRAP), typeOf("i32(floor, wrap)").toType())
-        assertEquals(Decimal(min, max, 0, Rounding.FLOOR, Overflow.WRAP), typeOf("i32(wrap, floor)").toType())
-        assertEquals(Decimal(min, max, 0, Rounding.FLOOR), typeOf("i32(FLOOR)").toType())
-    }
-
-    @Test
     fun spans() {
-        listOf("u8", "i32(wrap)", "u16(floor, saturate)").forEach { text ->
+        listOf("u8", "i32", "u64").forEach { text ->
             val source = "type T = $text"
             assertEquals(source.span(text), decl<DeclSyntax.Alias>(source).type.span, text)
         }
     }
 
     @Test
+    fun optionsAreRejected() {
+        val source = "type T = i32(wrap)"
+        assertEquals(source.span("("), error(source).at)
+    }
+
+    @Test
     fun keywordsAreCaseSensitive() = assertEquals(Type.Ref("U8"), typeOf("U8").toType())
-
-    @Test
-    fun emptyParens() {
-        val source = "type T = u8()"
-        assertEquals(ExpectedWord(Token.Symbol(')', source.span(")"))), error(source).kind)
-    }
-
-    @Test
-    fun unknownPolicy() {
-        val source = "type T = i32(banana)"
-        (val kind, val span = at) = error(source)
-        assertEquals(ExpectedOption((Rounding.entries + Overflow.entries).map { it.name }, "banana"), kind)
-        assertEquals(source.span("banana"), span)
-    }
-
-    @Test
-    fun repeatedRoundingOffersOnlyOverflow() {
-        val source = "type T = i32(floor, floor)"
-        (val kind, val span = at) = error(source)
-        assertEquals(ExpectedOption(Overflow.entries.map { it.name }, "floor"), kind)
-        assertEquals(source.span("floor", 1), span)
-    }
-
-    @Test
-    fun repeatedOverflowOffersOnlyRounding() {
-        val source = "type T = i32(wrap, wrap)"
-        assertEquals(ExpectedOption(Rounding.entries.map { it.name }, "wrap"), error(source).kind)
-    }
-
-    @Test
-    fun tooManyPolicies() {
-        val source = "type T = i32(floor, wrap, saturate)"
-        assertIs<ExpectedSymbol>(error(source).kind)
-        assertEquals(source.span(",", 1), error(source).at)
-    }
-
-    @Test
-    fun missingComma() {
-        assertIs<ExpectedSymbol>(error("type T = i32(floor wrap)").kind)
-    }
 
     // Printing
 
@@ -123,20 +73,6 @@ class Shorthands {
             (val min, val max) = bounds
             assertEquals(name, typeOf("decimal($min..$max, 0)").pretty)
         }
-
-    @Test
-    fun policiesPrintInParens() {
-        assertEquals("i8(wrap)", typeOf("i8(wrap)").pretty)
-        assertEquals("i32(floor)", typeOf("i32(floor)").pretty)
-        assertEquals("u16(floor, wrap)", typeOf("u16(wrap, floor)").pretty)
-        assertEquals(
-            "i64(round_half_to_even, saturate)",
-            typeOf("decimal(${two(63).negate()}..${two(63).dec()}, 0, round_half_to_even, saturate)").pretty,
-        )
-    }
-
-    @Test
-    fun defaultPoliciesAreDropped() = assertEquals("i8", typeOf("decimal(-128..127, 0, towards_zero, error)").pretty)
 
     @Test
     fun otherScalesKeepTheRange() {
@@ -155,7 +91,6 @@ class Shorthands {
     fun precisionFormStillWins() {
         assertEquals("decimal(9, 2)", typeOf("decimal(9, 2)").pretty)
         assertEquals("decimal(2, 0)", typeOf("decimal(-99..99, 0)").pretty)
-        assertEquals("decimal(9, 2, wrap)", typeOf("decimal(9, 2, wrap)").pretty)
         assertEquals("decimal(-5..5, 0)", typeOf("decimal(-5..5, 0)").pretty)
     }
 
@@ -163,13 +98,13 @@ class Shorthands {
     fun roundTrips() =
         (
             ranges.keys +
-                listOf("i8(wrap)", "i32(floor, wrap)", "u64(saturate)", "decimal(0..255, 1)", "decimal(9, -2)", "decimal(-5..5, 0, floor)")
+                listOf("decimal(0..255, 1)", "decimal(9, -2)", "decimal(-5..5, 0)")
         ).forEach(::assertRoundTrips)
 
     @Test
     fun insideAFullSchema() =
         assertEquals(
-            "record A {\n  small: u8,\n  big: i64(wrap),\n  money: decimal(9, 2),\n}",
-            parsed("record A { small: decimal(0..255, 0), big: i64(wrap), money: decimal(9, 2) }").pretty,
+            "record A {\n  small: u8,\n  big: i64,\n  money: decimal(9, 2),\n}",
+            parsed("record A { small: decimal(0..255, 0), big: i64, money: decimal(9, 2) }").pretty,
         )
 }
