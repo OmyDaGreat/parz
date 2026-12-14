@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -93,3 +94,15 @@ fun Type.assertRejectsOtherKinds(
 ) = assertRejects(*samples.filter { it.kind !in kinds }.toTypedArray(), schema = schema)
 
 fun Declared.assertRejectsOtherKinds(kind: String) = ref.assertRejectsOtherKinds(setOf(kind), schema)
+
+/**
+ * Asserts that [actual] is [expected] written the same way: the same number at the same scale. `==` only compares numbers.
+ */
+fun assertExact(
+    expected: Value.Decimal,
+    actual: Value?,
+    message: String? = null,
+) {
+    assertEquals(expected, actual, message)
+    assertEquals(expected.scale, (actual as Value.Decimal).scale, message)
+}

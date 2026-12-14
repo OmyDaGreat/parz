@@ -62,6 +62,8 @@ For example, `min = -999`, `max = 999`, `scale = 2` holds `-9.99` to `9.99` in s
 
 A value is valid only if it is exact at `scale` and its unscaled value is in `min..max`.
 
+Two decimal values are equal when their numbers are, however they're written: `1.0`, `1.00` and `1` are one value, so they are one map key.
+
 A decimal type is only a set of values; it doesn't say how numbers are fitted into it.
 Validating or decoding a value never rounds or clamps: an inexact or out of range value is rejected.
 

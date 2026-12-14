@@ -22,22 +22,22 @@ class Decoding {
     }
 
     @Test fun decimalsComeBackAtTheTypeScale() {
-        assertEquals(dec(1234, 2), decodeOk("12.34", money))
-        assertEquals(dec(-5, 2), decodeOk("-0.05", money))
-        assertEquals(dec(255), decodeOk("255", count))
+        assertExact(dec(1234, 2), decodeOk("12.34", money))
+        assertExact(dec(-5, 2), decodeOk("-0.05", money))
+        assertExact(dec(255), decodeOk("255", count))
     }
 
     @Test fun fewerDecimalPlacesAreAccepted() {
-        assertEquals(dec(150, 2), decodeOk("1.5", money))
-        assertEquals(dec(700, 2), decodeOk("7", money))
+        assertExact(dec(150, 2), decodeOk("1.5", money))
+        assertExact(dec(700, 2), decodeOk("7", money))
     }
 
-    @Test fun trailingZerosBeyondTheScaleAreExact() = assertEquals(dec(150, 2), decodeOk("1.5000", money))
+    @Test fun trailingZerosBeyondTheScaleAreExact() = assertExact(dec(150, 2), decodeOk("1.5000", money))
 
     @Test fun negativeScale() {
         val tens = decimal(-100, 100, -1)
-        assertEquals(dec(12, -1), decodeOk("120", tens))
-        assertEquals(dec(-12, -1), decodeOk("-120.0", tens))
+        assertExact(dec(12, -1), decodeOk("120", tens))
+        assertExact(dec(-12, -1), decodeOk("-120.0", tens))
     }
 
     @Test fun nonCanonicalDecimalsAreNormalised() {
@@ -75,7 +75,7 @@ class Decoding {
 
     @Test fun memberFieldsInAnyOrder() = assertEquals(failed("card", 3), decodeOk("(failed (code 3) (why \"card\"))", status))
 
-    @Test fun aliases() = assertEquals(dec(-5, 2), decodeOk("-0.05", amount))
+    @Test fun aliases() = assertExact(dec(-5, 2), decodeOk("-0.05", amount))
 
     @Test fun nested() =
         assertEquals(

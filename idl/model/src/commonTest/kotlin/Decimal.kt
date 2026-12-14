@@ -9,6 +9,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 class Decimal {
     @Test fun nonDecimal() = Decimal(ZERO, ZERO, 0).assertRejectsOtherKinds()
@@ -69,7 +70,7 @@ class Decimal {
             )
         expected.forEach { [rounding, outputs] ->
             inputs.zip(outputs).forEach { [input, output] ->
-                assertEquals(dec(output), input.rescale(0, rounding), "$input with $rounding")
+                assertExact(dec(output), input.rescale(0, rounding), "$input with $rounding")
             }
         }
 
@@ -80,11 +81,11 @@ class Decimal {
             Triple(dec(124501, 5), 2, dec(125, 2)),
             Triple(dec(12), -1, dec(1, -1)),
         ).forEach { [input, scale, output] ->
-            assertEquals(output, input.rescale(scale, Rounding.ROUND_HALF_TO_EVEN), "$input to scale $scale")
+            assertExact(output, input.rescale(scale, Rounding.ROUND_HALF_TO_EVEN), "$input to scale $scale")
         }
 
-        assertEquals(dec(1500, 3), dec(15, 1).rescale(3, Rounding.PROHIBITED))
-        assertEquals(dec(1), dec(10, 1).rescale(0, Rounding.PROHIBITED))
+        assertExact(dec(1500, 3), dec(15, 1).rescale(3, Rounding.PROHIBITED))
+        assertExact(dec(1), dec(10, 1).rescale(0, Rounding.PROHIBITED))
         assertFailsWith<ArithmeticException> { dec(11, 1).rescale(0, Rounding.PROHIBITED) }
     }
 
@@ -95,35 +96,62 @@ class Decimal {
         val policy = { overflow: Overflow, rounding: Rounding -> DecimalPolicy(rounding, overflow) }
 
         val erroring = policy(Overflow.ERROR, Rounding.TOWARDS_ZERO)
-        assertEquals(dec(max, 2), pic.coerce(dec(999991, 3), erroring))
+        assertExact(dec(max, 2), pic.coerce(dec(999991, 3), erroring))
         assertFailsWith<ArithmeticException> { pic.coerce(dec(TEN.pow(5), 2), erroring) }
         assertFailsWith<ArithmeticException> { pic.coerce(dec(999995, 3), policy(Overflow.ERROR, Rounding.ROUND_HALF_AWAY_FROM_ZERO)) }
 
         val saturating = policy(Overflow.SATURATE, Rounding.TOWARDS_ZERO)
-        assertEquals(dec(max, 2), pic.coerce(dec(123456, 2), saturating))
-        assertEquals(dec(-max, 2), pic.coerce(dec(-123456, 2), saturating))
-        assertEquals(dec(max, 2), pic.coerce(dec(999995, 3), policy(Overflow.SATURATE, Rounding.ROUND_HALF_AWAY_FROM_ZERO)))
+        assertExact(dec(max, 2), pic.coerce(dec(123456, 2), saturating))
+        assertExact(dec(-max, 2), pic.coerce(dec(-123456, 2), saturating))
+        assertExact(dec(max, 2), pic.coerce(dec(999995, 3), policy(Overflow.SATURATE, Rounding.ROUND_HALF_AWAY_FROM_ZERO)))
         assertFailsWith<ArithmeticException> { pic.coerce(dec(1234, 3), policy(Overflow.SATURATE, Rounding.PROHIBITED)) }
 
         val truncating = policy(Overflow.TRUNCATE_HIGH, Rounding.TOWARDS_ZERO)
-        assertEquals(dec(23456, 2), pic.coerce(dec(123456, 2), truncating))
-        assertEquals(dec(-23456, 2), pic.coerce(dec(-123456, 2), truncating))
+        assertExact(dec(23456, 2), pic.coerce(dec(123456, 2), truncating))
+        assertExact(dec(-23456, 2), pic.coerce(dec(-123456, 2), truncating))
         assertFailsWith<ArithmeticException> { Decimal(ZERO, BigInteger(500), 0).coerce(dec(600), truncating) }
 
         val byte = Decimal(BigInteger(-128), BigInteger(127), 0)
         val wrapping = DecimalPolicy(overflow = Overflow.WRAP)
-        assertEquals(dec(-128), byte.coerce(dec(128), wrapping))
-        assertEquals(dec(127), byte.coerce(dec(-129), wrapping))
-        assertEquals(dec(44), byte.coerce(dec(300), wrapping))
-        assertEquals(dec(5), byte.coerce(dec(5), wrapping))
+        assertExact(dec(-128), byte.coerce(dec(128), wrapping))
+        assertExact(dec(127), byte.coerce(dec(-129), wrapping))
+        assertExact(dec(44), byte.coerce(dec(300), wrapping))
+        assertExact(dec(5), byte.coerce(dec(5), wrapping))
     }
 
     @Test
     fun coerceDefaultsToTowardsZeroThenError() {
         val pic = Decimal(-TEN.pow(3), TEN.pow(3), 2)
         assertEquals(DecimalPolicy(Rounding.TOWARDS_ZERO, Overflow.ERROR), DecimalPolicy())
-        assertEquals(dec(-999, 2), pic.coerce(dec(-9999, 3)))
+        assertExact(dec(-999, 2), pic.coerce(dec(-9999, 3)))
         assertFailsWith<ArithmeticException> { pic.coerce(dec(1001, 2)) }
+    }
+
+    @Test
+    fun equalityIsNumeric() {
+        assertEquals(dec(10, 1), dec(100, 2))
+        assertEquals(dec(1), dec(1000, 3))
+        assertEquals(dec(100), dec(1, -2))
+        assertEquals(dec(-150, 2), dec(-15, 1))
+        assertEquals(dec(0, 5), dec(0, -3))
+        assertNotEquals(dec(15, 1), dec(16, 1))
+        assertNotEquals(dec(1), dec(-1))
+        assertNotEquals(dec(1, 1), dec(1, -1))
+    }
+
+    @Test
+    fun equalDecimalsHashAlike() {
+        listOf(dec(10, 1) to dec(100, 2), dec(100) to dec(1, -2), dec(0, 3) to dec(0, -2), dec(-120, 3) to dec(-12, 2)).forEach { [a, b] ->
+            assertEquals(a.hashCode(), b.hashCode(), "$a and $b")
+        }
+        assertEquals(1, setOf(dec(1), dec(10, 1), dec(100, 2), dec(1, 0)).size)
+    }
+
+    @Test
+    fun aMapHoldsOneKeyPerNumber() {
+        val map = Value.Map(mapOf(dec(10, 1) to Value.Bool(true), dec(100, 2) to Value.Bool(false)))
+        assertEquals(1, map.entries.size)
+        assertEquals(emptyList(), Type.Collection.Map(Decimal(ZERO, TEN.pow(3), 2), Type.Primitive.Bool) check map)
     }
 
     @Test

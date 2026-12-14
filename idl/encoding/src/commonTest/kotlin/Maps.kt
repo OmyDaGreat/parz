@@ -10,7 +10,6 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 /**
  * Map encoding: `((key value) ...)`, with keys in typed canonical order ([keyOrder]).
@@ -113,9 +112,14 @@ class Maps {
         assertEquals(encodedMap(Value.Map(pairs.toMap()), type), encodedMap(Value.Map(pairs.reversed().toMap()), type))
     }
 
-    @Test fun keysEqualAtTheTypeScaleAreDuplicates() {
-        assertFailsWith<IllegalArgumentException> { encode(mapOf(dec(15, 1) to yes, dec(150, 2) to yes), Map(money, Bool), schema) }
+    @Test fun numericallyEqualKeysAreOneKey() {
+        val map = mapOf(dec(15, 1) to yes, dec(150, 2) to yes)
+        assertEquals(1, map.entries.size)
+        assertEquals("((1.50 true))", encodedMap(map, Map(money, Bool)))
     }
+
+    @Test fun numericallyEqualKeysInTheTextAreDuplicates() =
+        assertEquals(listOf("IDL222"), codes(Value.decode("((1.5 true) (1.50 false))", Map(money, Bool), schema).diagnostics))
 
     @Test fun decodingAcceptsAnyOrderAndReencodesCanonically() {
         val type = Map(Type.Ref("Level"), Bool)

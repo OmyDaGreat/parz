@@ -68,12 +68,13 @@ private fun encodeChecked(
         is Type.Collection.Map -> {
             val order = keyOrder(type.keys, schema)
             val entries = (value as Value.Map).entries.entries.sortedWith(compareBy(order) { it.key })
-            entries.zipWithNext().firstOrNull { [a, b] -> order.compare(a.key, b.key) == 0 }?.let { [a, b] ->
-                throw IllegalArgumentException("Duplicate map key: ${a.key.pretty} and ${b.key.pretty} are the same ${type.keys.kind}")
+            val clash = entries.zipWithNext().firstOrNull { [a, b] -> order.compare(a.key, b.key) == 0 } // invariant, should be empty
+            check(clash == null) {
+                "Key order and equality disagree: ${clash?.first?.key?.pretty} and ${clash?.second?.key?.pretty} order as one key"
             }
             Sexp.List(
                 entries.map { (val key, val value) ->
-                    Sexp.List(listOf(encodeChecked(key, type.keys, schema), encodeChecked(value, type.values, schema)))
+                    Sexp.List(encodeChecked(key, type.keys, schema), encodeChecked(value, type.values, schema))
                 },
             )
         }

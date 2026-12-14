@@ -91,3 +91,15 @@ fun decodeErrors(
 }
 
 fun codes(diagnostics: List<AnyDiagnostic>) = diagnostics.map { it.kind.code.id }
+
+/**
+ * Asserts that [actual] is [expected] written the same way: the same number at the same scale. `==` only compares numbers.
+ */
+fun assertExact(
+    expected: Value.Decimal,
+    actual: Value?,
+    message: String? = null,
+) {
+    assertEquals(expected, actual, message)
+    assertEquals(expected.scale, (actual as Value.Decimal).scale, message)
+}

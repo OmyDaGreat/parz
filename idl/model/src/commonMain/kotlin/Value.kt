@@ -1,6 +1,8 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import com.ionspin.kotlin.bignum.integer.BigInteger.Companion.TEN
+import com.ionspin.kotlin.bignum.integer.BigInteger.Companion.ZERO
 
 /**
  * Concrete values for the [Type] system. Used for conformance vectors and literals.
@@ -66,6 +68,32 @@ sealed interface Value {
     ) : Value {
         override val kind get() = "decimal"
         override val pretty get() = text()
+
+        /**
+         * Hashes the one form of this number with no trailing zeros (zero is `(0, 0)`), so numerically equal decimals hash alike.
+         */
+        override fun hashCode(): Int {
+            if (unscaled == ZERO) return 0
+            var newScale = scale
+            var newUnscaled = unscaled
+            while (newUnscaled % TEN == ZERO) {
+                newScale--
+                newUnscaled /= TEN
+            }
+            // may want to replace the bignum hashCode with a better one, but this is good enough for now
+            return 31 * newUnscaled.hashCode() + newScale
+        }
+
+        /**
+         * Decimals are equal when their numbers are, however they're written: `1.0 == 1.00`. Compares at the larger scale, which is always exact.
+         */
+        override fun equals(other: Any?): Boolean {
+            if (other !is Decimal) return false
+            val x = compareValuesBy(this, other) { it.scale }
+            if (x < 0) return rescale(other.scale, Rounding.PROHIBITED).unscaled == other.unscaled
+            if (x > 0) return other.rescale(scale, Rounding.PROHIBITED).unscaled == unscaled
+            return unscaled == other.unscaled
+        }
     }
 
     data object None : Value {
