@@ -66,6 +66,55 @@ class DirectiveTest {
         }
     }
 
+    private fun check(text: String): String {
+        session.output("record Line { amount: decimal(9, 2), note: option<string> }")
+        val file = createTempFile(suffix = ".parz")
+        try {
+            file.writeText(text)
+            return session.directiveOutput("#check $file")
+        } finally {
+            file.deleteIfExists()
+        }
+    }
+
+    private val header = "(parz 1 (schema shop 1) Line)"
+
+    @Test
+    fun checkCanonical() =
+        assertEquals(
+            "ok (canonical): Line in schema shop 1\n$header\n((amount 12.34) (note none))\n\n",
+            check("$header\n((amount 12.34) (note none))\n"),
+        )
+
+    @Test
+    fun checkCanonicalUpToLayout() =
+        assertContains(
+            check("$header\n; a comment\n((amount 12.34)\n   (note   none))\n"),
+            "ok (canonical up to layout): Line in schema shop 1",
+        )
+
+    @Test
+    fun checkNotCanonical() {
+        val out = check("$header\n((amount 12.3) (note none))\n")
+        assertContains(out, "ok (not canonical): Line in schema shop 1")
+        assertContains(out, "(amount 12.30)")
+    }
+
+    @Test
+    fun checkShowsTheFormattedValue() {
+        val note = "n".repeat(50)
+        val out = check("$header\n((amount 1.00) (note (some \"$note\")))\n")
+        assertContains(out, "ok (canonical): Line")
+        assertContains(out, "((amount 1.00)\n  (note (some \"$note\")))")
+    }
+
+    @Test
+    fun checkReportsErrorsInstead() {
+        val out = check("$header\n((amount 12.345) (note none))\n")
+        assertContains(out, "ERROR:")
+        assertFalse("ok (" in out, out)
+    }
+
     @Test
     fun loadMissingFile() = assertContains(session.directiveOutput("#load /no/such/file.idl"), "file not found: `/no/such/file.idl`")
 

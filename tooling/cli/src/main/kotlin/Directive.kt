@@ -4,6 +4,8 @@ import xyz.malefic.parz.core.render
 import xyz.malefic.parz.idl.encoding.ParzFile
 import xyz.malefic.parz.idl.encoding.decodeLenient
 import xyz.malefic.parz.idl.encoding.encode
+import xyz.malefic.parz.idl.encoding.format
+import xyz.malefic.parz.idl.encoding.sameUpToLayout
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
@@ -44,15 +46,21 @@ val directives: Map<String, Directive> =
                     if (it.exists()) it.readText() else return@Directive println("file not found: `$it`")
                 }
             val schema = Schema(decls.values.map { it.decl })
-            val root = args.getOrNull(1)?.let(Type::Ref)
-            (val file = value, val diags = diagnostics) = ParzFile.decodeLenient(text, schema, expected = root)
+            val expectedRoot = args.getOrNull(1)?.let(Type::Ref)
+            (val file = value, val diags = diagnostics) = ParzFile.decodeLenient(text, schema, expected = expectedRoot)
             diags.sortedWith(compareBy(nullsLast()) { it.at?.start }).map { it.render(text) }.let { rendered ->
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))
                 } else {
-                    val canonical = ParzFile.encode(file!!.value, file.root, schema, file.id)
-                    val note = if (text == canonical) "canonical" else "not canonical"
-                    println("ok ($note): ${file.root.name} in schema ${file.id}\n$canonical")
+                    val (id, root, value) = file!!
+                    val canonical = ParzFile.encode(value, root, schema, id)
+                    val note =
+                        when {
+                            text == canonical -> "canonical"
+                            ParzFile.sameUpToLayout(text, canonical) -> "canonical up to layout"
+                            else -> "not canonical"
+                        }
+                    println("ok ($note): ${root.name} in schema $id\n${ParzFile.format(value, root, schema, id)}")
                 }
             }
         },

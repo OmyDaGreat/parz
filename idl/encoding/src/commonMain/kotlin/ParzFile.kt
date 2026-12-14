@@ -1,3 +1,5 @@
+@file:Suppress("UnusedReceiverParameter")
+
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.AnyDiagnostic
@@ -93,6 +95,17 @@ companion fun ParzFile.format(
 ): String {
     (val header = first, val body = second) = encodeInternal(value, root, schema, id)
     return "${header.print()}\n${body.pretty(width)}\n"
+}
+
+/**
+ * Whether [text] and [other] hold the same S-expressions, differing only in layout: whitespace, comments, and how characters in strings are escaped. Both should already read without errors; anything unreadable is left out of the comparison.
+ */
+companion fun ParzFile.sameUpToLayout(
+    text: String,
+    other: String,
+): Boolean {
+    fun forms(source: String) = collecting { readSexps(source).map { it.print() } }.value
+    return forms(text) == forms(other)
 }
 
 /**

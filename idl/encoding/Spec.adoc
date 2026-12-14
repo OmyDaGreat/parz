@@ -263,10 +263,16 @@ Writers write a file in canonical form, so that equal values produce identical f
 
 * The header on one line, with single spaces between items
 * A line feed
-* The value laid out with a width of 80 (see below)
+* The value laid out in a single line
 * A line feed
 
-A list is written on one line, with single spaces between items, if it fits in the space left on the line.
+A value's identity, and any hash of it, is over these bytes. Readers accept any layout (see <<formatting>>), so a file can differ from its canonical form only in whitespace and comments and still hold the same value; tools may report it as canonical up to layout.
+
+[#formatting]
+=== Formatting
+Writers may also lay a file out for reading. This changes neither the value nor its canonical form.
+The recommended layout, used by `ParzFile.format`, fits the value to a width (80 by default):
+a list is written on one line, with single spaces between items, if it fits in the space left on the line.
 Otherwise, its first item follows the `(` directly and each later item starts a new line, indented two more spaces than the `(`.
 The `)` follows the last item directly.
 

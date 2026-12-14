@@ -12,8 +12,10 @@ import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * Files: `(parz <format version> (schema <name> <version>) <Root>)` followed by the body.
@@ -57,8 +59,28 @@ class Headers {
 
     @Test fun encodedFileText() = assertEquals(file(), ParzFile.encode(lineValue(1234), line, shop, id))
 
+    @Test fun encodedBodyIsOneLineHoweverLong() {
+        val text = ParzFile.encode(lineValue(1234, "n".repeat(200)), line, shop, id)
+        assertEquals(3, text.split("\n").size, text)
+        assertEquals("", text.split("\n").last())
+    }
+
+    @Test fun formattedFileDecodesToTheSameValueAndReencodesCanonically() =
+        listOf(1, 10, 80).forEach { width ->
+            val value = lineValue(1234, "a note")
+            val formatted = ParzFile.format(value, line, shop, id, width)
+            assertEquals(value, decodedFile(formatted), "width $width")
+            assertEquals(ParzFile.encode(value, line, shop, id), ParzFile.encode(decodedFile(formatted), line, shop, id), "width $width")
+            assertTrue(ParzFile.sameUpToLayout(formatted, ParzFile.encode(value, line, shop, id)), "width $width")
+        }
+
+    @Test fun differentValuesAreNotTheSameUpToLayout() =
+        assertFalse(
+            ParzFile.sameUpToLayout(file(body = "((amount 12.3) (note none))"), file()),
+        )
+
     @Test fun headerStaysOnOneLineWhenTheBodyWraps() {
-        val text = ParzFile.encode(lineValue(1234, "a note"), line, shop, id, targetWidth = 10)
+        val text = ParzFile.format(lineValue(1234, "a note"), line, shop, id, width = 10)
         assertEquals(header, text.lines().first())
         assertEquals(true, text.lines().size > 3, "body should wrap at width 10:\n$text")
         assertEquals(lineValue(1234, "a note"), decodedFile(text))
