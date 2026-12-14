@@ -133,18 +133,21 @@ Load the schema, then check a golden file against it with the link:../../tooling
 ----
 parz> #load lang/miniml/miniml.idl
 parz> #check lang/miniml/golden.parz Expr
-ok: Expr in schema miniml 1
+ok (canonical): Expr in schema miniml 1
+(parz 1 (schema miniml 1) Expr)
+(let
+  (name "f")
 ...
 ----
 
-A valid file prints `ok` and the value in canonical form.
+A valid file prints `ok`, whether the file is in canonical form, and the value laid out for reading.
 Otherwise, each error is underlined in the file:
 
 [source]
 ----
-ERROR: Unknown member 'divide' at line 3:42
-  (def (fun (param "x") (body (binop (op divide) (lhs (var (name "x"))) (rhs (int (value 2)))))))
-                                         ~~~~~~
+ERROR: unknown member `divide` at line 2:56
+(let (name "f") (def (fun (param "x") (body (binop (op divide) (lhs (var (name "x"))) (rhs (int (value 2))))))) (body (var (name "f"))))
+                                                       ~~~~~~
 ----
 
 The schema catches unknown members and fields, missing fields, unquoted names, and integers outside the `Int` range, along with any header error.
