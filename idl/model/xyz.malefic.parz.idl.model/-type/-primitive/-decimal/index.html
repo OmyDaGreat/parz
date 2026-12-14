@@ -93,24 +93,24 @@
   <div class="breadcrumbs"><a href="../../../../index.html">model</a><span class="delimiter">/</span><a href="../../../index.html">xyz.malefic.parz.idl.model</a><span class="delimiter">/</span><a href="../../index.html">Type</a><span class="delimiter">/</span><a href="../index.html">Primitive</a><span class="delimiter">/</span><span class="current">Decimal</span></div>
   <div class="cover ">
     <h1 class="cover"><span><span>Decimal</span></span></h1>
-    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="index.html">Decimal</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>min<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>max<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>scale<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>rounding<span class="token operator">: </span><a href="-rounding/index.html">Type.Primitive.Decimal.Rounding</a><span class="token operator"> = </span>Rounding.TOWARDS_ZERO<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>overflow<span class="token operator">: </span><a href="-overflow/index.html">Type.Primitive.Decimal.Overflow</a><span class="token operator"> = </span>Overflow.ERROR</span></span><span class="token punctuation">)</span> : <a href="../index.html">Type.Primitive</a></div><p class="paragraph">A decimal type. <a href="min.html">min</a> and <a href="max.html">max</a> are inclusive unscaled big integers, allowing for easier comparison with the unscaled value of a decimal.</p><p class="paragraph"><a href="index.html">Decimal</a> types with <a href="scale.html">scale</a> of 0 are referred to as Integers.</p></div></div>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="index.html">Decimal</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>min<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>max<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>scale<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span> : <a href="../index.html">Type.Primitive</a></div><p class="paragraph">A decimal type: the values from <a href="min.html">min</a> to <a href="max.html">max</a> (inclusive, unscaled) at <a href="scale.html">scale</a>. <a href="index.html">Decimal</a> types with a <a href="scale.html">scale</a> of 0 are referred to as integers.</p><p class="paragraph">A type is only a set of values. How a computed number is fitted into one (rounding and overflow) is a <a href="../../../-decimal-policy/index.html">DecimalPolicy</a> given to <a href="../../../coerce.html">coerce</a>, not part of the type.</p></div></div>
   </div>
   <div class="tabbedcontent">
     <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
     <div class="tabs-section-body">
       <div data-togglable="CONSTRUCTOR">
         <h2 class="tableheader">Constructors</h2>
-        <div class="table"><a data-name="-6773107%2FConstructors%2F-1612577447" anchor-label="Decimal" id="-6773107%2FConstructors%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
+        <div class="table"><a data-name="-1836371653%2FConstructors%2F-1612577447" anchor-label="Decimal" id="-1836371653%2FConstructors%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
           <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
                   <div><a href="-decimal.html"><span><span>Decimal</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-6773107%2FConstructors%2F-1612577447"></span>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1836371653%2FConstructors%2F-1612577447"></span>
                     <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">min<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter ">max<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter ">scale<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">rounding<span class="token operator">: </span><a href="-rounding/index.html">Type.Primitive.Decimal.Rounding</a><span class="token operator"> = </span>Rounding.TOWARDS_ZERO<span class="token punctuation">, </span></span><span class="parameter ">overflow<span class="token operator">: </span><a href="-overflow/index.html">Type.Primitive.Decimal.Overflow</a><span class="token operator"> = </span>Overflow.ERROR</span></span><span class="token punctuation">)</span></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">min<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter ">max<span class="token operator">: </span><span data-unresolved-link="com.ionspin.kotlin.bignum.integer/BigInteger///PointingToDeclaration/">BigInteger</span><span class="token punctuation">, </span></span><span class="parameter ">scale<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span></div></div></div>
                 </div>
               </div>
             </div>
@@ -145,36 +145,6 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-companion/index.html">Companion</a></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-<a data-name="-426704257%2FClasslikes%2F-1612577447" anchor-label="Overflow" id="-426704257%2FClasslikes%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="-overflow/index.html"><span><span>Overflow</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-426704257%2FClasslikes%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-overflow/index.html">Overflow</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-overflow/index.html">Type.Primitive.Decimal.Overflow</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph"><a href="index.html">Decimal</a>'s overflow modes.</p></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-<a data-name="1990667053%2FClasslikes%2F-1612577447" anchor-label="Rounding" id="1990667053%2FClasslikes%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="-rounding/index.html"><span><span>Rounding</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1990667053%2FClasslikes%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-rounding/index.html">Rounding</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-rounding/index.html">Type.Primitive.Decimal.Rounding</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph"><a href="index.html">Decimal</a>'s rounding modes, inspired by <span data-unresolved-link="com.ionspin.kotlin.bignum.decimal/RoundingMode///PointingToDeclaration/">com.ionspin.kotlin.bignum.decimal.RoundingMode</span>.</p></div></div></div>
                 </div>
               </div>
             </div>
@@ -228,21 +198,6 @@
               </div>
             </div>
           </div>
-<a data-name="244683850%2FProperties%2F-1612577447" anchor-label="overflow" id="244683850%2FProperties%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="overflow.html"><span><span>overflow</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="244683850%2FProperties%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="overflow.html">overflow</a><span class="token operator">: </span><a href="-overflow/index.html">Type.Primitive.Decimal.Overflow</a></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
 <a data-name="1193792022%2FProperties%2F-1612577447" anchor-label="pretty" id="1193792022%2FProperties%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
             <div class="main-subrow keyValue ">
@@ -254,21 +209,6 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="pretty.html">pretty</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-<a data-name="-1632912136%2FProperties%2F-1612577447" anchor-label="rounding" id="-1632912136%2FProperties%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
-          <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
-            <div class="main-subrow keyValue ">
-              <div class=""><span class="inline-flex">
-                  <div><a href="rounding.html"><span><span>rounding</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1632912136%2FProperties%2F-1612577447"></span>
-                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
-                  </span></span></div>
-              <div>
-                <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="rounding.html">rounding</a><span class="token operator">: </span><a href="-rounding/index.html">Type.Primitive.Decimal.Rounding</a></div></div></div>
                 </div>
               </div>
             </div>
@@ -337,17 +277,17 @@
               </div>
             </div>
           </div>
-<a data-name="-1660508111%2FFunctions%2F-1612577447" anchor-label="coerce" id="-1660508111%2FFunctions%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
+<a data-name="-648213646%2FFunctions%2F-1612577447" anchor-label="coerce" id="-648213646%2FFunctions%2F-1612577447" data-filterable-set=":idl:model/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":idl:model/commonMain" data-filterable-set=":idl:model/commonMain">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
                   <div><a href="../../../coerce.html"><span><span>coerce</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1660508111%2FFunctions%2F-1612577447"></span>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-648213646%2FFunctions%2F-1612577447"></span>
                     <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">infix </span><span class="token keyword">fun </span><a href="index.html">Type.Primitive.Decimal</a><span class="token punctuation">.</span><a href="../../../coerce.html"><span class="token function">coerce</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="../../../-value/-decimal/index.html">Value.Decimal</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../-value/-decimal/index.html">Value.Decimal</a></div><div class="brief "><p class="paragraph">Coerce a decimal <a href="../../../coerce.html">value</a> into this type: rescale it to <a href="scale.html">scale</a> with <a href="rounding.html">rounding</a>, then apply <a href="overflow.html">overflow</a> if the result falls outside <a href="min.html">min</a>..<a href="max.html">max</a>.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":idl:model/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">Type.Primitive.Decimal</a><span class="token punctuation">.</span><a href="../../../coerce.html"><span class="token function">coerce</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="../../../-value/-decimal/index.html">Value.Decimal</a><span class="token punctuation">, </span></span><span class="parameter ">policy<span class="token operator">: </span><a href="../../../-decimal-policy/index.html">DecimalPolicy</a><span class="token operator"> = </span>DecimalPolicy()</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../-value/-decimal/index.html">Value.Decimal</a></div><div class="brief "><p class="paragraph">Coerce a decimal <a href="../../../coerce.html">value</a> into this type under <a href="../../../coerce.html">policy</a>: rescale it to <a href="scale.html">scale</a> with its rounding, then apply its overflow if the result falls outside <a href="min.html">min</a>..<a href="max.html">max</a>.</p></div></div></div>
                 </div>
               </div>
             </div>
