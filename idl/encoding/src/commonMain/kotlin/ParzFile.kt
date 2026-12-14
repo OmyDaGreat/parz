@@ -35,6 +35,9 @@ data class DecodedFile(
     val value: Value,
 )
 
+/**
+ * A representation of a schema ID, which is a name and a version number. The name must be a valid atom (non-empty, no delimiters), and the version must be a non-negative integer.
+ */
 data class SchemaId(
     val name: String,
     val version: Int,
@@ -44,26 +47,58 @@ data class SchemaId(
         require(version >= 0) { "Invalid schema version: '$version'" }
     }
 
+    /**
+     * Converts the schema ID to an S Expression.
+     */
     fun toSexp() = Sexp.List(Sexp.Atom("schema"), Sexp.Atom(name), Sexp.Atom("$version"))
 
     override fun toString() = "$name $version"
 }
 
+private companion fun ParzFile.encodeInternal(
+    value: Value,
+    root: Type.Ref,
+    schema: Schema,
+    id: SchemaId,
+): Pair<Sexp.List, Sexp> {
+    val header = header(id, root)
+    val body = encode(value, root, schema)
+    val references = checkReferences(value, root, schema)
+    require(references.isEmpty()) { "Value has bad references: $references" }
+    return header to body
+}
+
+/**
+ * Canonically encodes a given value into a file (string w/ header and body).
+ */
 companion fun ParzFile.encode(
     value: Value,
     root: Type.Ref,
     schema: Schema,
     id: SchemaId,
-    targetWidth: Int = 80,
 ): String {
-    val header = header(id, root)
-    val body = encode(value, root, schema)
-    val references = checkReferences(value, root, schema)
-    require(references.isEmpty()) { "Value has bad references: $references" }
-    return "${header.print()}\n${body.pretty(targetWidth)}\n"
+    (val header = first, val body = second) = encodeInternal(value, root, schema, id)
+    return "${header.print()}\n${body.print()}\n"
 }
 
-/** The first form of every file: `(parz <version> (schema <name> <version>) <Root>)`. */
+/**
+ * Prettily encodes a given value into a file (string w/ header and body).
+ */
+companion fun ParzFile.format(
+    value: Value,
+    root: Type.Ref,
+    schema: Schema,
+    id: SchemaId,
+    width: Int = 80,
+): String {
+    (val header = first, val body = second) = encodeInternal(value, root, schema, id)
+    return "${header.print()}\n${body.pretty(width)}\n"
+}
+
+/**
+ * The first part of every file: `(parz <version> (schema <name> <version>) <Root>)`.
+ * This is the header of the file, which contains the format version, schema information, and the root type.
+ */
 private fun header(
     id: SchemaId,
     root: Type.Ref,
