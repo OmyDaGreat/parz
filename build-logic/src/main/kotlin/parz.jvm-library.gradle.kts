@@ -14,7 +14,7 @@ kotlin {
             "-Xreturn-value-checker=full",
             "-Xstrict-equality-for-structural-classes",
             "-Xcompanion-blocks-and-extensions",
-            "-Xname-based-destructuring=name-mismatch",
+            "-Xname-based-destructuring=complete",
         )
         optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
     }
