@@ -14,7 +14,7 @@ class Lexing {
 
     @Test
     fun wordsNumbersAndSymbols() {
-        (val value, val diagnostics) = tokens("record A_1 { x: 12 }")
+        val (value, diagnostics) = tokens("record A_1 { x: 12 }")
         assertEquals(emptyList(), diagnostics)
         assertEquals(
             listOf(
@@ -58,7 +58,7 @@ class Lexing {
 
     @Test
     fun unexpectedCharacterIsReportedAndSkipped() {
-        (val value, val diagnostics) = tokens("a @ b")
+        val (value, diagnostics) = tokens("a @ b")
         assertEquals(listOf(Diagnostic(SourceSpan(2, 3), UnexpectedCharacter('@'.toCodePoint()))), diagnostics)
         assertEquals(listOf("a", "b"), value.filterIsInstance<Token.Word>().map { it.text })
     }
@@ -71,7 +71,7 @@ class Lexing {
 
     @Test
     fun lettersAboveBmpFormWords() {
-        (val value, val diagnostics) = tokens("𝑥 a𝑦1")
+        val (value, diagnostics) = tokens("𝑥 a𝑦1")
         assertEquals(emptyList(), diagnostics)
         assertEquals(
             listOf(Token.Word("𝑥", SourceSpan(0, 2)), Token.Word("a𝑦1", SourceSpan(3, 7))),
@@ -81,10 +81,10 @@ class Lexing {
 
     @Test
     fun unexpectedCharacterAboveBmpIsReportedWhole() {
-        val result = tokens("a 😀 b")
-        assertEquals(listOf(Diagnostic(SourceSpan(2, 4), UnexpectedCharacter("😀".codePointAt(0)))), result.diagnostics)
+        (val diagnostics) = tokens("a 😀 b")
+        assertEquals(listOf(Diagnostic(SourceSpan(2, 4), UnexpectedCharacter("😀".codePointAt(0)))), diagnostics)
         val message =
-            result.diagnostics
+            diagnostics
                 .single()
                 .kind.message
         assertEquals("unexpected character `😀`", message)

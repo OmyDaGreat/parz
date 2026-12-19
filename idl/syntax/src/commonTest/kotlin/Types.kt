@@ -89,27 +89,27 @@ class Types {
     @Test
     fun precisionOutOfRange() {
         val source = "type T = decimal(39, 0)"
-        (val kind, val span = at) = error(source)
+        val (at, kind) = error(source)
         assertEquals(PrecisionOutOfRange(int(39)), kind)
-        assertEquals(source.span("39"), span)
+        assertEquals(source.span("39"), at)
     }
 
     @Test
     fun emptyRange() {
         val source = "type T = decimal(5..1, 0)"
-        (val kind, val span = at) = error(source)
+        val (at, kind) = error(source)
         assertEquals(InvalidType(EmptyRange(int(5), int(1))), kind)
         assertEquals("IDL124", kind.code.id)
-        assertEquals(source.span("5").start, span?.start)
+        assertEquals(source.span("5").start, at?.start)
     }
 
     @Test
     fun nonPositiveLength() {
         val source = "type T = string(0)"
-        (val kind, val span = at) = error(source)
+        val (at, kind) = error(source)
         assertEquals(InvalidType(NonPositiveLength(0)), kind)
         assertEquals("IDL125", kind.code.id)
-        assertEquals(source.span("0"), span)
+        assertEquals(source.span("0"), at)
     }
 
     @Test
@@ -121,10 +121,10 @@ class Types {
     @Test
     fun decimalOptionsAreRejected() {
         val source = "type T = decimal(9, 2, floor)"
-        (val kind, val span = at) = error(source)
+        val (at, kind) = error(source)
         assertEquals(ExpectedSymbol(')', Token.Symbol(',', source.span(",", 1))), kind)
         assertEquals("expected `)`, found `,`", kind.message)
-        assertEquals(source.span(",", 1), span)
+        assertEquals(source.span(",", 1), at)
     }
 
     @Test
@@ -160,9 +160,9 @@ class Types {
     fun inlineDecls() {
         listOf("record", "variant", "enum", "type").forEach { keyword ->
             val source = "type T = $keyword"
-            (val kind, val span = at) = error(source)
+            val (at, kind) = error(source)
             assertEquals(InlineDecl(keyword), kind)
-            assertEquals(SourceSpan(9, 9 + keyword.length), span)
+            assertEquals(SourceSpan(9, 9 + keyword.length), at)
         }
     }
 }

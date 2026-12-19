@@ -489,7 +489,7 @@ private fun walk(
                 }
 
                 is Resolved.Variant -> {
-                    (val member = name, val payload) = value as Value.Variant
+                    val [member, payload] = value as Value.Variant
                     val memberPath = path + Segment.Member(member)
                     val memberPayload =
                         resolved.decl.members

@@ -34,8 +34,7 @@ class Shorthands {
     @Test
     fun eachRange() =
         ranges.forEach { [name, bounds] ->
-            (val min, val max) = bounds
-            assertEquals(Decimal(min, max, 0), typeOf(name).toType(), name)
+            assertEquals(Decimal(bounds, 0), typeOf(name).toType(), name)
         }
 
     @Test
@@ -70,7 +69,7 @@ class Shorthands {
     @Test
     fun matchingDecimalsPrintAsTheShorthand() =
         ranges.forEach { [name, bounds] ->
-            (val min, val max) = bounds
+            val (min, max) = bounds
             assertEquals(name, typeOf("decimal($min..$max, 0)").pretty)
         }
 
@@ -95,11 +94,7 @@ class Shorthands {
     }
 
     @Test
-    fun roundTrips() =
-        (
-            ranges.keys +
-                listOf("decimal(0..255, 1)", "decimal(9, -2)", "decimal(-5..5, 0)")
-        ).forEach(::assertRoundTrips)
+    fun roundTrips() = (ranges.keys + listOf("decimal(0..255, 1)", "decimal(9, -2)", "decimal(-5..5, 0)")).forEach(::assertRoundTrips)
 
     @Test
     fun insideAFullSchema() =

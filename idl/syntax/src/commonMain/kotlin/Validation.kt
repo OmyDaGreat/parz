@@ -46,7 +46,7 @@ fun SchemaSyntax.accept(existing: List<Decl>): List<Accepted> {
                 pending.indices.filter { pending[it].decl.name in inCycles }
 
         fun report(issue: IndexedValue<SchemaIssue>) {
-            (val index, val value) = issue
+            val (index, value) = issue
             sink.report(Diagnostic(pending[index].syntax.spanOf(value.at.part), value.kind))
         }
 

@@ -46,7 +46,7 @@ fun readArchive(
     var stray: Int? = null
 
     fun closeSection(end: Int) {
-        (val name, val line) = section ?: return
+        val (name, line) = section ?: return
         val body = text.substring(start, end)
         val content = if (name.endsWith(".hex")) hex(file, name, line, body) ?: return else body
         if (sections.put(name, Section(content, line)) != null) sink.report(ArchiveProblem(file, line - 1, "repeated section `$name`"))
@@ -54,7 +54,7 @@ fun readArchive(
 
     fun closeCase(end: Int) {
         closeSection(end)
-        (val name, val line) = case ?: return sections.clear()
+        val (name, line) = case ?: return sections.clear()
         cases += Case(file, name, line, sections.toMap())
         sections.clear()
     }

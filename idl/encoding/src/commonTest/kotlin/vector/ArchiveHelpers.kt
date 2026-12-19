@@ -5,13 +5,11 @@ import xyz.malefic.parz.core.collecting
 import kotlin.test.assertEquals
 
 data class CheckedCases(
-    val checked: Checked<List<Case>, ArchiveProblem>,
-) {
-    val cases get() = checked.value
-    val diagnostics get() = checked.diagnostics
-}
+    val cases: List<Case>,
+    val diagnostics: List<ArchiveProblem>,
+)
 
-fun Checked<List<Case>, ArchiveProblem>.wrap() = CheckedCases(this)
+fun Checked<List<Case>, ArchiveProblem>.wrap() = CheckedCases(value, diagnostics)
 
 /**
  * Reads [text] as the archive `t.vectors`.
@@ -22,7 +20,7 @@ fun archive(text: String) = collecting { readArchive("t.vectors", text) }.wrap()
  * Reads [text], failing the test if it has any problems.
  */
 fun archiveOk(text: String): List<Case> {
-    (val cases, val diagnostics) = archive(text)
+    val (cases, diagnostics) = archive(text)
     assertEquals(emptyList(), diagnostics, "unexpected problems reading:\n$text")
     return cases
 }

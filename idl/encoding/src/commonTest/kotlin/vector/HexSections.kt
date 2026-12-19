@@ -7,7 +7,7 @@ class HexSections {
     private fun hex(body: String) = archive(lines("== a ==", "-- input.hex --") + body)
 
     private fun decoded(body: String): String? {
-        (val cases, val diagnostics) = hex(body)
+        val (cases, diagnostics) = hex(body)
         assertEquals(emptyList(), diagnostics)
         return cases.single().input?.text
     }
@@ -77,7 +77,7 @@ class HexSections {
 
     @Test
     fun badHexDropsOnlyThatSection() {
-        (val cases) = archive(lines("== a ==", "-- input.hex --", "zz", "-- expect --", "error IDL210"))
+        val (cases) = archive(lines("== a ==", "-- input.hex --", "zz", "-- expect --", "error IDL210"))
         assertEquals(mapOf("expect" to "error IDL210\n"), texts(cases.single()))
     }
 }

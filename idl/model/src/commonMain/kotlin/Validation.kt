@@ -303,7 +303,7 @@ private fun tableTargets(decls: IndexedDecls): Set<String> =
         .asSequence()
         .flatMap { it.value.types() }
         .flatMap { it.walk() }
-        .map { (val type) -> type }
+        .map { it.type }
         .filterIsInstance<Type.Collection.Single.Table>()
         .mapNotNullTo(HashSet()) { (it.inner as? Type.Ref)?.name }
 

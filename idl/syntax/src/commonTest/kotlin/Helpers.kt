@@ -59,12 +59,12 @@ fun lowered(source: String) = lower(parsed(source))
  * Validate [source] and return each schema error's code with the source text it is located at.
  */
 fun located(source: String): List<Pair<String, SourceSpan?>> {
-    (val value, val diagnostics) =
+    val (value, diagnostics) =
         collecting {
             parsed(source).decls.mapNotNull { s ->
                 s.toDecl()?.let { Accepted(s, it) }
             }
         }
     assertEquals(emptyList(), diagnostics.filter { it.kind.severity == Severity.ERROR })
-    return validate(value.map { it.decl }).diagnostics.map { it.kind.code.id to value.locate(it.at) }
+    return validate(value.map { it.decl }).diagnostics.map { (val at, val kind) -> kind.code.id to value.locate(at) }
 }

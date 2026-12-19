@@ -57,17 +57,25 @@ data class SchemaId(
     override fun toString() = "$name $version"
 }
 
+/**
+ * A representation of a Parz file through S Expressions, consisting of a header and a body. The header contains the format version, schema information, and the root type. The body contains the actual data.
+ */
+data class SexpFile(
+    val header: Sexp.List,
+    val body: Sexp,
+)
+
 private companion fun ParzFile.encodeInternal(
     value: Value,
     root: Type.Ref,
     schema: Schema,
     id: SchemaId,
-): Pair<Sexp.List, Sexp> {
+): SexpFile {
     val header = header(id, root)
     val body = encode(value, root, schema)
     val references = checkReferences(value, root, schema)
     require(references.isEmpty()) { "Value has bad references: $references" }
-    return header to body
+    return SexpFile(header, body)
 }
 
 /**
@@ -79,7 +87,7 @@ companion fun ParzFile.encode(
     schema: Schema,
     id: SchemaId,
 ): String {
-    (val header = first, val body = second) = encodeInternal(value, root, schema, id)
+    val (header, body) = encodeInternal(value, root, schema, id)
     return "${header.print()}\n${body.print()}\n"
 }
 
@@ -93,7 +101,7 @@ companion fun ParzFile.format(
     id: SchemaId,
     width: Int = 80,
 ): String {
-    (val header = first, val body = second) = encodeInternal(value, root, schema, id)
+    val (header, body) = encodeInternal(value, root, schema, id)
     return "${header.print()}\n${body.pretty(width)}\n"
 }
 
@@ -189,7 +197,7 @@ companion fun ParzFile.read(
             )
 
         val versionPart = parts.getOrNull(1) ?: return@collecting malformed()
-        (val text, val span) = versionPart as? Sexp.Atom ?: return@collecting malformed(parts[1].span)
+        val (text, span) = versionPart as? Sexp.Atom ?: return@collecting malformed(parts[1].span)
         if (text != FORMAT_VERSION.toString()) return@collecting fail(CodecErrorKind.UnsupportedVersion(text), span)
 
         val givenSchemaPart = parts.getOrNull(2) ?: return@collecting malformed()
@@ -206,7 +214,7 @@ companion fun ParzFile.read(
         if (id != null && headerId != id) return@collecting fail(CodecErrorKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
 
         val rootPart = parts.getOrNull(3) ?: return@collecting malformed()
-        (val rText = text, val rSpan = span) = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
+        val [rText, rSpan] = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
         if (rText !in schema.decls.map { it.name }) {
             return@collecting fail(CodecErrorKind.UnknownRootType(rText), rSpan)
         }

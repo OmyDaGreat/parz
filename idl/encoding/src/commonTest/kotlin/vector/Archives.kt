@@ -85,7 +85,7 @@ class Archives {
 
     @Test
     fun sectionTextIsKeptExactly() {
-        val text = "  (a  ; comment\n\t\"\$\\\" é 😀)\r\n\n"
+        val text = "  (a  ; comment\n\t\"$\\\" é 😀)\r\n\n"
         assertEquals(text, texts(archiveOk("== a ==\n-- s --\n$text-- t --\n").single())["s"])
     }
 

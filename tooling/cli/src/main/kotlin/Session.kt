@@ -14,16 +14,16 @@ class Session {
     var running = true
 
     fun run(source: String) {
-        (val accepted = value, val diagnostics) =
+        val (value, diagnostics) =
             collecting {
                 val accepted = parse(lex(source)).accept(decls.values.map { it.decl })
                 accepted.forEach { decls[it.decl.name] = it }
                 accepted.map { it.syntax }
             }
 
-        val output = if (debug) SchemaSyntax(accepted).toString() else SchemaSyntax(accepted).pretty
+        val output = if (debug) SchemaSyntax(value).toString() else SchemaSyntax(value).pretty
         val blocks =
-            diagnostics.sortedWith(compareBy(nullsLast()) { it.at?.start }).map { it.render(source) } +
+            diagnostics.sortedWith(compareBy(nullsLast()) { (at) -> at?.start }).map { it.render(source) } +
                 listOf(output).filter { it.isNotEmpty() }
         if (blocks.isNotEmpty()) println(blocks.joinToString("\n\n"))
     }

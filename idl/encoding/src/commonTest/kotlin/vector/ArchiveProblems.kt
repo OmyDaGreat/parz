@@ -29,7 +29,7 @@ class ArchiveProblems {
 
     @Test
     fun strayTextDoesNotStopTheCase() {
-        (val cases) = archive(lines("== a ==", "stray", "-- s --", "x"))
+        val (cases) = archive(lines("== a ==", "stray", "-- s --", "x"))
         assertEquals(listOf(mapOf("s" to "x\n")), cases.map(::texts))
     }
 
@@ -40,7 +40,7 @@ class ArchiveProblems {
 
     @Test
     fun sectionOutsideAnyCaseIsNotGivenToTheNextCase() {
-        (val cases) = archive(lines("-- s --", "x", "== a ==", "-- t --", "y"))
+        val (cases) = archive(lines("-- s --", "x", "== a ==", "-- t --", "y"))
         assertEquals(listOf(mapOf("t" to "y\n")), cases.map(::texts))
     }
 

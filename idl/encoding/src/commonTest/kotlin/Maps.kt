@@ -41,7 +41,7 @@ class Maps {
         type: Map,
     ): List<Value> =
         (encode(value, type, schema) as Sexp.List).items.map { entry ->
-            (val key = value, val diagnostics) = collecting { decode((entry as Sexp.List).items[0], type.keys, schema) }
+            val [key, diagnostics] = collecting { decode((entry as Sexp.List).items[0], type.keys, schema) }
             assertEquals(emptyList(), diagnostics)
             key!!
         }

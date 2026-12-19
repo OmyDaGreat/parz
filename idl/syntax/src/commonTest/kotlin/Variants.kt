@@ -56,9 +56,9 @@ class Variants {
     @Test
     fun emptyParentheses() {
         val source = "variant V { a(), b }"
-        (val kind, val span = at) = error(source)
+        val (at, kind) = error(source)
         assertEquals(EmptyPayload("a"), kind)
-        assertEquals(source.span("(").start, span?.start)
+        assertEquals(source.span("(").start, at?.start)
     }
 
     @Test

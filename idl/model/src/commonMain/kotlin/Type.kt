@@ -105,11 +105,15 @@ sealed interface Type {
             val max: BigInteger,
             val scale: Int,
         ) : Primitive {
-            /** The inclusive range of an integer shorthand such as `u8` or `i32`. */
+            /**
+             * An inclusive range of [BigInteger]s.
+             */
             data class Bounds(
                 val min: BigInteger,
                 val max: BigInteger,
             )
+
+            constructor(bounds: Bounds, scale: Int) : this(bounds.min, bounds.max, scale)
 
             companion object {
                 val integerShorthandMap =

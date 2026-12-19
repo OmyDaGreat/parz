@@ -21,14 +21,14 @@ import kotlin.test.assertEquals
 class Lowering {
     @Test
     fun record() {
-        (val value, val diagnostics) = lowered("record A { x: bool, y: seq<B> }")
+        val (value, diagnostics) = lowered("record A { x: bool, y: seq<B> }")
         assertEquals(emptyList(), diagnostics)
         assertEquals(listOf(Decl.Record("A", listOf(Field("x", Bool), Field("y", Seq(Type.Ref("B")))))), value)
     }
 
     @Test
     fun variant() {
-        (val value, val diagnostics) = lowered("variant V { a(x: bool), b = 4 }")
+        val (value, diagnostics) = lowered("variant V { a(x: bool), b = 4 }")
         assertEquals(emptyList(), diagnostics)
         assertEquals(listOf(Decl.Variant("V", listOf(Member("a", 0, listOf(Field("x", Bool))), Member("b", 4)))), value)
     }
@@ -43,7 +43,7 @@ class Lowering {
     @Test
     fun emptyRecord() {
         val source = "record A {}"
-        (val value, val diagnostics) = lowered(source)
+        val (value, diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
         assertEquals(listOf(Diagnostic(source.span("record A"), EmptyRecord)), diagnostics)
     }
@@ -51,7 +51,7 @@ class Lowering {
     @Test
     fun emptyVariant() {
         val source = "enum E {}"
-        (val value, val diagnostics) = lowered(source)
+        val (value, diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
         assertEquals(listOf(Diagnostic(source.span("enum E"), EmptyVariant)), diagnostics)
     }
@@ -59,7 +59,7 @@ class Lowering {
     @Test
     fun enumWithFields() {
         val source = "enum E { b, a(x: bool) }"
-        (val value, val diagnostics) = lowered(source)
+        val (value, diagnostics) = lowered(source)
         assertEquals(listOf(null), value)
         assertEquals(
             listOf(Diagnostic(source.span("a"), EnumPayload("a"))),
@@ -70,7 +70,7 @@ class Lowering {
     @Test
     fun variantWithoutPayloadsIsLoweredWithAnInfo() {
         val source = "variant V { a, b }"
-        (val value, val diagnostics) = lowered(source)
+        val (value, diagnostics) = lowered(source)
         assertEquals(listOf(Decl.Variant("V", listOf(Member("a", 0), Member("b", 1)))), value)
         assertEquals(listOf(Diagnostic(source.span("variant V"), VariantNoPayloads)), diagnostics)
     }

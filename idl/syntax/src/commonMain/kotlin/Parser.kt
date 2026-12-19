@@ -32,6 +32,13 @@ private data class Enclosed<out T>(
     val close: Token.Symbol,
 )
 
+/**
+ * Parses a lexed source ([tokens]) into a schema, collecting every syntax diagnostic.
+ *
+ * @param tokens The list of tokens to parse.
+ * @param sink The sink to report diagnostics to.
+ * @return The parsed [SchemaSyntax].
+ */
 context(sink: Sink<SyntaxDiagnostic>)
 fun parse(tokens: List<Token>) = Parser(tokens, sink).schema()
 
@@ -43,6 +50,12 @@ companion fun SchemaSyntax.parse(source: String) = collecting { parse(lex(source
 @Suppress("ObjectInheritsException")
 private object Abort : Exception()
 
+/**
+ * A parser for the Parz IDL syntax.
+ *
+ * @property tokens The list of tokens to parse.
+ * @property sink The sink to report diagnostics to.
+ */
 internal class Parser(
     private val tokens: List<Token>,
     private val sink: Sink<SyntaxDiagnostic>,
@@ -115,7 +128,7 @@ internal class Parser(
             }
 
             in Decimal.integerShorthandMap.keys -> {
-                Decimal.integerShorthandMap[text]!!.let { (val min, val max) -> Primitive(Decimal(min, max, 0), span) }
+                Primitive(Decimal(Decimal.integerShorthandMap[text]!!, 0), span)
             }
 
             "option" -> {
@@ -146,8 +159,8 @@ internal class Parser(
 
     private fun decl(): DeclSyntax {
         val keywordToken = word()
-        (val keyword = text, val kSpan = span) = keywordToken
-        (val name = text, val nSpan = span) = word()
+        val [keyword, kSpan] = keywordToken
+        val [name, nSpan] = word()
         val newSpan = SourceSpan(kSpan.start, nSpan.end)
         return when (keyword) {
             "record" -> DeclSyntax.Record(name, newSpan, fields('{' to '}'))
@@ -200,9 +213,9 @@ internal class Parser(
     }
 
     private fun id(keywordSpan: SourceSpan): Primitive {
-        (val word = inner, val close) = angled { word() }
+        (val inner, val close) = angled { word() }
         val newSpan = SourceSpan(keywordSpan.start, close.span.end)
-        return Primitive(Id(word.text), newSpan)
+        return Primitive(Id(inner.text), newSpan)
     }
 
     private fun bytes(span: SourceSpan): Primitive {
@@ -287,30 +300,30 @@ internal class Parser(
     private fun <T> angled(inner: () -> T) = Enclosed(expect('<'), inner(), expect('>'))
 
     private fun seq(keywordSpan: SourceSpan): TypeSyntax.Seq {
-        (val type = inner, val close) = angled { type() }
+        (val inner, val close) = angled { type() }
         val newSpan = SourceSpan(keywordSpan.start, close.span.end)
-        return TypeSyntax.Seq(type, newSpan)
+        return TypeSyntax.Seq(inner, newSpan)
     }
 
     private fun map(keywordSpan: SourceSpan): TypeSyntax.Map {
-        (val types = inner, val closing = close) = delimited('<', '>') { type() }
-        val newSpan = SourceSpan(keywordSpan.start, closing.span.end)
-        if (types.size < 2) fail(ExpectedWord(closing), types.getOrNull(0)?.span ?: SourceSpan(closing.span.start, closing.span.end))
-        if (types.size > 2) fail(ExpectedSymbol('>', Token.Word(types[2].toType().kind, types[2].span)), types[2].span)
-        return TypeSyntax.Map(types.first(), types[1], newSpan)
+        (val inner, val close) = delimited('<', '>') { type() }
+        val newSpan = SourceSpan(keywordSpan.start, close.span.end)
+        if (inner.size < 2) fail(ExpectedWord(close), inner.getOrNull(0)?.span ?: SourceSpan(close.span.start, close.span.end))
+        if (inner.size > 2) fail(ExpectedSymbol('>', Token.Word(inner[2].toType().kind, inner[2].span)), inner[2].span)
+        return TypeSyntax.Map(inner.first(), inner[1], newSpan)
     }
 
     private fun table(keywordSpan: SourceSpan): TypeSyntax.Table {
-        (val type = inner, val close) = angled { type() }
+        (val inner, val close) = angled { type() }
         val newSpan = SourceSpan(keywordSpan.start, close.span.end)
-        return TypeSyntax.Table(type, newSpan)
+        return TypeSyntax.Table(inner, newSpan)
     }
 
     private fun decimal(keywordSpan: SourceSpan): Primitive {
         expect('(')
         val firstSpan = here
         val first = (if (accept('-')) -BigInteger.ONE else BigInteger.ONE) * int().bigInt
-        (val min, val max) =
+        val bounds =
             if (peek(',')) {
                 if (first !in BigInteger.ZERO..BigInteger(38)) fail(PrecisionOutOfRange(first), firstSpan)
                 val bound = BigInteger.TEN.pow(first).dec()
@@ -326,7 +339,7 @@ internal class Parser(
         expect(',')
         val scale = (if (accept('-')) -1 else 1) * int().exactInt()
         val endSpan = expect(')').span.end
-        return Primitive(Decimal(min, max, scale), SourceSpan(keywordSpan.start, endSpan))
+        return Primitive(Decimal(bounds, scale), SourceSpan(keywordSpan.start, endSpan))
     }
 
     private fun Token.Number.exactInt(): Int =

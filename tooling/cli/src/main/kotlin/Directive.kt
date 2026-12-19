@@ -47,7 +47,7 @@ val directives: Map<String, Directive> =
                 }
             val schema = Schema(decls.values.map { it.decl })
             val expectedRoot = args.getOrNull(1)?.let(Type::Ref)
-            (val file = value, val diags = diagnostics) = ParzFile.decodeLenient(text, schema, expected = expectedRoot)
+            val [file, diags] = ParzFile.decodeLenient(text, schema, expected = expectedRoot)
             diags.sortedWith(compareBy(nullsLast()) { it.at?.start }).map { it.render(text) }.let { rendered ->
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))

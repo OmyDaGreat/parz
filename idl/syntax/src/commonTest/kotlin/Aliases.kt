@@ -11,7 +11,7 @@ class Aliases {
     @Test
     fun alias() {
         val source = "type Payments = seq<Payment>"
-        (val name, val span, val type) = decl<DeclSyntax.Alias>(source)
+        val (name, span, type) = decl<DeclSyntax.Alias>(source)
         assertEquals("Payments", name)
         assertEquals(source.span("type Payments"), span)
         assertEquals(Seq(Type.Ref("Payment")), type.toType())

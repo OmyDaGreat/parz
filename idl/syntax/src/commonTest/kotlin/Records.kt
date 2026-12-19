@@ -12,7 +12,7 @@ class Records {
     @Test
     fun fieldsAndSpans() {
         val source = "record Payment { amount: decimal(9, 2), note: option<string> }"
-        (val name, val span, val fields) = decl<DeclSyntax.Record>(source)
+        val (name, span, fields) = decl<DeclSyntax.Record>(source)
         assertEquals("Payment", name)
         assertEquals(source.span("record Payment"), span)
         assertEquals(listOf("amount", "note"), fields.map { it.name })
