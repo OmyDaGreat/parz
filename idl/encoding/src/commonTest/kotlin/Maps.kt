@@ -33,7 +33,7 @@ class Maps {
     private fun encodedMap(
         value: Value,
         type: Type,
-    ) = Value.encodeToString(value, type, schema)
+    ) = encodeToString(value, type, schema)
 
     /** The keys of [value] in the order they're encoded, decoded back to values. */
     private fun keyOrderOf(
@@ -119,11 +119,11 @@ class Maps {
     }
 
     @Test fun numericallyEqualKeysInTheTextAreDuplicates() =
-        assertEquals(listOf("IDL222"), codes(Value.decode("((1.5 true) (1.50 false))", Map(money, Bool), schema).diagnostics))
+        assertEquals(listOf("IDL222"), codes(decodeFromString("((1.5 true) (1.50 false))", Map(money, Bool), schema).diagnostics))
 
     @Test fun decodingAcceptsAnyOrderAndReencodesCanonically() {
         val type = Map(Type.Ref("Level"), Bool)
-        val (value, diagnostics) = Value.decode("((low true) (high false) (mid true))", type, schema)
+        val (value, diagnostics) = decodeFromString("((low true) (high false) (mid true))", type, schema)
         assertEquals(emptyList(), diagnostics)
         assertEquals("((high false) (mid true) (low true))", encodedMap(value!!, type))
     }

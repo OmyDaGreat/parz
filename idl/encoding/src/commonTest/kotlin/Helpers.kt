@@ -64,7 +64,7 @@ fun String.span(
 fun encoded(
     value: Value,
     type: Type,
-) = Value.encodeToString(value, type, shop)
+) = encodeToString(value, type, shop)
 
 /**
  * Decode [text], failing the test if there are any errors.
@@ -73,7 +73,7 @@ fun decodeOk(
     text: String,
     type: Type,
 ): Value {
-    val (value, diagnostics) = Value.decode(text, type, shop)
+    val (value, diagnostics) = decodeFromString(text, type, shop)
     assertEquals(emptyList(), diagnostics, "unexpected errors decoding:\n$text")
     return assertNotNull(value, "no value decoding:\n$text")
 }
@@ -85,7 +85,7 @@ fun decodeErrors(
     text: String,
     type: Type,
 ): List<AnyDiagnostic> {
-    val (value, diagnostics) = Value.decode(text, type, shop)
+    val (value, diagnostics) = decodeFromString(text, type, shop)
     assertEquals(null, value, "expected no value decoding:\n$text")
     return diagnostics
 }

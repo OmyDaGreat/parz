@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * [encode] and [Value.encodeToString]: the canonical text for each kind of value.
+ * [encode] and [encodeToString]: the canonical text for each kind of value.
  */
 class Encoding {
     @Test fun void() = assertEquals("()", encoded(Value.Void, Void))

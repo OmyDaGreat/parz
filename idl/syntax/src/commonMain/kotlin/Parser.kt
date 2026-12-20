@@ -4,7 +4,6 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
-import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
@@ -41,11 +40,6 @@ private data class Enclosed<out T>(
  */
 context(sink: Sink<SyntaxDiagnostic>)
 fun parse(tokens: List<Token>) = Parser(tokens, sink).schema()
-
-/**
- * Lexes and parses [source] into a schema, collecting every syntax diagnostic.
- */
-companion fun SchemaSyntax.parse(source: String) = collecting { parse(lex(source)) }
 
 @Suppress("ObjectInheritsException")
 private object Abort : Exception()

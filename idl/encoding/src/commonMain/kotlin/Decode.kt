@@ -23,18 +23,18 @@ import xyz.malefic.parz.idl.model.rescale
 /**
  * Strictly decodes a given string into a value. Either returns a value or diagnostics.
  */
-companion fun Value.decode(
+fun decodeFromString(
     text: String,
     type: Type,
     schema: Schema = Schema.EMPTY,
-) = decodeLenient(text, type, schema).let {
+) = decodeFromStringLenient(text, type, schema).let {
     if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
 }
 
 /**
  * Leniently decodes a given string into a value. Returns a value w/ diagnostics when the only problems are recoverable read errors.
  */
-companion fun Value.decodeLenient(
+fun decodeFromStringLenient(
     text: String,
     type: Type,
     schema: Schema = Schema.EMPTY,

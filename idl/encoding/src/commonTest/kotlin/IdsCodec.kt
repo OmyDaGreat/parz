@@ -50,12 +50,12 @@ class IdsCodec {
     private fun encodedWith(
         value: Value,
         type: Type,
-    ) = Value.encodeToString(value, type, schema)
+    ) = encodeToString(value, type, schema)
 
     private fun decodedWith(
         text: String,
         type: Type,
-    ) = Value.decode(text, type, schema)
+    ) = decodeFromString(text, type, schema)
 
     @Test
     fun ids() {

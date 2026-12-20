@@ -2,6 +2,7 @@ package xyz.malefic.parz.idl.encoding.vector
 
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
+import kotlin.text.unicode.codePointCount
 
 /**
  * Represents a location in a source file.
@@ -14,6 +15,17 @@ data class At(
     val column: Int,
 ) {
     override fun toString() = "$line:$column"
+
+    companion {
+        fun of(
+            text: String,
+            offset: Int,
+        ): At {
+            val line = text.take(offset).count { it == '\n' } + 1
+            val column = text.take(offset).substringAfterLast('\n').codePointCount(0, offset - text.take(offset).lastIndexOf('\n') - 1) + 1
+            return At(line, column)
+        }
+    }
 }
 
 /**
@@ -29,10 +41,19 @@ data class Expect(
     val at: At?,
 )
 
+/**
+ * Represents an expected error in a test case, along with the line number in the archive where it is written.
+ *
+ * @param line The line number in the archive where the expected error is written.
+ * @param expect The expected error.
+ */
 data class LinedExpect(
     val line: Int,
     val expect: Expect,
 )
+
+context(sink: Sink<ArchiveProblem>)
+fun Case.expects(): List<Expect> = expectLines().map { it.expect }
 
 /**
  * The expected diagnostics of this case, each with the archive line it's written on. Reports lines that don't parse and leaves them out.

@@ -11,7 +11,7 @@ import xyz.malefic.parz.idl.model.text
 /**
  * Encodes [value] as [type] into its S-expression text.
  */
-companion fun Value.encodeToString(
+fun encodeToString(
     value: Value,
     type: Type,
     schema: Schema = Schema.EMPTY,

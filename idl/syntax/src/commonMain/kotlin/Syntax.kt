@@ -176,4 +176,11 @@ data class SchemaSyntax(
     override val span: SourceSpan = if (decls.isEmpty()) SourceSpan(0, 0) else SourceSpan(decls.first().span.start, decls.last().span.end)
 
     override val pretty get() = decls.joinToString("\n\n") { it.pretty }
+
+    companion {
+        /**
+         * Lexes and parses [source] into a schema, collecting every syntax diagnostic.
+         */
+        fun parse(source: String) = collecting { parse(lex(source)) }
+    }
 }

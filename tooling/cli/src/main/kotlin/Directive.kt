@@ -2,10 +2,6 @@ package xyz.malefic.parz.tooling.cli
 
 import xyz.malefic.parz.core.render
 import xyz.malefic.parz.idl.encoding.ParzFile
-import xyz.malefic.parz.idl.encoding.decodeLenient
-import xyz.malefic.parz.idl.encoding.encode
-import xyz.malefic.parz.idl.encoding.format
-import xyz.malefic.parz.idl.encoding.sameUpToLayout
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
