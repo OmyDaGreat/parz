@@ -1,0 +1,93 @@
+== u8-max ==
+-- schema.idl --
+type A = u8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+255
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+255
+== u8-over ==
+-- schema.idl --
+type A = u8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+256
+-- expect --
+error IDL215 2:1
+== u8-negative ==
+-- schema.idl --
+type A = u8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+-1
+-- expect --
+error IDL215 2:1
+== i8-min ==
+-- schema.idl --
+type A = i8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+-128
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+-128
+== i8-under ==
+-- schema.idl --
+type A = i8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+-129
+-- expect --
+error IDL215 2:1
+== u64-max ==
+-- schema.idl --
+type A = u64
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+18446744073709551615
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+18446744073709551615
+== zero-extra-place-is-dropped ==
+-- schema.idl --
+type A = u8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+1.0
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+1
+== non-zero-extra-place-is-rejected ==
+-- schema.idl --
+type A = u8
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+1.5
+-- expect --
+error IDL215 2:1
+== record-fields-in-canonical-order ==
+-- schema.idl --
+record A { x: u16, y: i16 }
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+((y -1) (x 2))
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+((x 2) (y -1))
+== no-final-newline ==
+-- schema.idl --
+type A = u8
+-- input.hex --
+28 70 61 72 7a 20 31 20 28 73 63 68 65 6d 61 20 73 68 6f 72 74 68 61 6e 64 73 20 31 29 20 41 29 0a 37
+-- canonical.parz --
+(parz 1 (schema shorthands 1) A)
+7
+== overflow-option-is-not-a-type-option ==
+-- schema.idl --
+type A = u8(wrap)
+-- input.parz --
+(parz 1 (schema shorthands 1) A)
+1
+-- expect --
+error IDL005 1:12

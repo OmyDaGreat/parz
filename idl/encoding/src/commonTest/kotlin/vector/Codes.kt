@@ -1,0 +1,29 @@
+package xyz.malefic.parz.idl.encoding.vector
+
+import xyz.malefic.parz.core.Code
+import xyz.malefic.parz.idl.encoding.CodecCode
+import xyz.malefic.parz.idl.encoding.SexpCode
+import xyz.malefic.parz.idl.model.SchemaCode
+import xyz.malefic.parz.idl.model.ShapeCode
+import xyz.malefic.parz.idl.syntax.SyntaxCode
+
+val schemaCodes: List<Code> =
+    buildList {
+        addAll(SyntaxCode.entries)
+        addAll(SchemaCode.entries)
+        addAll(ShapeCode.entries)
+    }
+val inputCodes: List<Code> =
+    buildList {
+        addAll(SexpCode.entries)
+        addAll(CodecCode.entries)
+    }
+
+/**
+ * The map of all errors throughout the project, keyed by their IDs.
+ */
+val codes: Map<String, Code> =
+    buildList {
+        addAll(schemaCodes)
+        addAll(inputCodes)
+    }.associateBy { it.id }

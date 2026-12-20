@@ -55,6 +55,9 @@ kotlin {
         }
         commonTest {
             kotlin.srcDir(generateVectors)
+            dependencies {
+                implementation(project(":idl:syntax"))
+            }
         }
     }
 }

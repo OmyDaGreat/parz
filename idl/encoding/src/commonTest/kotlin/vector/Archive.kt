@@ -28,6 +28,10 @@ private val sectionMarker = Regex("""-- (\S(?:.*\S)?) --""")
  * Anything that can't be written that way (no final line feed, a CR, a line that looks like a marker) goes in an `input.hex` section: hex digit pairs of UTF-8 bytes, whitespace ignored.
  *
  * Reports text outside any section, repeated sections, and bad hex. A case with a problem in one of its sections keeps the others.
+ *
+ * @param file The name of the file containing the archive.
+ * @param text The text of the archive.
+ * @return The list of cases in the archive.
  */
 context(sink: Sink<ArchiveProblem>)
 fun readArchive(
