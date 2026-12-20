@@ -13,6 +13,7 @@ sealed interface Decl {
     data class Record(
         override val name: String,
         val fields: List<Field>,
+        val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { recordShape(name, fields) }
@@ -21,6 +22,7 @@ sealed interface Decl {
         data class Field(
             override val name: String,
             val type: Type,
+            val annotations: List<Annotation> = emptyList(),
         ) : FieldLike {
             init {
                 requireShape(nameShape(name))
@@ -32,6 +34,7 @@ sealed interface Decl {
         override val name: String,
         val members: List<Member>,
         val isEnum: Boolean = false,
+        val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { variantShape(name, members, isEnum) }
@@ -41,6 +44,7 @@ sealed interface Decl {
             override val name: String,
             override val tag: Int,
             override val payload: List<Field> = emptyList(),
+            val annotations: List<Annotation> = emptyList(),
         ) : MemberLike {
             init {
                 requireShape(nameShape(name) ?: tagShape(tag))
@@ -51,6 +55,7 @@ sealed interface Decl {
     data class Alias(
         override val name: String,
         val type: Type,
+        val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { aliasShape(name) }
