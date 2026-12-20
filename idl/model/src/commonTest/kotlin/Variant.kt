@@ -39,7 +39,7 @@ class Variant {
     @Test
     fun unknownMember() {
         val (schema, ref) = pair
-        assertEquals(listOf(mismatch(Reason.UnknownMember("key3"))), ref.check(Value.Variant("key3"), schema))
+        assertEquals(listOf(mismatch(ConformanceKind.UnknownMember("key3"))), ref.check(Value.Variant("key3"), schema))
     }
 
     @Test
@@ -54,7 +54,7 @@ class Variant {
     fun missingField() {
         val (schema, ref) = expr
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Member("lit"), Segment.Field("exact")), Reason.MissingField("exact"))),
+            listOf(ConformanceIssue(listOf(Segment.Member("lit"), Segment.Field("exact")), ConformanceKind.MissingField("exact"))),
             ref.check(Value.Variant("lit", mapOf("text" to hello)), schema),
         )
     }
@@ -63,7 +63,7 @@ class Variant {
     fun extraField() {
         val (schema, ref) = expr
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Member("lit"), Segment.Field("extra")), Reason.ExtraField("extra"))),
+            listOf(ConformanceIssue(listOf(Segment.Member("lit"), Segment.Field("extra")), ConformanceKind.ExtraField("extra"))),
             ref.check(Value.Variant("lit", mapOf("text" to hello, "exact" to Value.Bool(true), "extra" to hello)), schema),
         )
     }
@@ -72,7 +72,7 @@ class Variant {
     fun wrongFieldType() {
         val (schema, ref) = expr
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Member("lit"), Segment.Field("text")), Reason.WrongKind("string", "bool"))),
+            listOf(ConformanceIssue(listOf(Segment.Member("lit"), Segment.Field("text")), ConformanceKind.WrongKind("string", "bool"))),
             ref.check(Value.Variant("lit", mapOf("text" to Value.Bool(false), "exact" to Value.Bool(true))), schema),
         )
     }
@@ -81,7 +81,7 @@ class Variant {
     fun payloadOnMemberWithoutFields() {
         val (schema, ref) = expr
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Member("none"), Segment.Field("text")), Reason.ExtraField("text"))),
+            listOf(ConformanceIssue(listOf(Segment.Member("none"), Segment.Field("text")), ConformanceKind.ExtraField("text"))),
             ref.check(Value.Variant("none", mapOf("text" to hello)), schema),
         )
     }
@@ -89,7 +89,7 @@ class Variant {
     @Test
     fun wrongKindNamesVariant() {
         val (schema, ref) = single
-        assertEquals(listOf(mismatch(Reason.WrongKind("variant", "record"))), ref.check(Value.Record(emptyMap()), schema))
+        assertEquals(listOf(mismatch(ConformanceKind.WrongKind("variant", "record"))), ref.check(Value.Record(emptyMap()), schema))
     }
 
     @Test

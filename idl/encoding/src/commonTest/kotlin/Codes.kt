@@ -1,7 +1,6 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.model.Reason
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,7 +30,6 @@ class Codes {
             DecodeKind.MissingField("f"),
             DecodeKind.UnknownField("f"),
             DecodeKind.DuplicateField("f"),
-            DecodeKind.DoesNotFit(Reason.TooLong(1, 2)),
             DecodeKind.ExpectedOneValue(0),
             DecodeKind.MissingHeader,
             DecodeKind.UnsupportedVersion("2"),
@@ -49,7 +47,6 @@ class Codes {
                 "IDL212",
                 "IDL213",
                 "IDL214",
-                "IDL215",
                 "IDL216",
                 "IDL217",
                 "IDL218",
@@ -69,7 +66,6 @@ class Codes {
                 "missing field `f`",
                 "unknown field `f`",
                 "duplicate field `f`",
-                "too long: length 2, at most 1",
                 "expected exactly one value, found 0",
                 "missing header",
                 "unsupported format version `2`",

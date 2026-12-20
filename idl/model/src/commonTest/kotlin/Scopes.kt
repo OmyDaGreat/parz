@@ -89,9 +89,9 @@ class Scopes {
         val outer = prog(paras(10), 0, prog(paras(2), entry = 5))
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(Segment.Field("nested"), Segment.Index(0), Segment.Field("entry")),
-                    Reason.DanglingId("Para", Value.Id(5), 2),
+                    ConformanceKind.DanglingId("Para", Value.Id(5), 2),
                 ),
             ),
             references(outer, "Prog"),
@@ -104,7 +104,7 @@ class Scopes {
         val outer = prog(paras(10), 0, inner)
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(
                         Segment.Field("nested"),
                         Segment.Index(0),
@@ -114,7 +114,7 @@ class Scopes {
                         Segment.Index(0),
                     ) +
                         goToTarget,
-                    Reason.DanglingId("Para", Value.Id(3), 1),
+                    ConformanceKind.DanglingId("Para", Value.Id(3), 1),
                 ),
             ),
             references(outer, "Prog"),
@@ -125,7 +125,7 @@ class Scopes {
     fun outerIdsDoNotSeeInnerTables() {
         val outer = prog(paras(1), 3, prog(paras(5)))
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("entry")), Reason.DanglingId("Para", Value.Id(3), 1))),
+            listOf(ConformanceIssue(listOf(Segment.Field("entry")), ConformanceKind.DanglingId("Para", Value.Id(3), 1))),
             references(outer, "Prog"),
         )
     }
@@ -141,9 +141,9 @@ class Scopes {
         val value = Value.Record(mapOf("prog" to prog(paras(3)), "stray" to para(goTo(0))))
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(Segment.Field("stray"), Segment.Field("body"), Segment.Index(0)) + goToTarget,
-                    Reason.MissingTable("Para"),
+                    ConformanceKind.MissingTable("Para"),
                 ),
             ),
             references(value, "Pair"),
@@ -155,7 +155,12 @@ class Scopes {
         fun program(entry: Int) = Value.Variant("program", mapOf("paras" to paras(1), "entry" to Value.Id(entry)))
         assertEquals(emptyList(), references(program(0), "Unit"))
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Member("program"), Segment.Field("entry")), Reason.DanglingId("Para", Value.Id(1), 1))),
+            listOf(
+                ConformanceIssue(
+                    listOf(Segment.Member("program"), Segment.Field("entry")),
+                    ConformanceKind.DanglingId("Para", Value.Id(1), 1),
+                ),
+            ),
             references(program(1), "Unit"),
         )
     }
@@ -165,7 +170,7 @@ class Scopes {
         fun aliased(entry: Int) = Value.Record(mapOf("paras" to paras(2), "entry" to Value.Id(entry)))
         assertEquals(emptyList(), references(aliased(1), "Aliased"))
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("entry")), Reason.DanglingId("Para", Value.Id(2), 2))),
+            listOf(ConformanceIssue(listOf(Segment.Field("entry")), ConformanceKind.DanglingId("Para", Value.Id(2), 2))),
             references(aliased(2), "Aliased"),
         )
     }
@@ -175,9 +180,9 @@ class Scopes {
         assertEquals(emptyList(), references(Value.Seq(listOf(para(goTo(1)), para())), "Paras"))
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(Segment.Index(0), Segment.Field("body"), Segment.Index(0)) + goToTarget,
-                    Reason.DanglingId("Para", Value.Id(2), 2),
+                    ConformanceKind.DanglingId("Para", Value.Id(2), 2),
                 ),
             ),
             references(Value.Seq(listOf(para(goTo(2)), para())), "Paras"),

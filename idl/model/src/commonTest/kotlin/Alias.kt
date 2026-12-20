@@ -16,7 +16,7 @@ class Alias {
     fun aliasToPrimitive() {
         val schema = Schema(listOf(Decl.Alias("Money", money)))
         Type.Ref("Money").assertAccepts(dec(1234, 2), schema = schema)
-        assertEquals(listOf(mismatch(Reason.WrongKind("decimal", "bool"))), Type.Ref("Money").check(Value.Bool(true), schema))
+        assertEquals(listOf(mismatch(ConformanceKind.WrongKind("decimal", "bool"))), Type.Ref("Money").check(Value.Bool(true), schema))
     }
 
     @Test
@@ -38,7 +38,7 @@ class Alias {
         val schema = Schema(listOf(Decl.Alias("Flags", Seq(Option(Bool)))))
         Type.Ref("Flags").assertAccepts(Value.Seq(listOf(Value.None, Value.Some(Value.Bool(true)))), schema = schema)
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Index(0), Segment.Inner), Reason.WrongKind("bool", "string"))),
+            listOf(ConformanceIssue(listOf(Segment.Index(0), Segment.Inner), ConformanceKind.WrongKind("bool", "string"))),
             Type.Ref("Flags").check(Value.Seq(listOf(Value.Some(Value.Str("")))), schema),
         )
     }

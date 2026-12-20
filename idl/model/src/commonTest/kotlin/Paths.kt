@@ -34,7 +34,7 @@ class Paths {
     @Test
     fun optionInner() =
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Inner), Reason.WrongKind("bool", "string"))),
+            listOf(ConformanceIssue(listOf(Segment.Inner), ConformanceKind.WrongKind("bool", "string"))),
             Option(Bool) check Value.Some(Value.Str("x")),
         )
 
@@ -42,8 +42,8 @@ class Paths {
     fun seqIndices() =
         assertEquals(
             listOf(
-                Mismatch(listOf(Segment.Index(1)), Reason.WrongKind("bool", "string")),
-                Mismatch(listOf(Segment.Index(3)), Reason.WrongKind("bool", "void")),
+                ConformanceIssue(listOf(Segment.Index(1)), ConformanceKind.WrongKind("bool", "string")),
+                ConformanceIssue(listOf(Segment.Index(3)), ConformanceKind.WrongKind("bool", "void")),
             ),
             Seq(Bool) check Value.Seq(listOf(Value.Bool(true), Value.Str(""), Value.Bool(false), Value.Void)),
         )
@@ -52,7 +52,7 @@ class Paths {
     fun recordThroughVariants() =
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(
                         Segment.Field("expr"),
                         Segment.Member("neg"),
@@ -60,7 +60,7 @@ class Paths {
                         Segment.Member("lit"),
                         Segment.Field("text"),
                     ),
-                    Reason.WrongKind("string", "bool"),
+                    ConformanceKind.WrongKind("string", "bool"),
                 ),
             ),
             Type.Ref("Holder").check(Value.Record(mapOf("expr" to neg(lit(Value.Bool(true))))), schema),
@@ -69,7 +69,7 @@ class Paths {
     @Test
     fun seqOfRecords() =
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Index(1), Segment.Field("expr")), Reason.MissingField("expr"))),
+            listOf(ConformanceIssue(listOf(Segment.Index(1), Segment.Field("expr")), ConformanceKind.MissingField("expr"))),
             Seq(Type.Ref("Holder")).check(
                 Value.Seq(listOf(Value.Record(mapOf("expr" to lit(Value.Str("ok")))), Value.Record(emptyMap()))),
                 schema,

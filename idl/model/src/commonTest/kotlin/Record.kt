@@ -30,15 +30,15 @@ class Record {
     fun fieldMismatches() {
         val (schema, ref) = single
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("key")), Reason.MissingField("key"))),
+            listOf(ConformanceIssue(listOf(Segment.Field("key")), ConformanceKind.MissingField("key"))),
             ref.check(Value.Record(emptyMap()), schema),
         )
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("extra")), Reason.ExtraField("extra"))),
+            listOf(ConformanceIssue(listOf(Segment.Field("extra")), ConformanceKind.ExtraField("extra"))),
             ref.check(Value.Record(mapOf("key" to hello, "extra" to hello)), schema),
         )
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("key")), Reason.WrongKind("string", "bool"))),
+            listOf(ConformanceIssue(listOf(Segment.Field("key")), ConformanceKind.WrongKind("string", "bool"))),
             ref.check(Value.Record(mapOf("key" to Value.Bool(true))), schema),
         )
     }
@@ -46,7 +46,7 @@ class Record {
     @Test
     fun wrongKindNamesRecord() {
         val (schema, ref) = single
-        assertEquals(listOf(mismatch(Reason.WrongKind("record", "bool"))), ref.check(Value.Bool(true), schema))
+        assertEquals(listOf(mismatch(ConformanceKind.WrongKind("record", "bool"))), ref.check(Value.Bool(true), schema))
     }
 
     @Test

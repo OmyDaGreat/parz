@@ -1,28 +1,22 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.collecting
-import xyz.malefic.parz.idl.model.Reason.DanglingId
-import xyz.malefic.parz.idl.model.Reason.ExtraField
-import xyz.malefic.parz.idl.model.Reason.InexactLength
-import xyz.malefic.parz.idl.model.Reason.InexactScale
-import xyz.malefic.parz.idl.model.Reason.MissingField
-import xyz.malefic.parz.idl.model.Reason.MissingTable
-import xyz.malefic.parz.idl.model.Reason.NegativeId
-import xyz.malefic.parz.idl.model.Reason.OutOfRange
-import xyz.malefic.parz.idl.model.Reason.TooLong
-import xyz.malefic.parz.idl.model.Reason.TooShort
-import xyz.malefic.parz.idl.model.Reason.UnknownMember
-import xyz.malefic.parz.idl.model.Reason.WrongKind
+import xyz.malefic.parz.idl.model.ConformanceKind.DanglingId
+import xyz.malefic.parz.idl.model.ConformanceKind.ExtraField
+import xyz.malefic.parz.idl.model.ConformanceKind.InexactLength
+import xyz.malefic.parz.idl.model.ConformanceKind.InexactScale
+import xyz.malefic.parz.idl.model.ConformanceKind.MissingField
+import xyz.malefic.parz.idl.model.ConformanceKind.MissingTable
+import xyz.malefic.parz.idl.model.ConformanceKind.NegativeId
+import xyz.malefic.parz.idl.model.ConformanceKind.OutOfRange
+import xyz.malefic.parz.idl.model.ConformanceKind.TooLong
+import xyz.malefic.parz.idl.model.ConformanceKind.TooShort
+import xyz.malefic.parz.idl.model.ConformanceKind.UnknownMember
+import xyz.malefic.parz.idl.model.ConformanceKind.WrongKind
 import xyz.malefic.parz.idl.model.Rounding.PROHIBITED
 import kotlin.text.unicode.codePointCount
-
-/**
- * A mismatch between a type and a value.
- */
-typealias Mismatch = Located<List<Segment>, Reason>
 
 /**
  * A segment of a path, used to locate mismatches.
@@ -94,138 +88,13 @@ val List<Segment>.pretty: String get() =
     }
 
 /**
- * A reason for a mismatch.
- */
-sealed interface Reason {
-    val message: String
-
-    /**
-     * The value has a kind differing from the type.
-     */
-    data class WrongKind(
-        val expected: String,
-        val actual: String,
-    ) : Reason {
-        override val message get() = "expected `$expected`, found `$actual`"
-    }
-
-    /**
-     * The value has a member not reflected in the type.
-     */
-    data class UnknownMember(
-        val name: String,
-    ) : Reason {
-        override val message get() = "unknown member `$name`"
-    }
-
-    /**
-     * The value is missing a field from the type.
-     */
-    data class MissingField(
-        val name: String,
-    ) : Reason {
-        override val message get() = "missing field `$name`"
-    }
-
-    /**
-     * The value has a field not reflected in the type.
-     */
-    data class ExtraField(
-        val name: String,
-    ) : Reason {
-        override val message get() = "unknown field `$name`"
-    }
-
-    /**
-     * The id is at or past the end of its target's table, which has [size] entries.
-     */
-    data class DanglingId(
-        val target: String,
-        val id: Value.Id,
-        val size: Int,
-    ) : Reason {
-        override val message get() =
-            "id `${id.index}` is past the end of `table<$target>`, which has $size ${if (size == 1) "entry" else "entries"}"
-    }
-
-    /**
-     * There's an id for [target] but no `table<target>` under the root value.
-     */
-    data class MissingTable(
-        val target: String,
-    ) : Reason {
-        override val message get() = "no `table<$target>` under the root value"
-    }
-
-    /**
-     * The id value is negative and should be non-negative.
-     */
-    data class NegativeId(
-        val value: Int,
-    ) : Reason {
-        override val message get() = "id `$value` must be non-negative"
-    }
-
-    /**
-     * The value is out of the range of the type.
-     */
-    data class OutOfRange(
-        val value: Value.Decimal,
-        val min: Value.Decimal,
-        val max: Value.Decimal,
-    ) : Reason {
-        override val message get() = "`${value.text()}` is out of range `${min.text()}..${max.text()}`"
-    }
-
-    /**
-     * The value is longer than the maximum length of the type.
-     */
-    data class TooLong(
-        val maxLen: Long,
-        val actual: Long,
-    ) : Reason {
-        override val message get() = "too long: length $actual, at most $maxLen"
-    }
-
-    /**
-     * The value is shorter than the minimum length of the type.
-     */
-    data class TooShort(
-        val minLen: Long,
-        val actual: Long,
-    ) : Reason {
-        override val message get() = "too short: length $actual, at least $minLen"
-    }
-
-    /**
-     * The value does not have the expected length from the type.
-     */
-    data class InexactLength(
-        val exactLen: Long,
-        val actual: Long,
-    ) : Reason {
-        override val message get() = "expected length $exactLen, found $actual"
-    }
-
-    /**
-     * The value has a different scale than the type.
-     */
-    data class InexactScale(
-        val expected: Int,
-        val actual: Int,
-    ) : Reason {
-        override val message get() = "expected at most $expected decimal places, found $actual"
-    }
-}
-
-/**
  * Report a mismatch at [path].
  */
-context(sink: Sink<Mismatch>)
-private fun mismatch(
+context(sink: Sink<ConformanceIssue>)
+private fun issue(
     path: List<Segment>,
-    reason: Reason,
-) = sink.report(Mismatch(path, reason))
+    kind: ConformanceKind,
+) = sink.report(ConformanceIssue(path, kind))
 
 /**
  * Expect a value to be of a certain kind, reporting [WrongKind] at [path] otherwise.
@@ -234,13 +103,13 @@ private fun mismatch(
  * @param v The value to be checked
  * @param f Called with the value if it has the expected kind
  */
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 private inline fun <reified V : Value> expect(
     kind: String,
     v: Value,
     path: List<Segment>,
     f: (V) -> Unit = {},
-) = if (v is V) f(v) else mismatch(path, WrongKind(kind, v.kind))
+) = if (v is V) f(v) else issue(path, WrongKind(kind, v.kind))
 
 /**
  * Check a value against a type, resolving any [Type.Ref] through [schema].
@@ -250,12 +119,12 @@ private inline fun <reified V : Value> expect(
 fun Type.check(
     v: Value,
     schema: Schema,
-): List<Mismatch> = collecting { checkInto(v, schema) }.diagnostics
+): List<ConformanceIssue> = collecting { checkInto(v, schema) }.diagnostics
 
 /**
  * Check a value against a type, reporting each mismatch to the sink as it's found, with paths starting from [path].
  */
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 fun Type.checkInto(
     v: Value,
     schema: Schema,
@@ -272,7 +141,7 @@ fun Type.checkInto(
 
         is Type.Primitive.Id -> {
             expect<Value.Id>(kind, v, path) {
-                if (it.index < 0) mismatch(path, NegativeId(it.index))
+                if (it.index < 0) issue(path, NegativeId(it.index))
             }
         }
 
@@ -280,10 +149,10 @@ fun Type.checkInto(
             expect<Value.Bytes>(kind, v, path) {
                 val size = it.size.toLong()
                 if (exact) {
-                    if (size != maxLen) mismatch(path, InexactLength(maxLen, size))
+                    if (size != maxLen) issue(path, InexactLength(maxLen, size))
                 } else {
-                    if (size > maxLen) mismatch(path, TooLong(maxLen, size))
-                    if (size < minLen) mismatch(path, TooShort(minLen, size))
+                    if (size > maxLen) issue(path, TooLong(maxLen, size))
+                    if (size < minLen) issue(path, TooShort(minLen, size))
                 }
             }
         }
@@ -291,17 +160,17 @@ fun Type.checkInto(
         is Type.Primitive.Str -> {
             expect<Value.Str>(kind, v, path) {
                 val length = it.v.codePointCount(0, it.v.length)
-                if (length > maxLen) mismatch(path, TooLong(maxLen, length.toLong()))
+                if (length > maxLen) issue(path, TooLong(maxLen, length.toLong()))
             }
         }
 
         is Type.Primitive.Decimal -> {
             expect<Value.Decimal>(kind, v, path) { dec ->
-                if (!dec.isExactAt(scale)) mismatch(path, InexactScale(scale, dec.scale))
+                if (!dec.isExactAt(scale)) issue(path, InexactScale(scale, dec.scale))
                 val common = maxOf(scale, dec.scale)
                 val factor = BigInteger.TEN.pow(common - scale)
                 if (dec.rescale(common, PROHIBITED).unscaled !in min * factor..max * factor) {
-                    mismatch(path, OutOfRange(dec, Value.Decimal(min, scale), Value.Decimal(max, scale)))
+                    issue(path, OutOfRange(dec, Value.Decimal(min, scale), Value.Decimal(max, scale)))
                 }
             }
         }
@@ -310,7 +179,7 @@ fun Type.checkInto(
             when (v) {
                 is Value.None -> Unit
                 is Value.Some -> inner.checkInto(v.v, schema, path + Segment.Inner)
-                else -> mismatch(path, WrongKind(kind, v.kind))
+                else -> issue(path, WrongKind(kind, v.kind))
             }
         }
 
@@ -341,7 +210,7 @@ fun Type.checkInto(
     }
 }
 
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 private fun checkItems(
     inner: Type,
     seq: Value.Seq,
@@ -355,7 +224,7 @@ private fun checkItems(
  * - No extra fields may be present
  * - Each field must match up
  */
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 private fun Decl.Record.checkInto(
     v: Value,
     schema: Schema,
@@ -369,7 +238,7 @@ private fun Decl.Record.checkInto(
  * - No extra fields may be present
  * - Each field must match up
  */
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 private fun Decl.Variant.checkInto(
     v: Value,
     schema: Schema,
@@ -377,13 +246,13 @@ private fun Decl.Variant.checkInto(
 ) = expect<Value.Variant>("variant", v, path) { (val name, val payload) ->
     val member = members.find { it.name == name }
     if (member == null) {
-        mismatch(path, UnknownMember(name))
+        issue(path, UnknownMember(name))
     } else {
         checkFields(member.payload, payload, schema, path + Segment.Member(member.name))
     }
 }
 
-context(_: Sink<Mismatch>)
+context(_: Sink<ConformanceIssue>)
 private fun checkFields(
     declared: List<Decl.Record.Field>,
     actual: Value.Fields,
@@ -393,10 +262,10 @@ private fun checkFields(
     declared.forEach { (val name, val type) ->
         val fieldPath = path + Segment.Field(name)
         val value = actual[name]
-        if (value != null) type.checkInto(value, schema, fieldPath) else mismatch(fieldPath, MissingField(name))
+        if (value != null) type.checkInto(value, schema, fieldPath) else issue(fieldPath, MissingField(name))
     }
     val names = declared.mapTo(HashSet()) { it.name }
-    actual.keys.filter { it !in names }.forEach { mismatch(path + Segment.Field(it), ExtraField(it)) }
+    actual.keys.filter { it !in names }.forEach { issue(path + Segment.Field(it), ExtraField(it)) }
 }
 
 /**
@@ -420,8 +289,8 @@ fun checkReferences(
         if (type is Type.Primitive.Id) {
             val size = scope[type.target]
             when {
-                size == null -> mismatch(path, MissingTable(type.target))
-                (v as Value.Id).index >= size -> mismatch(path, DanglingId(type.target, v, size))
+                size == null -> issue(path, MissingTable(type.target))
+                (v as Value.Id).index >= size -> issue(path, DanglingId(type.target, v, size))
             }
         }
     }

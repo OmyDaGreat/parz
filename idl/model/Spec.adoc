@@ -192,4 +192,16 @@ A map's key type must be one of the following, directly or through aliases:
 |IDL126 |error  |an enum member has a payload
 |IDL127 |error  |a byte length is negative
 |IDL128 |info   |no member of a variant has a payload, so it could be an `enum`
+|IDL301 |error  |a value is a different kind than its type
+|IDL302 |error  |a variant value names a member the type lacks
+|IDL303 |error  |a record or payload value lacks a field
+|IDL304 |error  |a record or payload value has a field the type lacks
+|IDL305 |error  |an id is at or past the end of its table
+|IDL306 |error  |an id has no `table<T>` in scope
+|IDL307 |error  |an id is negative
+|IDL308 |error  |a decimal is outside its type's range
+|IDL309 |error  |a string or bytes value is longer than its type allows
+|IDL310 |error  |a bytes value is shorter than its type allows
+|IDL311 |error  |a bytes value isn't its type's exact length
+|IDL312 |error  |a decimal has more decimal places than its type's scale
 |===

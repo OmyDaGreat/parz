@@ -14,7 +14,7 @@ type A = decimal(5, 2)
 (parz 1 (schema range 1) A)
 1000
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == precision-min ==
 -- schema.idl --
 type A = decimal(5, 2)
@@ -31,7 +31,7 @@ type A = decimal(5, 2)
 (parz 1 (schema range 1) A)
 -1000.00
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == zero-precision-holds-only-zero ==
 -- schema.idl --
 type A = decimal(0, 0)
@@ -48,7 +48,7 @@ type A = decimal(0, 0)
 (parz 1 (schema range 1) A)
 1
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == precision-38-max ==
 -- schema.idl --
 type A = decimal(38, 0)
@@ -65,7 +65,7 @@ type A = decimal(38, 0)
 (parz 1 (schema range 1) A)
 100000000000000000000000000000000000000
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == range-bounds-unscaled-min ==
 -- schema.idl --
 type A = decimal(-5..10, 1)
@@ -82,7 +82,7 @@ type A = decimal(-5..10, 1)
 (parz 1 (schema range 1) A)
 -0.6
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == range-bounds-unscaled-max ==
 -- schema.idl --
 type A = decimal(-5..10, 1)
@@ -99,7 +99,7 @@ type A = decimal(-5..10, 1)
 (parz 1 (schema range 1) A)
 1.1
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == negative-range-max ==
 -- schema.idl --
 type A = decimal(-10..-5, 0)
@@ -116,7 +116,7 @@ type A = decimal(-10..-5, 0)
 (parz 1 (schema range 1) A)
 -4
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == single-value-range ==
 -- schema.idl --
 type A = decimal(3..3, 0)
@@ -133,7 +133,7 @@ type A = decimal(3..3, 0)
 (parz 1 (schema range 1) A)
 4
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == negative-scale-multiple ==
 -- schema.idl --
 type A = decimal(9, -2)
@@ -150,7 +150,7 @@ type A = decimal(9, -2)
 (parz 1 (schema range 1) A)
 1250
 -- expect --
-error IDL215 2:1
+error IDL312 2:1
 == negative-scale-max ==
 -- schema.idl --
 type A = decimal(9, -2)
@@ -167,7 +167,7 @@ type A = decimal(9, -2)
 (parz 1 (schema range 1) A)
 100000000000
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == zero-normalization ==
 -- schema.idl --
 type A = decimal(-5..5, 0)

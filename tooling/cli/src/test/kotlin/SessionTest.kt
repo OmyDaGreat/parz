@@ -21,21 +21,21 @@ class SessionTest {
     @Test
     fun reportsSchemaErrorWithLocation() {
         val out = session.output("record A { x: Nope }")
-        assertContains(out, "ERROR: unknown type `Nope` at line 1:15")
+        assertContains(out, "error[IDL101]: unknown type `Nope` at line 1:15")
         assertTrue(session.decls.isEmpty())
     }
 
     @Test
     fun reportsSyntaxErrorWithLocation() {
         val out = session.output("record A { x bool }")
-        assertContains(out, "ERROR: expected `:`, found `bool` at line 1:14")
+        assertContains(out, "error[IDL004]: expected `:`, found `bool` at line 1:14")
         assertTrue(session.decls.isEmpty())
     }
 
     @Test
     fun reportsShapeErrorWithLocation() {
         val out = session.output("record A {}")
-        assertContains(out, "ERROR: record must have at least one field at line 1:1")
+        assertContains(out, "error[IDL120]: record must have at least one field at line 1:1")
         assertTrue(session.decls.isEmpty())
     }
 
@@ -50,7 +50,7 @@ class SessionTest {
     fun laterEntriesSeeEarlierDecls() {
         session.output("record A { x: bool }")
         val out = session.output("record B { a: A }")
-        assertFalse("ERROR" in out, out)
+        assertFalse("error[" in out, out)
         assertEquals(listOf("A", "B"), session.decls.keys.toList())
     }
 
@@ -98,7 +98,7 @@ class SessionTest {
     fun warningsAreShownButDoNotReject() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P> }")
-        assertContains(out, "WARNING: no `table<P>` for `id<P>` at line 1:15")
+        assertContains(out, "warning[IDL108]: no `table<P>` for `id<P>` at line 1:15")
         assertContains(out, "record A {\n  e: id<P>,\n}")
         assertEquals(listOf("P", "A"), session.decls.keys.toList())
     }
@@ -108,7 +108,7 @@ class SessionTest {
         session.output("record P { x: bool }")
         session.output("record A { e: id<P> }")
         val out = session.output("record Prog { ps: table<P> }")
-        assertFalse(out.contains("WARNING"), out)
+        assertFalse(out.contains("warning["), out)
         assertEquals(listOf("P", "A", "Prog"), session.decls.keys.toList())
     }
 
@@ -116,15 +116,15 @@ class SessionTest {
     fun warningsAreReportedOnce() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P> } record B { x: bool }")
-        assertEquals(1, Regex("WARNING").findAll(out).count(), out)
+        assertEquals(1, Regex("""warning\[""").findAll(out).count(), out)
     }
 
     @Test
     fun rejectedDeclarationsOnlyShowErrors() {
         session.output("record P { x: bool }")
         val out = session.output("record A { e: id<P>, y: Nope }")
-        assertContains(out, "ERROR: unknown type `Nope` at line 1:25")
-        assertFalse(out.contains("WARNING"), out)
+        assertContains(out, "error[IDL101]: unknown type `Nope` at line 1:25")
+        assertFalse(out.contains("warning["), out)
         assertEquals(listOf("P"), session.decls.keys.toList())
     }
 }

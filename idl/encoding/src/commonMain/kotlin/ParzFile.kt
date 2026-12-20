@@ -117,7 +117,7 @@ data class ParzFile(
                 decode(body, value.root, schema)
                     ?.also { decoded ->
                         checkReferences(decoded, value.root, schema).forEach {
-                            reportNull(DecodeKind.BadReference(it), body.at(it.at, decoded) ?: value.rootSpan)
+                            sink().report(Diagnostic(body.at(it.at, decoded) ?: value.rootSpan, it.kind))
                         }
                     }?.let { DecodedFile(value.id, value.root, it) }
             }

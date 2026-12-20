@@ -14,7 +14,7 @@ type A = u8
 (parz 1 (schema shorthands 1) A)
 256
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == u8-negative ==
 -- schema.idl --
 type A = u8
@@ -22,7 +22,7 @@ type A = u8
 (parz 1 (schema shorthands 1) A)
 -1
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == i8-min ==
 -- schema.idl --
 type A = i8
@@ -39,7 +39,7 @@ type A = i8
 (parz 1 (schema shorthands 1) A)
 -129
 -- expect --
-error IDL215 2:1
+error IDL308 2:1
 == u64-max ==
 -- schema.idl --
 type A = u64
@@ -65,7 +65,7 @@ type A = u8
 (parz 1 (schema shorthands 1) A)
 1.5
 -- expect --
-error IDL215 2:1
+error IDL312 2:1
 == record-fields-in-canonical-order ==
 -- schema.idl --
 record A { x: u16, y: i16 }

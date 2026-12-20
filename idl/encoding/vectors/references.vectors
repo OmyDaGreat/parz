@@ -16,7 +16,7 @@ type A = table<P>
 (parz 1 (schema references 1) A)
 (((next (some 2))) ((next none)))
 -- expect --
-error IDL223
+error IDL305
 == ids-count-from-zero ==
 -- schema.idl --
 record P { x: bool }
@@ -35,7 +35,7 @@ record A { ps: table<P>, first: id<P> }
 (parz 1 (schema references 1) A)
 ((ps (((x true)))) (first 1))
 -- expect --
-error IDL223
+error IDL305
 == id-outside-table-scope ==
 -- schema.idl --
 record P { x: bool }
@@ -46,7 +46,7 @@ record A { b: B, c: C }
 (parz 1 (schema references 1) A)
 ((b ((ps (((x true)))))) (c ((p 0))))
 -- expect --
-error IDL223
+error IDL306
 == inner-table-hides-outer ==
 -- schema.idl --
 record P { x: bool }
@@ -67,7 +67,7 @@ type A = Prog
 (parz 1 (schema references 1) A)
 ((paras (((x true)) ((x true)) ((x true)))) (subs (((paras (((x false)))) (subs ()) (start 2)))) (start 0))
 -- expect --
-error IDL223
+error IDL305
 == sibling-scopes-are-separate ==
 -- schema.idl --
 record P { x: bool }
@@ -77,7 +77,7 @@ type A = Prog
 (parz 1 (schema references 1) A)
 ((paras (((x true)))) (subs (((paras (((x true)) ((x true)))) (subs ()) (start 1)) ((paras (((x true)))) (subs ()) (start 1)))) (start 0))
 -- expect --
-error IDL223
+error IDL305
 == id-leading-zero ==
 -- schema.idl --
 record P { x: bool }

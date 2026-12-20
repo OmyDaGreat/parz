@@ -1,6 +1,6 @@
 package xyz.malefic.parz.idl.model
 
-import xyz.malefic.parz.idl.model.Reason.TooLong
+import xyz.malefic.parz.idl.model.ConformanceKind.TooLong
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void

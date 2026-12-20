@@ -23,7 +23,7 @@ type A = decimal(9, 2)
 (parz 1 (schema scale 1) A)
 1.00001
 -- expect --
-error IDL215 2:1
+error IDL312 2:1
 == exact-scale ==
 -- schema.idl --
 type A = decimal(9, 2)

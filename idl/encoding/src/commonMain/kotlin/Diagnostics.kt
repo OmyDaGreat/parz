@@ -5,10 +5,7 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.DiagnosticKind
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Severity.ERROR
-import xyz.malefic.parz.idl.model.Mismatch
-import xyz.malefic.parz.idl.model.Reason
 import xyz.malefic.parz.idl.model.Value
-import xyz.malefic.parz.idl.model.pretty
 
 enum class ReadCode(
     override val id: String,
@@ -51,7 +48,6 @@ enum class DecodeCode(
     MissingField("IDL212", ERROR),
     UnknownField("IDL213", ERROR),
     DuplicateField("IDL214", ERROR),
-    DoesNotFit("IDL215", ERROR),
     ExpectedOneValue("IDL216", ERROR),
     MissingHeader("IDL217", ERROR),
     UnsupportedVersion("IDL218", ERROR),
@@ -59,7 +55,6 @@ enum class DecodeCode(
     UnknownRootType("IDL220", ERROR),
     WrongRootType("IDL221", ERROR),
     DuplicateKey("IDL222", ERROR),
-    BadReference("IDL223", ERROR),
 }
 
 typealias DecodeIssue = Diagnostic<DecodeKind>
@@ -95,12 +90,6 @@ sealed class DecodeKind(
         val name: String,
     ) : DecodeKind(DecodeCode.DuplicateField) {
         override val message get() = "duplicate field `$name`"
-    }
-
-    data class DoesNotFit(
-        val reason: Reason,
-    ) : DecodeKind(DecodeCode.DoesNotFit) {
-        override val message get() = reason.message
     }
 
     data class ExpectedOneValue(
@@ -143,11 +132,5 @@ sealed class DecodeKind(
         val key: Value,
     ) : DecodeKind(DecodeCode.DuplicateKey) {
         override val message get() = "duplicate key `${key.pretty}`"
-    }
-
-    data class BadReference(
-        val mismatch: Mismatch,
-    ) : DecodeKind(DecodeCode.BadReference) {
-        override val message get() = "bad reference at `${mismatch.at.pretty}`: ${mismatch.kind.message}"
     }
 }

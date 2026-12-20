@@ -235,7 +235,7 @@ class Headers {
         val text = file(body = "((amount 1.505) (note none))")
         val (value, diagnostics) = ParzFile.decode(text, shop, id)
         assertNull(value)
-        assertEquals(listOf("IDL215"), codes(diagnostics))
+        assertEquals(listOf("IDL312"), codes(diagnostics))
         assertEquals(text.span("1.505"), diagnostics.single().at)
     }
 

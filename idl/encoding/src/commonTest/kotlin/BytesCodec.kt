@@ -1,9 +1,9 @@
 package xyz.malefic.parz.idl.encoding
 
-import xyz.malefic.parz.idl.encoding.DecodeKind.DoesNotFit
-import xyz.malefic.parz.idl.model.Reason.InexactLength
-import xyz.malefic.parz.idl.model.Reason.TooLong
-import xyz.malefic.parz.idl.model.Reason.TooShort
+import xyz.malefic.parz.core.DiagnosticKind
+import xyz.malefic.parz.idl.model.ConformanceKind.InexactLength
+import xyz.malefic.parz.idl.model.ConformanceKind.TooLong
+import xyz.malefic.parz.idl.model.ConformanceKind.TooShort
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
@@ -27,11 +27,11 @@ class BytesCodec {
     private fun error(
         text: String,
         type: Type,
-    ): DecodeKind {
+    ): DiagnosticKind {
         val diagnostics = decodeErrors(text, type)
         assertEquals(1, diagnostics.size, "expected one error decoding $text, got $diagnostics")
         assertEquals(text.span(text), diagnostics.single().at)
-        return diagnostics.single().kind as DecodeKind
+        return diagnostics.single().kind
     }
 
     @Test
@@ -72,16 +72,16 @@ class BytesCodec {
     @Test
     fun exactLength() {
         assertEquals(bytes(1, 2), decodeOk("#x0102", Bytes(2L)))
-        assertEquals(DoesNotFit(InexactLength(2, 1)), error("#x01", Bytes(2L)))
-        assertEquals(DoesNotFit(InexactLength(2, 3)), error("#x010203", Bytes(2L)))
+        assertEquals(InexactLength(2, 1), error("#x01", Bytes(2L)))
+        assertEquals(InexactLength(2, 3), error("#x010203", Bytes(2L)))
         assertEquals("expected length 2, found 1", error("#x01", Bytes(2L)).message)
     }
 
     @Test
     fun lengthRange() {
         val type = Bytes(1L..3L)
-        assertEquals(DoesNotFit(TooShort(1, 0)), error("#x", type))
-        assertEquals(DoesNotFit(TooLong(3, 4)), error("#x01020304", type))
+        assertEquals(TooShort(1, 0), error("#x", type))
+        assertEquals(TooLong(3, 4), error("#x01020304", type))
         assertEquals("too short: length 0, at least 1", error("#x", type).message)
     }
 
@@ -89,7 +89,7 @@ class BytesCodec {
     fun errorsPointIntoRecords() {
         val text = "(#x01 #xzz #x0102030405)"
         val diagnostics = decodeErrors(text, Type.Collection.Single.Seq(Bytes(1L..4L)))
-        assertEquals(listOf("IDL210", "IDL215"), codes(diagnostics))
+        assertEquals(listOf("IDL210", "IDL309"), codes(diagnostics))
         assertEquals(listOf(text.span("#xzz"), text.span("#x0102030405")), diagnostics.map { it.at })
     }
 

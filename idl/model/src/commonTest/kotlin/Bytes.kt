@@ -2,9 +2,9 @@ package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.toBigInteger
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.model.Reason.InexactLength
-import xyz.malefic.parz.idl.model.Reason.TooLong
-import xyz.malefic.parz.idl.model.Reason.TooShort
+import xyz.malefic.parz.idl.model.ConformanceKind.InexactLength
+import xyz.malefic.parz.idl.model.ConformanceKind.TooLong
+import xyz.malefic.parz.idl.model.ConformanceKind.TooShort
 import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
 import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes

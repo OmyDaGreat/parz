@@ -111,7 +111,7 @@ class DirectiveTest {
     @Test
     fun checkReportsErrorsInstead() {
         val out = check("$header\n((amount 12.345) (note none))\n")
-        assertContains(out, "ERROR:")
+        assertContains(out, "error[IDL312]:")
         assertFalse("ok (" in out, out)
     }
 

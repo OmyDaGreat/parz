@@ -1,13 +1,11 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.id
+import xyz.malefic.parz.idl.model.ConformanceKind
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.Mismatch
-import xyz.malefic.parz.idl.model.Reason
 import xyz.malefic.parz.idl.model.Schema
-import xyz.malefic.parz.idl.model.Segment
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -21,7 +19,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /**
- * `id` as a bare non-negative integer, `table` written like `seq`, and reference checks in files (IDL223).
+ * `id` as a bare non-negative integer, `table` written like `seq`, and reference checks in files (IDL305, IDL306).
  */
 class IdsCodec {
     private val schema =
@@ -118,32 +116,23 @@ class IdsCodec {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras (((body ((goTo (target 3))))))) (entry 0))\n"
         val (value, diagnostics) = ParzFile.decode(text, schema, schemaId)
         assertNull(value)
-        val path =
-            listOf(
-                Segment.Field("paras"),
-                Segment.Index(0),
-                Segment.Field("body"),
-                Segment.Index(0),
-                Segment.Member("goTo"),
-                Segment.Field("target"),
-            )
         assertEquals(
-            listOf(DecodeKind.BadReference(Mismatch(path, Reason.DanglingId("Para", Value.Id(3), 1)))),
+            listOf(ConformanceKind.DanglingId("Para", Value.Id(3), 1)),
             diagnostics.map { it.kind },
         )
         assertEquals(
-            "bad reference at `paras[0].body[0]::goTo.target`: id `3` is past the end of `table<Para>`, which has 1 entry",
+            "id `3` is past the end of `table<Para>`, which has 1 entry",
             diagnostics.single().kind.message,
         )
         assertEquals(text.span("3"), diagnostics.single().at)
-        assertEquals("IDL223", diagnostics.single().kind.id)
+        assertEquals("IDL305", diagnostics.single().kind.id)
     }
 
     @Test
     fun decodeFileReportsEveryBadReference() {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras (((body ((goTo (target 3))))))) (entry 9))\n"
         val diagnostics = ParzFile.decode(text, schema, schemaId).diagnostics
-        assertEquals(listOf("IDL223", "IDL223"), codes(diagnostics))
+        assertEquals(listOf("IDL305", "IDL305"), codes(diagnostics))
         assertEquals(listOf(text.span("3"), text.span("9")), diagnostics.map { it.at })
     }
 
@@ -152,12 +141,11 @@ class IdsCodec {
         val text = "(parz 1 (schema ir 1) Prog)\n((paras ()) (entry 0))\n"
         val (value, diagnostics) = ParzFile.decodeLenient(text, schema, schemaId)
         assertEquals(DecodedFile(schemaId, prog, prog(entry = 0)), value)
-        assertEquals(listOf("IDL223"), codes(diagnostics))
+        assertEquals(listOf("IDL305"), codes(diagnostics))
     }
 
     @Test
     fun newCodes() {
         assertEquals("IDL222", DecodeKind.DuplicateKey(Value.Id(1)).id)
-        assertEquals("IDL223", DecodeKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).id)
     }
 }

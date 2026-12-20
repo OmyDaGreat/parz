@@ -15,7 +15,7 @@ fun dec(
     scale: Int = 0,
 ) = Value.Decimal(unscaled, scale)
 
-fun mismatch(reason: Reason) = Mismatch(listOf(), reason)
+fun mismatch(kind: ConformanceKind) = ConformanceIssue(listOf(), kind)
 
 /**
  * Validates [decls] and returns every issue with its location.

@@ -2,7 +2,6 @@ package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import com.ionspin.kotlin.bignum.integer.toBigInteger
-import xyz.malefic.parz.core.Located
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.at
@@ -38,11 +37,6 @@ interface MemberLike {
     val tag: Int
     val payload: List<FieldLike>
 }
-
-/**
- * A shape issue located within one declaration.
- */
-typealias ShapeIssue = Located<DeclLocation, ShapeKind>
 
 fun nameShape(name: String): ShapeKind? = if (name.isBlank()) EmptyName else null
 

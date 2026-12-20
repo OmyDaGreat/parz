@@ -1,13 +1,12 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.AnyDiagnostic
-import xyz.malefic.parz.idl.encoding.DecodeKind.DoesNotFit
 import xyz.malefic.parz.idl.encoding.DecodeKind.DuplicateField
 import xyz.malefic.parz.idl.encoding.DecodeKind.ExpectedOneValue
 import xyz.malefic.parz.idl.encoding.DecodeKind.MissingField
 import xyz.malefic.parz.idl.encoding.DecodeKind.UnknownField
 import xyz.malefic.parz.idl.encoding.DecodeKind.UnknownMember
-import xyz.malefic.parz.idl.model.Reason
+import xyz.malefic.parz.idl.model.ConformanceKind
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -81,28 +80,27 @@ class DecodeErrors {
     }
 
     @Test fun outOfRange() {
-        val kind = assertIs<DoesNotFit>(error("1000.01", money).kind)
-        assertIs<Reason.OutOfRange>(kind.reason)
-        assertIs<DoesNotFit>(error("-1", count).kind)
-        assertIs<DoesNotFit>(error("256", count).kind)
+        assertIs<ConformanceKind.OutOfRange>(error("1000.01", money).kind)
+        assertIs<ConformanceKind.OutOfRange>(error("-1", count).kind)
+        assertIs<ConformanceKind.OutOfRange>(error("256", count).kind)
     }
 
     @Test fun tooManyDecimalPlaces() {
         val diagnostic = error("1.505", money)
-        assertEquals(DoesNotFit(Reason.InexactScale(2, 3)), diagnostic.kind)
+        assertEquals(ConformanceKind.InexactScale(2, 3), diagnostic.kind)
         assertEquals("expected at most 2 decimal places, found 3", diagnostic.kind.message)
-        assertIs<DoesNotFit>(error("125", decimal(-100, 100, -1)).kind)
-        assertIs<DoesNotFit>(error("0.5", count).kind)
+        assertIs<ConformanceKind.InexactScale>(error("125", decimal(-100, 100, -1)).kind)
+        assertIs<ConformanceKind.InexactScale>(error("0.5", count).kind)
     }
 
     @Test fun stringTooLong() {
         val diagnostic = error("\"123456789\"", Str(8))
-        assertEquals(DoesNotFit(Reason.TooLong(8, 9)), diagnostic.kind)
+        assertEquals(ConformanceKind.TooLong(8, 9), diagnostic.kind)
         assertEquals("too long: length 9, at most 8", diagnostic.kind.message)
     }
 
     @Test fun errorPointsAtTheLeafNotTheRecord() {
-        assertIs<DoesNotFit>(error("((amount 1.505) (note none))", line, at = "1.505").kind)
+        assertIs<ConformanceKind.InexactScale>(error("((amount 1.505) (note none))", line, at = "1.505").kind)
         assertIs<DecodeKind.Expected>(error("((amount 1) (note (some 5)))", line, at = "5").kind)
     }
 
@@ -153,21 +151,21 @@ class DecodeErrors {
 
     @Test fun everyFieldErrorIsReportedInOnePass() =
         assertEquals(
-            listOf("IDL215", "IDL213", "IDL214", "IDL212"),
+            listOf("IDL312", "IDL213", "IDL214", "IDL212"),
             codes(decodeErrors("((amount 1.505) (bogus 1) (amount 2))", line)),
         )
 
     @Test fun everySeqItemErrorIsReported() {
         val text = "(1 x 2 1.505 y)"
         val diagnostics = decodeErrors(text, Seq(money))
-        assertEquals(listOf("IDL210", "IDL215", "IDL210"), codes(diagnostics))
+        assertEquals(listOf("IDL210", "IDL312", "IDL210"), codes(diagnostics))
         assertEquals(listOf(text.span("x"), text.span("1.505"), text.span("y")), diagnostics.map { it.at })
     }
 
     @Test fun errorsDeepInsideNestedValues() {
         val text = "((lines (((amount 1) (note none)) ((amount x) (note none)))) (status (failed (why \"too long!\") (code 3))))"
         val diagnostics = decodeErrors(text, order)
-        assertEquals(listOf("IDL210", "IDL215"), codes(diagnostics))
+        assertEquals(listOf("IDL210", "IDL309"), codes(diagnostics))
         assertEquals(listOf(text.span("x"), text.span("\"too long!\"")), diagnostics.map { it.at })
     }
 

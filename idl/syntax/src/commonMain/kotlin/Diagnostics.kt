@@ -9,8 +9,6 @@ import xyz.malefic.parz.core.Severity.ERROR
 import xyz.malefic.parz.idl.model.ShapeKind
 import kotlin.text.unicode.CodePoint
 
-typealias SyntaxIssue = Diagnostic<SyntaxKind>
-
 enum class SyntaxCode(
     override val id: String,
     override val severity: Severity,
@@ -27,6 +25,8 @@ enum class SyntaxCode(
     IntegerOutOfRange("IDL011", ERROR),
     EmptyPayload("IDL012", ERROR),
 }
+
+typealias SyntaxIssue = Diagnostic<SyntaxKind>
 
 sealed class SyntaxKind(
     override val code: Code,

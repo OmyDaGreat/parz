@@ -69,7 +69,7 @@ class References {
     @Test
     fun ids() {
         Id("Para").assertAccepts(Value.Id(0), Value.Id(Int.MAX_VALUE))
-        assertEquals(listOf(mismatch(Reason.NegativeId(-1))), Id("Para") check Value.Id(-1))
+        assertEquals(listOf(mismatch(ConformanceKind.NegativeId(-1))), Id("Para") check Value.Id(-1))
         Id("Para").assertRejectsOtherKinds()
     }
 
@@ -78,7 +78,7 @@ class References {
         val type = Table(Bool)
         type.assertAccepts(Value.Seq(emptyList()), Value.Seq(listOf(Value.Bool(true))))
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Index(1)), Reason.WrongKind("bool", "string"))),
+            listOf(ConformanceIssue(listOf(Segment.Index(1)), ConformanceKind.WrongKind("bool", "string"))),
             type check Value.Seq(listOf(Value.Bool(true), Value.Str("x"))),
         )
         type.assertRejectsOtherKinds(setOf("seq"))
@@ -88,13 +88,13 @@ class References {
     fun checkIntoStartsAtTheGivenPath() {
         val prefix = listOf(Segment.Field("outer"))
         val reported = collecting { Bool.checkInto(Value.Str("x"), Schema.EMPTY, prefix) }.diagnostics
-        assertEquals(listOf(Mismatch(prefix, Reason.WrongKind("bool", "string"))), reported)
+        assertEquals(listOf(ConformanceIssue(prefix, ConformanceKind.WrongKind("bool", "string"))), reported)
     }
 
     @Test
     fun mapEntryPathsNameTheKey() =
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Entry(Value.Str("k"))), Reason.WrongKind("bool", "string"))),
+            listOf(ConformanceIssue(listOf(Segment.Entry(Value.Str("k"))), ConformanceKind.WrongKind("bool", "string"))),
             Map(Str(), Bool) check Value.Map(mapOf(Value.Str("k") to Value.Str("x"))),
         )
 
@@ -114,9 +114,9 @@ class References {
     fun danglingIdInsideATableEntry() =
         assertEquals(
             listOf(
-                Mismatch(
+                ConformanceIssue(
                     listOf(Segment.Field("paras"), Segment.Index(0), Segment.Field("body"), Segment.Index(1)) + goToTarget,
-                    Reason.DanglingId("Para", Value.Id(5), 1),
+                    ConformanceKind.DanglingId("Para", Value.Id(5), 1),
                 ),
             ),
             references(prog(listOf(para(stop, goTo(5))))),
@@ -125,7 +125,7 @@ class References {
     @Test
     fun idEqualToTheSizeIsDangling() =
         assertEquals(
-            listOf(Reason.DanglingId("Para", Value.Id(2), 2)),
+            listOf(ConformanceKind.DanglingId("Para", Value.Id(2), 2)),
             references(prog(listOf(para(), para()), entry = 2)).map { it.kind },
         )
 
@@ -133,8 +133,11 @@ class References {
     fun danglingRootIdAndMapKey() =
         assertEquals(
             listOf(
-                Mismatch(listOf(Segment.Field("entry")), Reason.DanglingId("Para", Value.Id(1), 1)),
-                Mismatch(listOf(Segment.Field("facts"), Segment.Key(Value.Id(3))), Reason.DanglingId("Para", Value.Id(3), 1)),
+                ConformanceIssue(listOf(Segment.Field("entry")), ConformanceKind.DanglingId("Para", Value.Id(1), 1)),
+                ConformanceIssue(
+                    listOf(Segment.Field("facts"), Segment.Key(Value.Id(3))),
+                    ConformanceKind.DanglingId("Para", Value.Id(3), 1),
+                ),
             ),
             references(prog(listOf(para()), entry = 1, facts = mapOf(Value.Id(3) to Value.Bool(true)))),
         )
@@ -142,7 +145,7 @@ class References {
     @Test
     fun idsWithoutATableUnderTheRoot() =
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("body"), Segment.Index(0)) + goToTarget, Reason.MissingTable("Para"))),
+            listOf(ConformanceIssue(listOf(Segment.Field("body"), Segment.Index(0)) + goToTarget, ConformanceKind.MissingTable("Para"))),
             references(para(goTo(0)), Type.Ref("Para")),
         )
 
@@ -166,7 +169,7 @@ class References {
         fun h(o: Value) = Value.Record(mapOf("ps" to Value.Seq(emptyList()), "o" to o))
         assertEquals(emptyList(), checkReferences(h(Value.None), Type.Ref("H"), holder))
         assertEquals(
-            listOf(Mismatch(listOf(Segment.Field("o"), Segment.Inner), Reason.DanglingId("P", Value.Id(0), 0))),
+            listOf(ConformanceIssue(listOf(Segment.Field("o"), Segment.Inner), ConformanceKind.DanglingId("P", Value.Id(0), 0))),
             checkReferences(h(Value.Some(Value.Id(0))), Type.Ref("H"), holder),
         )
     }

@@ -43,7 +43,7 @@ fun decodeFromStringLenient(
     collecting {
         val sexps = readSexps(text)
         when (val single = sexps.singleOrNull()) {
-            null -> null.also { sink().report(Diagnostic(sexps[1].span, DecodeKind.ExpectedOneValue(sexps.size))) }
+            null -> null.also { sink().report(Diagnostic(sexps.getOrNull(1)?.span, DecodeKind.ExpectedOneValue(sexps.size))) }
             else -> decode(single, type, schema)
         }
     }
@@ -268,15 +268,15 @@ private fun decodeFields(
 }
 
 /** Checks range, length, and scale on a decoded leaf, so the error points at that leaf. */
-context(sink: Sink<DecodeIssue>)
+context(sink: Sink<AnyDiagnostic>)
 private fun fits(
     value: Value,
     type: Type,
     sexp: Sexp,
 ): Value? =
-    when (val mismatch = type.check(value, Schema.EMPTY).firstOrNull()) {
+    when (val issue = type.check(value, Schema.EMPTY).firstOrNull()) {
         null -> value
-        else -> sexp.fail(DecodeKind.DoesNotFit(mismatch.kind))
+        else -> null.also { sink.report(Diagnostic(sexp.span, issue.kind)) }
     }
 
 private val DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")
