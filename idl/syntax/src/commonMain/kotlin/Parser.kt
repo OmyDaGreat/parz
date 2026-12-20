@@ -13,15 +13,15 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Void
 import xyz.malefic.parz.idl.model.bytesShape
 import xyz.malefic.parz.idl.model.decimalShape
 import xyz.malefic.parz.idl.model.strShape
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDeclKeyword
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InlineDecl
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.IntegerOutOfRange
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InvalidType
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.PrecisionOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDecimalBounds
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDeclKeyword
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
+import xyz.malefic.parz.idl.syntax.SyntaxKind.InlineDecl
+import xyz.malefic.parz.idl.syntax.SyntaxKind.IntegerOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.InvalidType
+import xyz.malefic.parz.idl.syntax.SyntaxKind.PrecisionOutOfRange
 import xyz.malefic.parz.idl.syntax.TypeSyntax.Primitive
 
 /** An item parsed between an [open] and a [close] symbol, such as the `bool` in `seq<bool>`. */
@@ -38,7 +38,7 @@ private data class Enclosed<out T>(
  * @param sink The sink to report diagnostics to.
  * @return The parsed [SchemaSyntax].
  */
-context(sink: Sink<SyntaxDiagnostic>)
+context(sink: Sink<SyntaxIssue>)
 fun parse(tokens: List<Token>) = Parser(tokens, sink).schema()
 
 @Suppress("ObjectInheritsException")
@@ -52,7 +52,7 @@ private object Abort : Exception()
  */
 internal class Parser(
     private val tokens: List<Token>,
-    private val sink: Sink<SyntaxDiagnostic>,
+    private val sink: Sink<SyntaxIssue>,
 ) {
     private var pos = 0
 
@@ -62,7 +62,7 @@ internal class Parser(
     private val done get() = current is Token.EOF
 
     private fun fail(
-        kind: SyntaxErrorKind,
+        kind: SyntaxKind,
         at: SourceSpan,
     ): Nothing {
         sink.report(Diagnostic(at, kind))
@@ -284,7 +284,7 @@ internal class Parser(
         val emptyPayloadSpanStart = here.start
         if (peek('(')) {
             payload =
-                fields('(' to ')').ifEmpty { fail(SyntaxErrorKind.EmptyPayload(text), SourceSpan(emptyPayloadSpanStart, prior.span.end)) }
+                fields('(' to ')').ifEmpty { fail(SyntaxKind.EmptyPayload(text), SourceSpan(emptyPayloadSpanStart, prior.span.end)) }
         }
         if (!accept('=')) return MemberSyntax(text, span, autoTag, null, payload)
         val tagSpan = here

@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import xyz.malefic.parz.core.Severity
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl.Alias
 import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Decl.Record.Field

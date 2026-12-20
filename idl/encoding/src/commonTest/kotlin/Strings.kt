@@ -49,7 +49,7 @@ class Strings {
         val source = """"bad \q ok""""
         val (value, diagnostics) = read(source)
         assertEquals(listOf(str("bad  ok")), value.withoutSpans())
-        assertEquals(listOf(SexpErrorKind.BadEscape), diagnostics.map { it.kind })
+        assertEquals(listOf(ReadKind.BadEscape), diagnostics.map { it.kind })
         assertEquals(source.span("""\q"""), diagnostics.single().at)
     }
 
@@ -78,7 +78,7 @@ class Strings {
     fun unterminated() {
         val (value, diagnostics) = read("\"abc")
         assertEquals(listOf(str("abc")), value.withoutSpans())
-        assertEquals(listOf(SexpErrorKind.UnterminatedString), diagnostics.map { it.kind })
+        assertEquals(listOf(ReadKind.UnterminatedString), diagnostics.map { it.kind })
         assertEquals(SourceSpan(0, 1), diagnostics.single().at)
     }
 

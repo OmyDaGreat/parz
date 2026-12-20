@@ -1,12 +1,12 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.AnyDiagnostic
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.DoesNotFit
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.DuplicateField
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.ExpectedOneValue
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.MissingField
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnknownField
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnknownMember
+import xyz.malefic.parz.idl.encoding.DecodeKind.DoesNotFit
+import xyz.malefic.parz.idl.encoding.DecodeKind.DuplicateField
+import xyz.malefic.parz.idl.encoding.DecodeKind.ExpectedOneValue
+import xyz.malefic.parz.idl.encoding.DecodeKind.MissingField
+import xyz.malefic.parz.idl.encoding.DecodeKind.UnknownField
+import xyz.malefic.parz.idl.encoding.DecodeKind.UnknownMember
 import xyz.malefic.parz.idl.model.Reason
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
@@ -43,7 +43,7 @@ class DecodeErrors {
         type: Type,
         at: String = text,
     ) {
-        assertIs<CodecErrorKind.Expected>(error(text, type, at).kind, text)
+        assertIs<DecodeKind.Expected>(error(text, type, at).kind, text)
     }
 
     @Test fun wrongFormForEachType() {
@@ -103,7 +103,7 @@ class DecodeErrors {
 
     @Test fun errorPointsAtTheLeafNotTheRecord() {
         assertIs<DoesNotFit>(error("((amount 1.505) (note none))", line, at = "1.505").kind)
-        assertIs<CodecErrorKind.Expected>(error("((amount 1) (note (some 5)))", line, at = "5").kind)
+        assertIs<DecodeKind.Expected>(error("((amount 1) (note (some 5)))", line, at = "5").kind)
     }
 
     @Test fun unknownMemberUnderlinesTheName() {

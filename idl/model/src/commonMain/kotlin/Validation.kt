@@ -12,17 +12,17 @@ import xyz.malefic.parz.idl.model.Decl.Alias
 import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant
-import xyz.malefic.parz.idl.model.SchemaIssueKind.CyclicType
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateDecl
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateFieldName
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateMemberName
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateMemberTag
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateTable
-import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
-import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidTarget
-import xyz.malefic.parz.idl.model.SchemaIssueKind.MisplacedTable
-import xyz.malefic.parz.idl.model.SchemaIssueKind.MissingTable
-import xyz.malefic.parz.idl.model.SchemaIssueKind.UnknownType
+import xyz.malefic.parz.idl.model.SchemaKind.CyclicType
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateDecl
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateFieldName
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateMemberName
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateMemberTag
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateTable
+import xyz.malefic.parz.idl.model.SchemaKind.InvalidMapKey
+import xyz.malefic.parz.idl.model.SchemaKind.InvalidTarget
+import xyz.malefic.parz.idl.model.SchemaKind.MisplacedTable
+import xyz.malefic.parz.idl.model.SchemaKind.MissingTable
+import xyz.malefic.parz.idl.model.SchemaKind.UnknownType
 
 /**
  * An enum representing the different steps in a type path.
@@ -76,12 +76,12 @@ private typealias ByName = Map<String, IndexedValue<Decl>>
 /**
  * An issue located within one declaration.
  */
-private typealias DeclIssue = Located<DeclLocation, SchemaIssueKind>
+private typealias DeclIssue = Located<DeclLocation, SchemaKind>
 
 /**
  * An issue located by its path within one written type.
  */
-private typealias TypeIssue = Located<TypePath, SchemaIssueKind>
+private typealias TypeIssue = Located<TypePath, SchemaKind>
 
 /**
  * Validates a list of declarations, reporting any errors found at the index of the declaration they're in.
@@ -241,7 +241,7 @@ private fun Type.check(
 private fun Type.targetIssue(
     byName: ByName,
     tables: Set<String>,
-): SchemaIssueKind? {
+): SchemaKind? {
     val target =
         when (this) {
             is Type.Primitive.Id -> target

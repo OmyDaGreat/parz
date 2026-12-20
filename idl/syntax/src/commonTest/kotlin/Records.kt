@@ -4,7 +4,7 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

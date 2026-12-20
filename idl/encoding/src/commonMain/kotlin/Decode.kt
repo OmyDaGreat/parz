@@ -43,7 +43,7 @@ fun decodeFromStringLenient(
     collecting {
         val sexps = readSexps(text)
         when (val single = sexps.singleOrNull()) {
-            null -> null.also { sink().report(Diagnostic(sexps[1].span, CodecErrorKind.ExpectedOneValue(sexps.size))) }
+            null -> null.also { sink().report(Diagnostic(sexps[1].span, DecodeKind.ExpectedOneValue(sexps.size))) }
             else -> decode(single, type, schema)
         }
     }
@@ -62,52 +62,52 @@ fun decode(
 ): Value? =
     when (type) {
         Type.Primitive.Void -> {
-            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Void else sexp.fail(CodecErrorKind.Expected("`()`"))
+            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Void else sexp.fail(DecodeKind.Expected("`()`"))
         }
 
         Type.Primitive.Bool -> {
             when ((sexp as? Sexp.Atom)?.text) {
                 "true" -> Value.Bool(true)
                 "false" -> Value.Bool(false)
-                else -> sexp.fail(CodecErrorKind.Expected("`true` or `false`"))
+                else -> sexp.fail(DecodeKind.Expected("`true` or `false`"))
             }
         }
 
         is Type.Primitive.Id -> {
-            val id = (sexp as? Sexp.Atom)?.text?.takeIf { DIGITS.matches(it) } ?: return sexp.fail(CodecErrorKind.Expected("an id"))
+            val id = (sexp as? Sexp.Atom)?.text?.takeIf { DIGITS.matches(it) } ?: return sexp.fail(DecodeKind.Expected("an id"))
             val n: Int
             try {
                 n = id.toBigInteger().intValue(true)
             } catch (_: ArithmeticException) {
-                return sexp.fail(CodecErrorKind.Expected("an id"))
+                return sexp.fail(DecodeKind.Expected("an id"))
             }
             fits(Value.Id(n), type, sexp)
         }
 
         is Type.Primitive.Bytes -> {
             if (sexp !is Sexp.Atom || !sexp.text.startsWith("#x")) {
-                sexp.fail(CodecErrorKind.Expected("bytes like `#xc1c2`"))
+                sexp.fail(DecodeKind.Expected("bytes like `#xc1c2`"))
             } else {
                 val hex =
-                    sexp.text.substring(2).takeIf { HEX.matches(it) } ?: return sexp.fail(CodecErrorKind.Expected("bytes like `#xc1c2`"))
+                    sexp.text.substring(2).takeIf { HEX.matches(it) } ?: return sexp.fail(DecodeKind.Expected("bytes like `#xc1c2`"))
                 fits(Value.Bytes(hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()), type, sexp)
             }
         }
 
         is Type.Primitive.Decimal -> {
             val parsed = parseDecimal(sexp)
-            if (parsed == null) sexp.fail(CodecErrorKind.Expected("a decimal")) else fits(parsed.rescaleIfExact(type.scale), type, sexp)
+            if (parsed == null) sexp.fail(DecodeKind.Expected("a decimal")) else fits(parsed.rescaleIfExact(type.scale), type, sexp)
         }
 
         is Type.Primitive.Str -> {
-            if (sexp is Sexp.Str) fits(Value.Str(sexp.value), type, sexp) else sexp.fail(CodecErrorKind.Expected("a string"))
+            if (sexp is Sexp.Str) fits(Value.Str(sexp.value), type, sexp) else sexp.fail(DecodeKind.Expected("a string"))
         }
 
         is Type.Collection.Single.Option -> {
             when {
                 sexp is Sexp.Atom && sexp.text == "none" -> Value.None
                 sexp.isForm("some") && (sexp as Sexp.List).items.size == 2 -> decode(sexp.items[1], type.inner, schema)?.let(Value::Some)
-                else -> sexp.fail(CodecErrorKind.Expected("`none` or `(some ...)`"))
+                else -> sexp.fail(DecodeKind.Expected("`none` or `(some ...)`"))
             }
         }
 
@@ -115,7 +115,7 @@ fun decode(
             if (sexp is Sexp.List) {
                 all(sexp.items.map { decode(it, type.inner, schema) })?.let(Value::Seq)
             } else {
-                sexp.fail(CodecErrorKind.Expected("a list"))
+                sexp.fail(DecodeKind.Expected("a list"))
             }
         }
 
@@ -125,12 +125,12 @@ fun decode(
                 var failed = false
                 for (pair in sexp.items) {
                     if (pair !is Sexp.List) {
-                        pair.fail(CodecErrorKind.Expected("`(key value)`"))
+                        pair.fail(DecodeKind.Expected("`(key value)`"))
                         failed = true
                         continue
                     }
                     if (pair.items.size != 2) {
-                        pair.fail(CodecErrorKind.Expected("`(key value)`"))
+                        pair.fail(DecodeKind.Expected("`(key value)`"))
                         failed = true
                         continue
                     }
@@ -140,7 +140,7 @@ fun decode(
                             continue
                         }
                     if (key in map) {
-                        pair.items[0].fail(CodecErrorKind.DuplicateKey(key))
+                        pair.items[0].fail(DecodeKind.DuplicateKey(key))
                         failed = true
                         continue
                     }
@@ -153,7 +153,7 @@ fun decode(
                 }
                 if (failed) null else Value.Map(map)
             } else {
-                sexp.fail(CodecErrorKind.Expected("a list"))
+                sexp.fail(DecodeKind.Expected("a list"))
             }
         }
 
@@ -161,7 +161,7 @@ fun decode(
             if (sexp is Sexp.List) {
                 all(sexp.items.map { decode(it, type.inner, schema) })?.let(Value::Seq)
             } else {
-                sexp.fail(CodecErrorKind.Expected("a list"))
+                sexp.fail(DecodeKind.Expected("a list"))
             }
         }
 
@@ -187,7 +187,7 @@ private fun decodeRecord(
         schema,
     )?.let(Value::Record)
 } else {
-    sexp.fail(CodecErrorKind.Expected("a record"))
+    sexp.fail(DecodeKind.Expected("a record"))
 }
 
 context(sink: Sink<AnyDiagnostic>)
@@ -201,8 +201,8 @@ private fun decodeVariant(
             is Sexp.Atom -> sexp
             is Sexp.List -> sexp.items.firstOrNull() as? Sexp.Atom
             is Sexp.Str -> null
-        } ?: return sexp.fail(CodecErrorKind.Expected("a member of `${decl.name}`"))
-    (val name, val payload) = decl.members.find { it.name == head.text } ?: return head.fail(CodecErrorKind.UnknownMember(head.text))
+        } ?: return sexp.fail(DecodeKind.Expected("a member of `${decl.name}`"))
+    (val name, val payload) = decl.members.find { it.name == head.text } ?: return head.fail(DecodeKind.UnknownMember(head.text))
     return when {
         payload.isEmpty() && sexp is Sexp.Atom -> {
             Value.Variant(name)
@@ -215,11 +215,11 @@ private fun decodeVariant(
         }
 
         payload.isEmpty() -> {
-            sexp.fail(CodecErrorKind.Expected("`$name` without fields"))
+            sexp.fail(DecodeKind.Expected("`$name` without fields"))
         }
 
         else -> {
-            sexp.fail(CodecErrorKind.Expected("`($name (field value) ...)`"))
+            sexp.fail(DecodeKind.Expected("`($name (field value) ...)`"))
         }
     }
 }
@@ -240,17 +240,17 @@ private fun decodeFields(
         val name = entry.fieldName()
         when {
             name == null -> {
-                entry.fail(CodecErrorKind.Expected("`(field value)`"))
+                entry.fail(DecodeKind.Expected("`(field value)`"))
                 failed = true
             }
 
             name.text !in byName -> {
-                name.fail(CodecErrorKind.UnknownField(name.text))
+                name.fail(DecodeKind.UnknownField(name.text))
                 failed = true
             }
 
             !seen.add(name.text) -> {
-                name.fail(CodecErrorKind.DuplicateField(name.text))
+                name.fail(DecodeKind.DuplicateField(name.text))
                 failed = true
             }
 
@@ -261,14 +261,14 @@ private fun decodeFields(
         }
     }
     declared.filter { it.name !in seen }.forEach {
-        whole.fail(CodecErrorKind.MissingField(it.name))
+        whole.fail(DecodeKind.MissingField(it.name))
         failed = true
     }
     return if (failed) null else values
 }
 
 /** Checks range, length, and scale on a decoded leaf, so the error points at that leaf. */
-context(sink: Sink<Diagnostic<CodecErrorKind>>)
+context(sink: Sink<DecodeIssue>)
 private fun fits(
     value: Value,
     type: Type,
@@ -276,7 +276,7 @@ private fun fits(
 ): Value? =
     when (val mismatch = type.check(value, Schema.EMPTY).firstOrNull()) {
         null -> value
-        else -> sexp.fail(CodecErrorKind.DoesNotFit(mismatch.kind))
+        else -> sexp.fail(DecodeKind.DoesNotFit(mismatch.kind))
     }
 
 private val DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")
@@ -295,8 +295,8 @@ private fun Sexp.fieldName() = (this as? Sexp.List)?.takeIf { it.items.size == 2
 private fun <T : Any> all(items: List<T?>): List<T>? = if (null in items) null else items.requireNoNulls()
 
 @IgnorableReturnValue
-context(sink: Sink<Diagnostic<CodecErrorKind>>)
-private fun Sexp.fail(kind: CodecErrorKind): Value? = null.also { sink.report(Diagnostic(span, kind)) }
+context(sink: Sink<DecodeIssue>)
+private fun Sexp.fail(kind: DecodeKind): Value? = null.also { sink.report(Diagnostic(span, kind)) }
 
 /**
  * The span of the part of this S-expression at [path], or of the deepest part the path reaches. [value] is what this was decoded

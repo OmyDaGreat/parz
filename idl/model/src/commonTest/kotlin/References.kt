@@ -6,8 +6,8 @@ import xyz.malefic.parz.core.id
 import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidTarget
-import xyz.malefic.parz.idl.model.SchemaIssueKind.MissingTable
+import xyz.malefic.parz.idl.model.SchemaKind.InvalidTarget
+import xyz.malefic.parz.idl.model.SchemaKind.MissingTable
 import xyz.malefic.parz.idl.model.Step.Inner
 import xyz.malefic.parz.idl.model.Step.Key
 import xyz.malefic.parz.idl.model.Type.Collection.Map

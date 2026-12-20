@@ -2,8 +2,8 @@ package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.model.SchemaIssueKind
-import xyz.malefic.parz.idl.model.ShapeErrorKind
+import xyz.malefic.parz.idl.model.SchemaKind
+import xyz.malefic.parz.idl.model.ShapeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -17,40 +17,40 @@ class Codes {
 
     private val syntax =
         listOf(
-            SyntaxErrorKind.UnexpectedCharacter('x'.toCodePoint()),
-            SyntaxErrorKind.InlineDecl("record"),
-            SyntaxErrorKind.ExpectedDeclKeyword(token),
-            SyntaxErrorKind.ExpectedSymbol('x', token),
-            SyntaxErrorKind.ExpectedWord(token),
-            SyntaxErrorKind.ExpectedInt(token),
-            SyntaxErrorKind.ExpectedOption(emptyList(), ""),
-            SyntaxErrorKind.PrecisionOutOfRange(BigInteger.ZERO),
-            SyntaxErrorKind.ExpectedDecimalBounds(token),
-            SyntaxErrorKind.IntegerOutOfRange(BigInteger.ZERO, "Int"),
-            SyntaxErrorKind.EmptyPayload("m"),
+            SyntaxKind.UnexpectedCharacter('x'.toCodePoint()),
+            SyntaxKind.InlineDecl("record"),
+            SyntaxKind.ExpectedDeclKeyword(token),
+            SyntaxKind.ExpectedSymbol('x', token),
+            SyntaxKind.ExpectedWord(token),
+            SyntaxKind.ExpectedInt(token),
+            SyntaxKind.ExpectedOption(emptyList(), ""),
+            SyntaxKind.PrecisionOutOfRange(BigInteger.ZERO),
+            SyntaxKind.ExpectedDecimalBounds(token),
+            SyntaxKind.IntegerOutOfRange(BigInteger.ZERO, "Int"),
+            SyntaxKind.EmptyPayload("m"),
         )
 
     private val shape =
         listOf(
-            ShapeErrorKind.EmptyRecord,
-            ShapeErrorKind.EmptyVariant,
-            ShapeErrorKind.EmptyName,
-            ShapeErrorKind.NegativeTag(-1),
-            ShapeErrorKind.EmptyRange(BigInteger.ONE, BigInteger.ZERO),
-            ShapeErrorKind.NonPositiveLength(0),
-            ShapeErrorKind.EnumPayload("m"),
-            ShapeErrorKind.NegativeLength(-1),
-            ShapeErrorKind.VariantNoPayloads,
+            ShapeKind.EmptyRecord,
+            ShapeKind.EmptyVariant,
+            ShapeKind.EmptyName,
+            ShapeKind.NegativeTag(-1),
+            ShapeKind.EmptyRange(BigInteger.ONE, BigInteger.ZERO),
+            ShapeKind.NonPositiveLength(0),
+            ShapeKind.EnumPayload("m"),
+            ShapeKind.NegativeLength(-1),
+            ShapeKind.VariantNoPayloads,
         )
 
     private val schema =
         listOf(
-            SchemaIssueKind.UnknownType("X"),
-            SchemaIssueKind.DuplicateFieldName("f"),
-            SchemaIssueKind.DuplicateMemberName("m"),
-            SchemaIssueKind.DuplicateMemberTag(0),
-            SchemaIssueKind.CyclicType(emptyList()),
-            SchemaIssueKind.DuplicateDecl("A"),
+            SchemaKind.UnknownType("X"),
+            SchemaKind.DuplicateFieldName("f"),
+            SchemaKind.DuplicateMemberName("m"),
+            SchemaKind.DuplicateMemberTag(0),
+            SchemaKind.CyclicType(emptyList()),
+            SchemaKind.DuplicateDecl("A"),
         )
 
     @Test
@@ -83,8 +83,8 @@ class Codes {
 
     @Test
     fun invalidTypeUsesWrappedCode() {
-        val wrapped = ShapeErrorKind.NonPositiveLength(0)
-        assertEquals(wrapped.id, SyntaxErrorKind.InvalidType(wrapped).id)
-        assertEquals(wrapped.message, SyntaxErrorKind.InvalidType(wrapped).message)
+        val wrapped = ShapeKind.NonPositiveLength(0)
+        assertEquals(wrapped.id, SyntaxKind.InvalidType(wrapped).id)
+        assertEquals(wrapped.message, SyntaxKind.InvalidType(wrapped).message)
     }
 }

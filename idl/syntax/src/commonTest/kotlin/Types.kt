@@ -3,8 +3,8 @@ package xyz.malefic.parz.idl.syntax
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
+import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -12,13 +12,13 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InlineDecl
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.IntegerOutOfRange
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InvalidType
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.PrecisionOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDecimalBounds
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
+import xyz.malefic.parz.idl.syntax.SyntaxKind.InlineDecl
+import xyz.malefic.parz.idl.syntax.SyntaxKind.IntegerOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.InvalidType
+import xyz.malefic.parz.idl.syntax.SyntaxKind.PrecisionOutOfRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

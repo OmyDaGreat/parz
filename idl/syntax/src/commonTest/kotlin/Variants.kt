@@ -4,10 +4,10 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.EmptyPayload
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.IntegerOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.EmptyPayload
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.IntegerOutOfRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

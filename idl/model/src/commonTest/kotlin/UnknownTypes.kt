@@ -2,7 +2,7 @@ package xyz.malefic.parz.idl.model
 
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.UnknownType
+import xyz.malefic.parz.idl.model.SchemaKind.UnknownType
 import xyz.malefic.parz.idl.model.Step.Inner
 import xyz.malefic.parz.idl.model.Step.Key
 import xyz.malefic.parz.idl.model.Step.Value

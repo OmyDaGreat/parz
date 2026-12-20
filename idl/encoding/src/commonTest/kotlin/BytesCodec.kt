@@ -1,6 +1,6 @@
 package xyz.malefic.parz.idl.encoding
 
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.DoesNotFit
+import xyz.malefic.parz.idl.encoding.DecodeKind.DoesNotFit
 import xyz.malefic.parz.idl.model.Reason.InexactLength
 import xyz.malefic.parz.idl.model.Reason.TooLong
 import xyz.malefic.parz.idl.model.Reason.TooShort
@@ -27,11 +27,11 @@ class BytesCodec {
     private fun error(
         text: String,
         type: Type,
-    ): CodecErrorKind {
+    ): DecodeKind {
         val diagnostics = decodeErrors(text, type)
         assertEquals(1, diagnostics.size, "expected one error decoding $text, got $diagnostics")
         assertEquals(text.span(text), diagnostics.single().at)
-        return diagnostics.single().kind as CodecErrorKind
+        return diagnostics.single().kind as DecodeKind
     }
 
     @Test
@@ -58,15 +58,15 @@ class BytesCodec {
     @Test
     fun malformed() {
         listOf("#xc1c", "#xzz", "#x-1", "#x+1", "#xg0", "#X00", "c1c2", "0xc1", "#c1", "x00").forEach { text ->
-            assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error(text, any), text)
+            assertEquals(DecodeKind.Expected("bytes like `#xc1c2`"), error(text, any), text)
         }
     }
 
     @Test
     fun wrongForms() {
-        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("\"#xc1\"", any))
-        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("(#xc1)", any))
-        assertEquals(CodecErrorKind.Expected("bytes like `#xc1c2`"), error("()", any))
+        assertEquals(DecodeKind.Expected("bytes like `#xc1c2`"), error("\"#xc1\"", any))
+        assertEquals(DecodeKind.Expected("bytes like `#xc1c2`"), error("(#xc1)", any))
+        assertEquals(DecodeKind.Expected("bytes like `#xc1c2`"), error("()", any))
     }
 
     @Test

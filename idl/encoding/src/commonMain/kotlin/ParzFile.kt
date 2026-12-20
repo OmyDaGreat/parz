@@ -103,21 +103,21 @@ data class ParzFile(
                 if (value == null) return@collecting null
 
                 fun reportNull(
-                    e: CodecErrorKind,
+                    e: DecodeKind,
                     span: SourceSpan? = value.rootSpan,
                 ) = null.also { sink().report(Diagnostic(span, e)) }
 
                 if (expected != null && value.root != expected) {
-                    return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, value.root.name))
+                    return@collecting reportNull(DecodeKind.WrongRootType(expected.name, value.root.name))
                 }
                 if (value.body.size != 1) {
-                    return@collecting reportNull(CodecErrorKind.ExpectedOneValue(value.body.size), null)
+                    return@collecting reportNull(DecodeKind.ExpectedOneValue(value.body.size), null)
                 }
                 val body = value.body.single()
                 decode(body, value.root, schema)
                     ?.also { decoded ->
                         checkReferences(decoded, value.root, schema).forEach {
-                            reportNull(CodecErrorKind.BadReference(it), body.at(it.at, decoded) ?: value.rootSpan)
+                            reportNull(DecodeKind.BadReference(it), body.at(it.at, decoded) ?: value.rootSpan)
                         }
                     }?.let { DecodedFile(value.id, value.root, it) }
             }
@@ -129,7 +129,7 @@ data class ParzFile(
         ): Checked<ParzFile?, AnyDiagnostic> =
             collecting {
                 fun fail(
-                    kind: CodecErrorKind,
+                    kind: DecodeKind,
                     span: SourceSpan?,
                 ) = null.also { sink().report(Diagnostic(span, kind)) }
 
@@ -137,18 +137,18 @@ data class ParzFile(
                 val parts = (sexps.firstOrNull() as? Sexp.List)?.items
                 val header = parts?.firstOrNull() as? Sexp.Atom
                 if (header?.text != "parz") {
-                    return@collecting fail(CodecErrorKind.MissingHeader, sexps.firstOrNull()?.span)
+                    return@collecting fail(DecodeKind.MissingHeader, sexps.firstOrNull()?.span)
                 }
 
                 fun malformed(span: SourceSpan? = null) =
                     fail(
-                        CodecErrorKind.Expected("`(parz <version> (schema <name> <version>) <Root>)`"),
+                        DecodeKind.Expected("`(parz <version> (schema <name> <version>) <Root>)`"),
                         span ?: sexps.first().span,
                     )
 
                 val versionPart = parts.getOrNull(1) ?: return@collecting malformed()
                 val (text, span) = versionPart as? Sexp.Atom ?: return@collecting malformed(parts[1].span)
-                if (text != FORMAT_VERSION.toString()) return@collecting fail(CodecErrorKind.UnsupportedVersion(text), span)
+                if (text != FORMAT_VERSION.toString()) return@collecting fail(DecodeKind.UnsupportedVersion(text), span)
 
                 val givenSchemaPart = parts.getOrNull(2) ?: return@collecting malformed()
                 val givenSchema = givenSchemaPart as? Sexp.List ?: return@collecting malformed(givenSchemaPart.span)
@@ -164,13 +164,13 @@ data class ParzFile(
                 if (id != null &&
                     headerId != id
                 ) {
-                    return@collecting fail(CodecErrorKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
+                    return@collecting fail(DecodeKind.SchemaMismatch(id, givenSchema.print()), givenSchema.span)
                 }
 
                 val rootPart = parts.getOrNull(3) ?: return@collecting malformed()
                 val [rText, rSpan] = rootPart as? Sexp.Atom ?: return@collecting malformed(rootPart.span)
                 if (rText !in schema.decls.map { it.name }) {
-                    return@collecting fail(CodecErrorKind.UnknownRootType(rText), rSpan)
+                    return@collecting fail(DecodeKind.UnknownRootType(rText), rSpan)
                 }
 
                 if ((parts.getOrNull(4)) != null) return@collecting malformed(parts[4].span)

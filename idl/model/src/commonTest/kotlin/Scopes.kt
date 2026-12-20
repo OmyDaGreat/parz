@@ -3,8 +3,8 @@ package xyz.malefic.parz.idl.model
 import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateTable
-import xyz.malefic.parz.idl.model.SchemaIssueKind.MisplacedTable
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateTable
+import xyz.malefic.parz.idl.model.SchemaKind.MisplacedTable
 import xyz.malefic.parz.idl.model.Type.Collection.Map
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq

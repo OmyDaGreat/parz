@@ -6,6 +6,7 @@ import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.FieldLike
 import xyz.malefic.parz.idl.model.MemberLike

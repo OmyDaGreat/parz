@@ -28,42 +28,42 @@ enum class SchemaCode(
 /**
  * Diagnostics relevant to the parsing and processing of the schema.
  */
-sealed class SchemaIssueKind(
+sealed class SchemaKind(
     override val code: SchemaCode,
 ) : DiagnosticKind {
     data class UnknownType(
         val name: String,
-    ) : SchemaIssueKind(SchemaCode.UnknownType) {
+    ) : SchemaKind(SchemaCode.UnknownType) {
         override val message get() = "unknown type `$name`"
     }
 
     data class DuplicateFieldName(
         val name: String,
-    ) : SchemaIssueKind(SchemaCode.DuplicateFieldName) {
+    ) : SchemaKind(SchemaCode.DuplicateFieldName) {
         override val message get() = "duplicate field name `$name`"
     }
 
     data class DuplicateMemberName(
         val name: String,
-    ) : SchemaIssueKind(SchemaCode.DuplicateMemberName) {
+    ) : SchemaKind(SchemaCode.DuplicateMemberName) {
         override val message get() = "duplicate member name `$name`"
     }
 
     data class DuplicateMemberTag(
         val tag: Int,
-    ) : SchemaIssueKind(SchemaCode.DuplicateMemberTag) {
+    ) : SchemaKind(SchemaCode.DuplicateMemberTag) {
         override val message get() = "duplicate member tag `$tag`"
     }
 
     data class CyclicType(
         val cycle: List<String>,
-    ) : SchemaIssueKind(SchemaCode.CyclicType) {
+    ) : SchemaKind(SchemaCode.CyclicType) {
         override val message get() = "cyclic type definition `${cycle.joinToString(" -> ")}`"
     }
 
     data class DuplicateDecl(
         val name: String,
-    ) : SchemaIssueKind(SchemaCode.DuplicateDecl) {
+    ) : SchemaKind(SchemaCode.DuplicateDecl) {
         override val message get() = "duplicate declaration `$name`"
     }
 
@@ -72,7 +72,7 @@ sealed class SchemaIssueKind(
      */
     data class InvalidMapKey(
         val key: Type,
-    ) : SchemaIssueKind(SchemaCode.InvalidMapKey) {
+    ) : SchemaKind(SchemaCode.InvalidMapKey) {
         override val message get() =
             "invalid map key `${key.pretty}` (keys must be bool, string, id, bytes, decimal, or an enum)"
     }
@@ -82,7 +82,7 @@ sealed class SchemaIssueKind(
      */
     data class MissingTable(
         val name: String,
-    ) : SchemaIssueKind(SchemaCode.MissingTable) {
+    ) : SchemaKind(SchemaCode.MissingTable) {
         override val message get() = "no `table<$name>` for `id<$name>`"
     }
 
@@ -92,7 +92,7 @@ sealed class SchemaIssueKind(
      */
     data class InvalidTarget(
         val type: Type,
-    ) : SchemaIssueKind(SchemaCode.InvalidTarget) {
+    ) : SchemaKind(SchemaCode.InvalidTarget) {
         private val target get() = (type as? Type.Collection.Single.Table)?.inner?.pretty ?: (type as Type.Primitive.Id).target
         override val message get() =
             "`${if (type is Type.Primitive.Id) "id" else "table"}` target must be a record or variant, found `$target`"
@@ -100,13 +100,13 @@ sealed class SchemaIssueKind(
 
     data class MisplacedTable(
         val type: Type,
-    ) : SchemaIssueKind(SchemaCode.MisplacedTable) {
+    ) : SchemaKind(SchemaCode.MisplacedTable) {
         override val message get() = "`${type.pretty}` must be a field's whole type, not nested in another type"
     }
 
     data class DuplicateTable(
         val target: String,
-    ) : SchemaIssueKind(SchemaCode.DuplicateTable) {
+    ) : SchemaKind(SchemaCode.DuplicateTable) {
         override val message get() = "duplicate `table<$target>`"
     }
 }
@@ -122,7 +122,7 @@ data class SchemaLocation(
     val decl: Int,
     val part: DeclLocation = DeclLocation(),
 )
-typealias SchemaIssue = Located<SchemaLocation, SchemaIssueKind>
+typealias SchemaIssue = Located<SchemaLocation, SchemaKind>
 
 enum class ShapeCode(
     override val id: String,
@@ -142,53 +142,53 @@ enum class ShapeCode(
 /**
  * Diagnostics relevant to the shapes of types and declarations.
  */
-sealed class ShapeErrorKind(
+sealed class ShapeKind(
     override val code: ShapeCode,
 ) : DiagnosticKind {
-    data object EmptyRecord : ShapeErrorKind(ShapeCode.EmptyRecord) {
+    data object EmptyRecord : ShapeKind(ShapeCode.EmptyRecord) {
         override val message get() = "record must have at least one field"
     }
 
-    data object EmptyVariant : ShapeErrorKind(ShapeCode.EmptyVariant) {
+    data object EmptyVariant : ShapeKind(ShapeCode.EmptyVariant) {
         override val message get() = "variant must have at least one member"
     }
 
-    data object EmptyName : ShapeErrorKind(ShapeCode.EmptyName) {
+    data object EmptyName : ShapeKind(ShapeCode.EmptyName) {
         override val message get() = "name must not be empty"
     }
 
     data class NegativeTag(
         val tag: Int,
-    ) : ShapeErrorKind(ShapeCode.NegativeTag) {
+    ) : ShapeKind(ShapeCode.NegativeTag) {
         override val message get() = "member tag `$tag` must be non-negative"
     }
 
     data class EmptyRange(
         val min: BigInteger,
         val max: BigInteger,
-    ) : ShapeErrorKind(ShapeCode.EmptyRange) {
+    ) : ShapeKind(ShapeCode.EmptyRange) {
         override val message get() = "range `$min..$max` is empty"
     }
 
     data class NonPositiveLength(
         val length: Long,
-    ) : ShapeErrorKind(ShapeCode.NonPositiveLength) {
+    ) : ShapeKind(ShapeCode.NonPositiveLength) {
         override val message get() = "length `$length` must be positive"
     }
 
     data class EnumPayload(
         val member: String,
-    ) : ShapeErrorKind(ShapeCode.EnumPayload) {
+    ) : ShapeKind(ShapeCode.EnumPayload) {
         override val message get() = "enum member `$member` must not have a payload"
     }
 
     data class NegativeLength(
         val length: Long,
-    ) : ShapeErrorKind(ShapeCode.NegativeLength) {
+    ) : ShapeKind(ShapeCode.NegativeLength) {
         override val message get() = "length `$length` must be non-negative"
     }
 
-    data object VariantNoPayloads : ShapeErrorKind(ShapeCode.VariantNoPayloads) {
+    data object VariantNoPayloads : ShapeKind(ShapeCode.VariantNoPayloads) {
         override val message get() = "no member of this variant has a payload; it could be an `enum`"
     }
 }

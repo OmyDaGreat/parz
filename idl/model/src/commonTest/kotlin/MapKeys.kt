@@ -4,7 +4,7 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
+import xyz.malefic.parz.idl.model.SchemaKind.InvalidMapKey
 import xyz.malefic.parz.idl.model.Step.Inner
 import xyz.malefic.parz.idl.model.Step.Key
 import xyz.malefic.parz.idl.model.Step.Value
@@ -35,7 +35,7 @@ class MapKeys {
     private fun keyedBy(
         key: Type,
         vararg others: Decl,
-    ): List<SchemaIssueKind> {
+    ): List<SchemaKind> {
         val field = Field("m", Map(key, Bool))
         val decl = Decl.Record("A", listOf(field))
         return kinds(decl, *others)

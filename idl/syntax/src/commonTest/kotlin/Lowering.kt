@@ -4,10 +4,10 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EnumPayload
-import xyz.malefic.parz.idl.model.ShapeErrorKind.VariantNoPayloads
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRecord
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyVariant
+import xyz.malefic.parz.idl.model.ShapeKind.EnumPayload
+import xyz.malefic.parz.idl.model.ShapeKind.VariantNoPayloads
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq

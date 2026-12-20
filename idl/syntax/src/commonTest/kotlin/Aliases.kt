@@ -2,8 +2,8 @@ package xyz.malefic.parz.idl.syntax
 
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

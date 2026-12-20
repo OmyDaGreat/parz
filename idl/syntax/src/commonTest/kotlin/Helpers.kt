@@ -37,7 +37,7 @@ fun errors(source: String) = SchemaSyntax.parse(source).diagnostics
 /**
  * The single syntax error in [source].
  */
-fun error(source: String): SyntaxDiagnostic {
+fun error(source: String): SyntaxIssue {
     val all = errors(source)
     assertEquals(1, all.size, "expected exactly one syntax error, got $all")
     return all.single()

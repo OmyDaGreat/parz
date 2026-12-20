@@ -7,12 +7,12 @@ import kotlin.text.unicode.CodePoint
 import kotlin.text.unicode.appendCodePoint
 import kotlin.text.unicode.toCodePoint
 
-context(sink: Sink<Diagnostic<SexpErrorKind>>)
+context(sink: Sink<ReadIssue>)
 fun readSexps(source: String): List<Sexp> = Reader(source, sink).all()
 
 private class Reader(
     private val source: String,
-    private val sink: Sink<Diagnostic<SexpErrorKind>>,
+    private val sink: Sink<ReadIssue>,
 ) {
     private var i = 0
 
@@ -32,7 +32,7 @@ private class Reader(
     private fun readOne(): Sexp? =
         when (source[i]) {
             '(' -> list()
-            ')' -> null.also { report(SexpErrorKind.UnexpectedClose, i, ++i) }
+            ')' -> null.also { report(ReadKind.UnexpectedClose, i, ++i) }
             '"' -> str()
             else -> atom()
         }
@@ -42,7 +42,7 @@ private class Reader(
         val items = mutableListOf<Sexp>()
         while (true) {
             if (!skip()) {
-                report(SexpErrorKind.UnclosedList, start, start + 1)
+                report(ReadKind.UnclosedList, start, start + 1)
                 return Sexp.List(items, SourceSpan(start, i))
             }
             if (source[i] == ')') return Sexp.List(items, SourceSpan(start, ++i))
@@ -75,12 +75,12 @@ private class Reader(
                         'r' -> append('\r')
                         't' -> append('\t')
                         'u' -> unicode(escapeStart)?.let { appendCodePoint(it) }
-                        else -> report(SexpErrorKind.BadEscape, escapeStart, i)
+                        else -> report(ReadKind.BadEscape, escapeStart, i)
                     }
                 }
             }
         if (i >= source.length) {
-            report(SexpErrorKind.UnterminatedString, start, start + 1)
+            report(ReadKind.UnterminatedString, start, start + 1)
             return Sexp.Str(value, SourceSpan(start, i))
         }
         i++
@@ -91,24 +91,24 @@ private class Reader(
 
     private fun unicode(escapeStart: Int): CodePoint? {
         fun reportNull(
-            kind: SexpErrorKind,
+            kind: ReadKind,
             start: Int,
             end: Int,
         ) = report(kind, start, end).let { null }
 
-        if (source.getOrNull(i) != '{') return reportNull(SexpErrorKind.BadEscape, escapeStart, i)
+        if (source.getOrNull(i) != '{') return reportNull(ReadKind.BadEscape, escapeStart, i)
         val digitsStart = ++i
         while (i < source.length && source[i].isHex()) i++
         val digits = source.substring(digitsStart, i)
-        if (source.getOrNull(i) != '}' || digits.isEmpty() || digits.length > 6) return reportNull(SexpErrorKind.BadEscape, escapeStart, i)
+        if (source.getOrNull(i) != '}' || digits.isEmpty() || digits.length > 6) return reportNull(ReadKind.BadEscape, escapeStart, i)
         i++
         val code = digits.toInt(16)
-        if (code > 0x10FFFF || code in 0xD800..0xDFFF) return reportNull(SexpErrorKind.BadEscape, escapeStart, i)
+        if (code > 0x10FFFF || code in 0xD800..0xDFFF) return reportNull(ReadKind.BadEscape, escapeStart, i)
         return code.toCodePoint()
     }
 
     private fun report(
-        kind: SexpErrorKind,
+        kind: ReadKind,
         start: Int,
         end: Int,
     ) = sink.report(Diagnostic(SourceSpan(start, end), kind))

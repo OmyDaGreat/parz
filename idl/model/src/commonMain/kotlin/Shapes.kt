@@ -7,15 +7,16 @@ import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.at
 import xyz.malefic.parz.core.collecting
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyName
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EnumPayload
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeTag
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
-import xyz.malefic.parz.idl.model.ShapeErrorKind.VariantNoPayloads
+import xyz.malefic.parz.core.severity
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyName
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRecord
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyVariant
+import xyz.malefic.parz.idl.model.ShapeKind.EnumPayload
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeTag
+import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
+import xyz.malefic.parz.idl.model.ShapeKind.VariantNoPayloads
 
 /*
  * Shape checks: the problems a declaration or type has on its own, written once for the model's constructors and the syntax's
@@ -41,28 +42,28 @@ interface MemberLike {
 /**
  * A shape issue located within one declaration.
  */
-typealias ShapeIssue = Located<DeclLocation, ShapeErrorKind>
+typealias ShapeIssue = Located<DeclLocation, ShapeKind>
 
-fun nameShape(name: String): ShapeErrorKind? = if (name.isBlank()) EmptyName else null
+fun nameShape(name: String): ShapeKind? = if (name.isBlank()) EmptyName else null
 
-fun tagShape(tag: Int): ShapeErrorKind? = if (tag < 0) NegativeTag(tag) else null
+fun tagShape(tag: Int): ShapeKind? = if (tag < 0) NegativeTag(tag) else null
 
 fun bytesShape(
     min: Long,
     max: Long,
-): ShapeErrorKind? =
+): ShapeKind? =
     when {
         min < 0 -> NegativeLength(min)
         min > max -> EmptyRange(min.toBigInteger(), max.toBigInteger())
         else -> null
     }
 
-fun strShape(maxLen: Long): ShapeErrorKind? = if (maxLen <= 0) NonPositiveLength(maxLen) else null
+fun strShape(maxLen: Long): ShapeKind? = if (maxLen <= 0) NonPositiveLength(maxLen) else null
 
 fun decimalShape(
     min: BigInteger,
     max: BigInteger,
-): ShapeErrorKind? = if (min > max) EmptyRange(min, max) else null
+): ShapeKind? = if (min > max) EmptyRange(min, max) else null
 
 context(sink: Sink<ShapeIssue>)
 fun recordShape(
@@ -116,7 +117,7 @@ fun aliasShape(name: String) {
 /**
  * Throws if [issue] is not `null`.
  */
-fun requireShape(issue: ShapeErrorKind?) = require(issue == null) { "Shape validation failed: ${issue?.message}" }
+fun requireShape(issue: ShapeKind?) = require(issue == null) { "Shape validation failed: ${issue?.message}" }
 
 /**
  * Throws if [check] reports any issue of severity error.

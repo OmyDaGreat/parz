@@ -3,7 +3,7 @@ package xyz.malefic.parz.idl.syntax
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.UnexpectedCharacter
+import xyz.malefic.parz.idl.syntax.SyntaxKind.UnexpectedCharacter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.text.unicode.codePointAt

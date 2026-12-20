@@ -46,7 +46,7 @@ sealed interface Token {
     }
 }
 
-context(sink: Sink<SyntaxDiagnostic>)
+context(sink: Sink<SyntaxIssue>)
 fun lex(source: String): List<Token> =
     buildList {
         var i = 0
@@ -80,7 +80,7 @@ fun lex(source: String): List<Token> =
 
                 else -> {
                     i += cp.size
-                    sink.report(Diagnostic(SourceSpan(start, i), SyntaxErrorKind.UnexpectedCharacter(cp)))
+                    sink.report(Diagnostic(SourceSpan(start, i), SyntaxKind.UnexpectedCharacter(cp)))
                 }
             }
         }

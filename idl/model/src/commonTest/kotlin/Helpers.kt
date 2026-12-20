@@ -32,7 +32,7 @@ fun kinds(vararg decls: Decl) = issues(*decls).map { it.kind }
  */
 fun issue(
     decl: Int,
-    kind: SchemaIssueKind,
+    kind: SchemaKind,
     part: DeclLocation = DeclLocation(),
 ) = SchemaIssue(SchemaLocation(decl, part), kind)
 

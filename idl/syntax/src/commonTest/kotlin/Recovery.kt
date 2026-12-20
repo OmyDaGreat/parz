@@ -1,10 +1,10 @@
 package xyz.malefic.parz.idl.syntax
 
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDeclKeyword
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.UnexpectedCharacter
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDeclKeyword
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
+import xyz.malefic.parz.idl.syntax.SyntaxKind.UnexpectedCharacter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.text.unicode.toCodePoint

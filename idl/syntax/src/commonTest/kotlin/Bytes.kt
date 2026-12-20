@@ -2,13 +2,13 @@ package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.id
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDecimalBounds
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedInt
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.IntegerOutOfRange
-import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.InvalidType
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDecimalBounds
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
+import xyz.malefic.parz.idl.syntax.SyntaxKind.IntegerOutOfRange
+import xyz.malefic.parz.idl.syntax.SyntaxKind.InvalidType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

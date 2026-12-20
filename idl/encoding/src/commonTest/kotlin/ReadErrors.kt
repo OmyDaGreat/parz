@@ -14,28 +14,28 @@ class ReadErrors {
     fun strayClose() {
         val (value, diagnostics) = read(")")
         assertEquals(emptyList(), value)
-        assertEquals(listOf(Diagnostic(SourceSpan(0, 1), SexpErrorKind.UnexpectedClose)), diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(0, 1), ReadKind.UnexpectedClose)), diagnostics)
     }
 
     @Test
     fun strayCloseBetweenItems() {
         val (value, diagnostics) = read("a ) b")
         assertEquals(listOf(atom("a"), atom("b")), value.withoutSpans())
-        assertEquals(listOf(Diagnostic(SourceSpan(2, 3), SexpErrorKind.UnexpectedClose)), diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(2, 3), ReadKind.UnexpectedClose)), diagnostics)
     }
 
     @Test
     fun extraCloseAfterList() {
         val (value, diagnostics) = read("(a))")
         assertEquals(listOf(list(atom("a"))), value.withoutSpans())
-        assertEquals(listOf(Diagnostic(SourceSpan(3, 4), SexpErrorKind.UnexpectedClose)), diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(3, 4), ReadKind.UnexpectedClose)), diagnostics)
     }
 
     @Test
     fun unclosedList() {
         val (value, diagnostics) = read("(a")
         assertEquals(listOf(Sexp.List(listOf(Sexp.Atom("a", SourceSpan(1, 2))), SourceSpan(0, 2))), value)
-        assertEquals(listOf(Diagnostic(SourceSpan(0, 1), SexpErrorKind.UnclosedList)), diagnostics)
+        assertEquals(listOf(Diagnostic(SourceSpan(0, 1), ReadKind.UnclosedList)), diagnostics)
     }
 
     @Test
@@ -44,7 +44,7 @@ class ReadErrors {
         val (value, diagnostics) = read(source)
         assertEquals(listOf(list(atom("a"), list(atom("b")))), value.withoutSpans())
         assertEquals(
-            setOf(Diagnostic(SourceSpan(0, 1), SexpErrorKind.UnclosedList), Diagnostic(SourceSpan(3, 4), SexpErrorKind.UnclosedList)),
+            setOf(Diagnostic(SourceSpan(0, 1), ReadKind.UnclosedList), Diagnostic(SourceSpan(3, 4), ReadKind.UnclosedList)),
             diagnostics.toSet(),
         )
     }
@@ -52,7 +52,7 @@ class ReadErrors {
     @Test
     fun unterminatedStringInsideList() =
         assertEquals(
-            setOf(SexpErrorKind.UnterminatedString, SexpErrorKind.UnclosedList),
+            setOf(ReadKind.UnterminatedString, ReadKind.UnclosedList),
             read("(\"a").diagnostics.map { it.kind }.toSet(),
         )
 

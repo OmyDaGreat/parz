@@ -71,7 +71,7 @@ class IdsCodec {
         listOf("-1", "+1", "01", "1.0", "1e3", "x", "\"1\"", "(1)", "${Int.MAX_VALUE + 1L}", "99999999999999999999").forEach { text ->
             val (value, diagnostics) = decodedWith(text, id)
             assertNull(value, text)
-            assertEquals(listOf(CodecErrorKind.Expected("an id")), diagnostics.map { it.kind }, text)
+            assertEquals(listOf(DecodeKind.Expected("an id")), diagnostics.map { it.kind }, text)
             assertEquals(text.span(text), diagnostics.single().at, text)
         }
     }
@@ -128,7 +128,7 @@ class IdsCodec {
                 Segment.Field("target"),
             )
         assertEquals(
-            listOf(CodecErrorKind.BadReference(Mismatch(path, Reason.DanglingId("Para", Value.Id(3), 1)))),
+            listOf(DecodeKind.BadReference(Mismatch(path, Reason.DanglingId("Para", Value.Id(3), 1)))),
             diagnostics.map { it.kind },
         )
         assertEquals(
@@ -157,7 +157,7 @@ class IdsCodec {
 
     @Test
     fun newCodes() {
-        assertEquals("IDL222", CodecErrorKind.DuplicateKey(Value.Id(1)).id)
-        assertEquals("IDL223", CodecErrorKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).id)
+        assertEquals("IDL222", DecodeKind.DuplicateKey(Value.Id(1)).id)
+        assertEquals("IDL223", DecodeKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).id)
     }
 }

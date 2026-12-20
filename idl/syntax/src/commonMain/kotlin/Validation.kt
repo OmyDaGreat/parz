@@ -5,10 +5,11 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.DeclLocation
 import xyz.malefic.parz.idl.model.SchemaIssue
-import xyz.malefic.parz.idl.model.SchemaIssueKind
+import xyz.malefic.parz.idl.model.SchemaKind
 import xyz.malefic.parz.idl.model.SchemaLocation
 import xyz.malefic.parz.idl.model.Step
 import xyz.malefic.parz.idl.model.TypePath
@@ -40,7 +41,7 @@ fun SchemaSyntax.accept(existing: List<Decl>): List<Accepted> {
         val problems = validate(existing + pending.map { it.decl }).diagnostics
         val own = problems.mapNotNull { p -> (p.at.decl - existing.size).takeIf { it >= 0 }?.let { IndexedValue(it, p) } }
         val errors = problems.filter { it.kind.severity == Severity.ERROR }
-        val inCycles = errors.mapNotNull { it.kind as? SchemaIssueKind.CyclicType }.flatMapTo(HashSet()) { it.cycle }
+        val inCycles = errors.mapNotNull { it.kind as? SchemaKind.CyclicType }.flatMapTo(HashSet()) { it.cycle }
         val rejected =
             own.filter { (val value) -> value.kind.severity == Severity.ERROR }.mapTo(HashSet()) { it.index } +
                 pending.indices.filter { pending[it].decl.name in inCycles }

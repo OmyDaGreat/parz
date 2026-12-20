@@ -3,16 +3,17 @@ package xyz.malefic.parz.idl.model
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyName
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRecord
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyVariant
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EnumPayload
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeTag
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
-import xyz.malefic.parz.idl.model.ShapeErrorKind.VariantNoPayloads
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyName
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRecord
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyVariant
+import xyz.malefic.parz.idl.model.ShapeKind.EnumPayload
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeTag
+import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
+import xyz.malefic.parz.idl.model.ShapeKind.VariantNoPayloads
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,7 +51,7 @@ class Shape {
     ) = collecting { variantShape(name, members.toList(), isEnum) }.diagnostics
 
     private fun shape(
-        kind: ShapeErrorKind,
+        kind: ShapeKind,
         at: DeclLocation = DeclLocation(),
     ) = ShapeIssue(at, kind)
 

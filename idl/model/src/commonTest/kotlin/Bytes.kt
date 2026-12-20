@@ -5,8 +5,8 @@ import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Reason.InexactLength
 import xyz.malefic.parz.idl.model.Reason.TooLong
 import xyz.malefic.parz.idl.model.Reason.TooShort
-import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
+import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import kotlin.test.Test
 import kotlin.test.assertEquals

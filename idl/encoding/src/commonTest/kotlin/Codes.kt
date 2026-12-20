@@ -8,10 +8,10 @@ import kotlin.test.assertEquals
 class Codes {
     private val kinds =
         listOf(
-            SexpErrorKind.UnexpectedClose,
-            SexpErrorKind.UnclosedList,
-            SexpErrorKind.UnterminatedString,
-            SexpErrorKind.BadEscape,
+            ReadKind.UnexpectedClose,
+            ReadKind.UnclosedList,
+            ReadKind.UnterminatedString,
+            ReadKind.BadEscape,
         )
 
     @Test
@@ -24,20 +24,20 @@ class Codes {
             kinds.map { it.message },
         )
 
-    private val codecKinds =
+    private val decodeKinds =
         listOf(
-            CodecErrorKind.Expected("a decimal"),
-            CodecErrorKind.UnknownMember("m"),
-            CodecErrorKind.MissingField("f"),
-            CodecErrorKind.UnknownField("f"),
-            CodecErrorKind.DuplicateField("f"),
-            CodecErrorKind.DoesNotFit(Reason.TooLong(1, 2)),
-            CodecErrorKind.ExpectedOneValue(0),
-            CodecErrorKind.MissingHeader,
-            CodecErrorKind.UnsupportedVersion("2"),
-            CodecErrorKind.SchemaMismatch(SchemaId("ir", 3), "(schema ir 2)"),
-            CodecErrorKind.UnknownRootType("Nope"),
-            CodecErrorKind.WrongRootType("Program", "Line"),
+            DecodeKind.Expected("a decimal"),
+            DecodeKind.UnknownMember("m"),
+            DecodeKind.MissingField("f"),
+            DecodeKind.UnknownField("f"),
+            DecodeKind.DuplicateField("f"),
+            DecodeKind.DoesNotFit(Reason.TooLong(1, 2)),
+            DecodeKind.ExpectedOneValue(0),
+            DecodeKind.MissingHeader,
+            DecodeKind.UnsupportedVersion("2"),
+            DecodeKind.SchemaMismatch(SchemaId("ir", 3), "(schema ir 2)"),
+            DecodeKind.UnknownRootType("Nope"),
+            DecodeKind.WrongRootType("Program", "Line"),
         )
 
     @Test
@@ -57,7 +57,7 @@ class Codes {
                 "IDL220",
                 "IDL221",
             ),
-            codecKinds.map { it.id },
+            decodeKinds.map { it.id },
         )
 
     @Test
@@ -77,6 +77,6 @@ class Codes {
                 "unknown root type `Nope`",
                 "expected root type `Program`, found `Line`",
             ),
-            codecKinds.map { it.message },
+            decodeKinds.map { it.message },
         )
 }

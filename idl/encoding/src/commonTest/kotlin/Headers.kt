@@ -1,12 +1,12 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.AnyDiagnostic
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.ExpectedOneValue
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.MissingHeader
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.SchemaMismatch
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnknownRootType
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.UnsupportedVersion
-import xyz.malefic.parz.idl.encoding.CodecErrorKind.WrongRootType
+import xyz.malefic.parz.idl.encoding.DecodeKind.ExpectedOneValue
+import xyz.malefic.parz.idl.encoding.DecodeKind.MissingHeader
+import xyz.malefic.parz.idl.encoding.DecodeKind.SchemaMismatch
+import xyz.malefic.parz.idl.encoding.DecodeKind.UnknownRootType
+import xyz.malefic.parz.idl.encoding.DecodeKind.UnsupportedVersion
+import xyz.malefic.parz.idl.encoding.DecodeKind.WrongRootType
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
@@ -191,7 +191,7 @@ class Headers {
         ).forEach { [given, at] ->
             val text = "(parz 1 $given Line)"
             listOf(id, null).forEach { expected ->
-                assertIs<CodecErrorKind.Expected>(headerError(text, at, expected).kind, "$text, expecting $expected")
+                assertIs<DecodeKind.Expected>(headerError(text, at, expected).kind, "$text, expecting $expected")
             }
         }
     }
@@ -200,7 +200,7 @@ class Headers {
         listOf("01", "+1", "00").forEach { version ->
             val text = "(parz 1 (schema shop $version) Line)"
             listOf(id, null).forEach { expected ->
-                assertIs<CodecErrorKind.Expected>(headerError(text, version, expected).kind, "$text, expecting $expected")
+                assertIs<DecodeKind.Expected>(headerError(text, version, expected).kind, "$text, expecting $expected")
             }
         }
     }
@@ -222,7 +222,7 @@ class Headers {
             "(parz \"1\" (schema shop 1) Line)" to "\"1\"",
             "(parz 1 schema Line)" to "schema",
             "(parz 1 \"shop\" Line)" to "\"shop\"",
-        ).forEach { [text, at] -> assertIs<CodecErrorKind.Expected>(headerError(text, at).kind, text) }
+        ).forEach { [text, at] -> assertIs<DecodeKind.Expected>(headerError(text, at).kind, text) }
     }
 
     @Test fun headerErrorsStopBeforeTheBody() {

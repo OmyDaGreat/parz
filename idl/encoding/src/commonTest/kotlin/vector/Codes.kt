@@ -1,8 +1,8 @@
 package xyz.malefic.parz.idl.encoding.vector
 
 import xyz.malefic.parz.core.Code
-import xyz.malefic.parz.idl.encoding.CodecCode
-import xyz.malefic.parz.idl.encoding.SexpCode
+import xyz.malefic.parz.idl.encoding.DecodeCode
+import xyz.malefic.parz.idl.encoding.ReadCode
 import xyz.malefic.parz.idl.model.SchemaCode
 import xyz.malefic.parz.idl.model.ShapeCode
 import xyz.malefic.parz.idl.syntax.SyntaxCode
@@ -15,8 +15,8 @@ val schemaCodes: List<Code> =
     }
 val inputCodes: List<Code> =
     buildList {
-        addAll(SexpCode.entries)
-        addAll(CodecCode.entries)
+        addAll(ReadCode.entries)
+        addAll(DecodeCode.entries)
     }
 
 /**
