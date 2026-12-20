@@ -1,0 +1,187 @@
+== precision-max ==
+-- schema.idl --
+type A = decimal(5, 2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+999.99
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+999.99
+== precision-over ==
+-- schema.idl --
+type A = decimal(5, 2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1000
+-- expect --
+error IDL215 2:1
+== precision-min ==
+-- schema.idl --
+type A = decimal(5, 2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-999.99
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+-999.99
+== precision-under ==
+-- schema.idl --
+type A = decimal(5, 2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-1000.00
+-- expect --
+error IDL215 2:1
+== zero-precision-holds-only-zero ==
+-- schema.idl --
+type A = decimal(0, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+0
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+0
+== zero-precision-rejects-one ==
+-- schema.idl --
+type A = decimal(0, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1
+-- expect --
+error IDL215 2:1
+== precision-38-max ==
+-- schema.idl --
+type A = decimal(38, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+99999999999999999999999999999999999999
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+99999999999999999999999999999999999999
+== precision-38-over ==
+-- schema.idl --
+type A = decimal(38, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+100000000000000000000000000000000000000
+-- expect --
+error IDL215 2:1
+== range-bounds-unscaled-min ==
+-- schema.idl --
+type A = decimal(-5..10, 1)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-0.5
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+-0.5
+== range-bounds-unscaled-under ==
+-- schema.idl --
+type A = decimal(-5..10, 1)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-0.6
+-- expect --
+error IDL215 2:1
+== range-bounds-unscaled-max ==
+-- schema.idl --
+type A = decimal(-5..10, 1)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+1.0
+== range-bounds-unscaled-over ==
+-- schema.idl --
+type A = decimal(-5..10, 1)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1.1
+-- expect --
+error IDL215 2:1
+== negative-range-max ==
+-- schema.idl --
+type A = decimal(-10..-5, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-5
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+-5
+== negative-range-over ==
+-- schema.idl --
+type A = decimal(-10..-5, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-4
+-- expect --
+error IDL215 2:1
+== single-value-range ==
+-- schema.idl --
+type A = decimal(3..3, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+3
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+3
+== single-value-range-rejects-other ==
+-- schema.idl --
+type A = decimal(3..3, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+4
+-- expect --
+error IDL215 2:1
+== negative-scale-multiple ==
+-- schema.idl --
+type A = decimal(9, -2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1200
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+1200
+== negative-scale-inexact ==
+-- schema.idl --
+type A = decimal(9, -2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+1250
+-- expect --
+error IDL215 2:1
+== negative-scale-max ==
+-- schema.idl --
+type A = decimal(9, -2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+99999999900
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+99999999900
+== negative-scale-over ==
+-- schema.idl --
+type A = decimal(9, -2)
+-- input.parz --
+(parz 1 (schema range 1) A)
+100000000000
+-- expect --
+error IDL215 2:1
+== zero-normalization ==
+-- schema.idl --
+type A = decimal(-5..5, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-0
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+0
+== empty-range ==
+-- schema.idl --
+type A = decimal(5..4, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+5
+-- expect --
+error IDL124 1:18

@@ -1,0 +1,100 @@
+== bool-false-first ==
+-- schema.idl --
+type A = map<bool, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((true 1) (false 0))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((false 0) (true 1))
+== decimal-by-value-not-text ==
+-- schema.idl --
+type A = map<decimal(9, 2), bool>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((10 true) (9.5 false) (-1 true))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((-1.00 true) (9.50 false) (10.00 true))
+== negative-integers-by-value ==
+-- schema.idl --
+type A = map<i8, bool>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((-1 true) (-10 false) (0 true))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((-10 false) (-1 true) (0 true))
+== equal-decimal-keys-are-duplicates ==
+-- schema.idl --
+type A = map<decimal(9, 2), bool>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((1.0 true) (1.00 false))
+-- expect --
+error IDL222
+== duplicate-bool-key ==
+-- schema.idl --
+type A = map<bool, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((true 1) (true 2))
+-- expect --
+error IDL222
+== string-prefix-first ==
+-- schema.idl --
+type A = map<string, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+(("ab" 1) ("a" 2) ("b" 3))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+(("a" 2) ("ab" 1) ("b" 3))
+== string-by-code-point-not-utf16 ==
+-- schema.idl --
+type A = map<string, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+(("😀" 1) ("｡" 2) ("é" 3))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+(("é" 3) ("｡" 2) ("😀" 1))
+== bytes-unsigned-prefix-first ==
+-- schema.idl --
+type A = map<bytes, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((#xff 1) (#x0100 2) (#x01 3) (#x 4))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((#x 4) (#x01 3) (#x0100 2) (#xff 1))
+== enum-by-tag-not-name ==
+-- schema.idl --
+enum E { b = 1, a = 2 }
+type A = map<E, u8>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((a 1) (b 2))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((b 2) (a 1))
+== alias-key-as-target ==
+-- schema.idl --
+type K = u8
+type A = map<K, bool>
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((10 true) (9 false))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((9 false) (10 true))
+== ids-by-value ==
+-- schema.idl --
+enum P { p }
+record A { ps: table<P>, m: map<id<P>, bool> }
+-- input.parz --
+(parz 1 (schema keys 1) A)
+((ps (p p p p p p p p p p p)) (m ((10 true) (9 false) (0 true))))
+-- canonical.parz --
+(parz 1 (schema keys 1) A)
+((ps (p p p p p p p p p p p)) (m ((0 true) (9 false) (10 true))))

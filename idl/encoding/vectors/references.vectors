@@ -1,0 +1,125 @@
+== root-table-entries-refer-to-it ==
+-- schema.idl --
+record P { next: option<id<P>> }
+type A = table<P>
+-- input.parz --
+(parz 1 (schema references 1) A)
+(((next (some 1))) ((next none)))
+-- canonical.parz --
+(parz 1 (schema references 1) A)
+(((next (some 1))) ((next none)))
+== root-table-dangling-id ==
+-- schema.idl --
+record P { next: option<id<P>> }
+type A = table<P>
+-- input.parz --
+(parz 1 (schema references 1) A)
+(((next (some 2))) ((next none)))
+-- expect --
+error IDL223
+== ids-count-from-zero ==
+-- schema.idl --
+record P { x: bool }
+record A { ps: table<P>, first: id<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first 0))
+-- canonical.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first 0))
+== id-equal-to-table-size ==
+-- schema.idl --
+record P { x: bool }
+record A { ps: table<P>, first: id<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first 1))
+-- expect --
+error IDL223
+== id-outside-table-scope ==
+-- schema.idl --
+record P { x: bool }
+record B { ps: table<P> }
+record C { p: id<P> }
+record A { b: B, c: C }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((b ((ps (((x true)))))) (c ((p 0))))
+-- expect --
+error IDL223
+== inner-table-hides-outer ==
+-- schema.idl --
+record P { x: bool }
+record Prog { paras: table<P>, subs: seq<Prog>, start: id<P> }
+type A = Prog
+-- input.parz --
+(parz 1 (schema references 1) A)
+((paras (((x true)) ((x true)) ((x true)))) (subs (((paras (((x false)))) (subs ()) (start 0)))) (start 2))
+-- canonical.parz --
+(parz 1 (schema references 1) A)
+((paras (((x true)) ((x true)) ((x true)))) (subs (((paras (((x false)))) (subs ()) (start 0)))) (start 2))
+== inner-id-cannot-reach-outer-table ==
+-- schema.idl --
+record P { x: bool }
+record Prog { paras: table<P>, subs: seq<Prog>, start: id<P> }
+type A = Prog
+-- input.parz --
+(parz 1 (schema references 1) A)
+((paras (((x true)) ((x true)) ((x true)))) (subs (((paras (((x false)))) (subs ()) (start 2)))) (start 0))
+-- expect --
+error IDL223
+== sibling-scopes-are-separate ==
+-- schema.idl --
+record P { x: bool }
+record Prog { paras: table<P>, subs: seq<Prog>, start: id<P> }
+type A = Prog
+-- input.parz --
+(parz 1 (schema references 1) A)
+((paras (((x true)))) (subs (((paras (((x true)) ((x true)))) (subs ()) (start 1)) ((paras (((x true)))) (subs ()) (start 1)))) (start 0))
+-- expect --
+error IDL223
+== id-leading-zero ==
+-- schema.idl --
+record P { x: bool }
+record A { ps: table<P>, first: id<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first 00))
+-- expect --
+error IDL210
+== id-negative ==
+-- schema.idl --
+record P { x: bool }
+record A { ps: table<P>, first: id<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first -1))
+-- expect --
+error IDL210
+== id-over-max ==
+-- schema.idl --
+record P { x: bool }
+record A { ps: table<P>, first: id<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((ps (((x true)))) (first 2147483648))
+-- expect --
+error IDL210 2:27
+== table-in-seq-is-misplaced ==
+-- schema.idl --
+record P { x: bool }
+record A { t: seq<table<P>> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((t ()))
+-- expect --
+error IDL110
+== two-tables-for-one-target ==
+-- schema.idl --
+record P { x: bool }
+record A { a: table<P>, b: table<P> }
+-- input.parz --
+(parz 1 (schema references 1) A)
+((a ()) (b ()))
+-- expect --
+error IDL111

@@ -1,0 +1,44 @@
+== fewer-zeros ==
+-- schema.idl --
+type A = decimal(9, 2)
+-- input.parz --
+(parz 1 (schema scale 1) A)
+1.0
+-- canonical.parz --
+(parz 1 (schema scale 1) A)
+1.00
+== extra-trailing-zeros ==
+-- schema.idl --
+type A = decimal(9, 2)
+-- input.parz --
+(parz 1 (schema scale 1) A)
+1.00000
+-- canonical.parz --
+(parz 1 (schema scale 1) A)
+1.00
+== extra-trailing-non-zero ==
+-- schema.idl --
+type A = decimal(9, 2)
+-- input.parz --
+(parz 1 (schema scale 1) A)
+1.00001
+-- expect --
+error IDL215 2:1
+== exact-scale ==
+-- schema.idl --
+type A = decimal(9, 2)
+-- input.parz --
+(parz 1 (schema scale 1) A)
+1.00
+-- canonical.parz --
+(parz 1 (schema scale 1) A)
+1.00
+== negative-extra-leading-zeros ==
+-- schema.idl --
+type A = decimal(-5..5, 0)
+-- input.parz --
+(parz 1 (schema range 1) A)
+-005
+-- canonical.parz --
+(parz 1 (schema range 1) A)
+-5
