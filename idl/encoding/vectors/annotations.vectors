@@ -1,0 +1,69 @@
+== internal-does-not-change-encoding ==
+-- schema.idl --
+@internal
+record A { @internal x: u8, y: E }
+enum E { a, @internal b }
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+((y b) (x 1))
+-- canonical.parz --
+(parz 1 (schema annotations 1) A)
+((x 1) (y b))
+== unknown-annotation-is-a-warning ==
+-- schema.idl --
+@nope(x, 1)
+type A = u8
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+1
+-- expect --
+warning IDL112 1:1
+== unknown-annotation-ignored-in-canonical-case ==
+-- schema.idl --
+type A = u8
+record R { @nope x: u8 }
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+1
+-- canonical.parz --
+(parz 1 (schema annotations 1) A)
+1
+== duplicate-annotation ==
+-- schema.idl --
+@internal @internal
+type A = u8
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+1
+-- expect --
+error IDL115 1:11
+== internal-takes-no-arguments ==
+-- schema.idl --
+type A = u8
+record R { @internal(x) x: u8 }
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+1
+-- expect --
+error IDL114 2:12
+== internal-reference-is-a-warning ==
+-- schema.idl --
+type A = H
+@internal
+record H { x: u8 }
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+((x 1))
+-- expect --
+warning IDL116 1:10
+== internal-may-use-internal ==
+-- schema.idl --
+record A { @internal h: option<H> }
+@internal
+record H { x: u8 }
+-- input.parz --
+(parz 1 (schema annotations 1) A)
+((h (some ((x 1)))))
+-- canonical.parz --
+(parz 1 (schema annotations 1) A)
+((h (some ((x 1)))))

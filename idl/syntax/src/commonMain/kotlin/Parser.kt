@@ -4,6 +4,7 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.idl.model.Annotation
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
@@ -88,10 +89,28 @@ internal class Parser(
 
     private fun skipToNext() {
         while (!done) {
-            val token = current
-            if (token is Token.Word && token.text in declKeywords && tokens.getOrNull(pos + 1) is Token.Word) return
+            fun isDeclStart(i: Int): Boolean {
+                val t = tokens.getOrNull(i) ?: return false
+                return t is Token.Word && t.text in declKeywords && tokens.getOrNull(i + 1) is Token.Word
+            }
+            if (isDeclStart(pos)) return
+            if (annotationRunEnd(pos)?.let(::isDeclStart) == true) return
             pos++
         }
+    }
+
+    private fun annotationRunEnd(from: Int): Int? {
+        var i = from
+        while (tokens[i].isSymbol('@')) {
+            if (tokens[++i] !is Token.Word) return null
+            if (tokens[++i].isSymbol('(')) {
+                while (!tokens[++i].isSymbol(')')) {
+                    if (tokens[i] is Token.EOF) return null
+                }
+                i++
+            }
+        }
+        return i
     }
 
     private fun type(): TypeSyntax {
@@ -151,16 +170,44 @@ internal class Parser(
         }
     }
 
+    private fun annotations() =
+        buildList {
+            while (peek('@')) {
+                val at = expect('@')
+                val [name, nameSpan] = word()
+                val args = if (peek('(')) delimited('(', ')') { arg() } else null
+                add(AnnotationSyntax(name, args?.inner.orEmpty(), SourceSpan(at.span.start, (args?.close?.span ?: nameSpan).end)))
+            }
+        }
+
+    private fun arg() =
+        when (val token = current) {
+            is Token.Word -> {
+                pos++
+                Annotation.Arg.Word(token.text)
+            }
+
+            is Token.Number -> {
+                pos++
+                Annotation.Arg.Number(token.bigInt)
+            }
+
+            else -> {
+                fail(ExpectedWord(token), token.span)
+            }
+        }
+
     private fun decl(): DeclSyntax {
+        val annotations = annotations()
         val keywordToken = word()
         val [keyword, kSpan] = keywordToken
         val [name, nSpan] = word()
         val newSpan = SourceSpan(kSpan.start, nSpan.end)
         return when (keyword) {
-            "record" -> DeclSyntax.Record(name, newSpan, fields('{' to '}'))
-            "variant" -> DeclSyntax.Variant(name, newSpan, members())
-            "enum" -> DeclSyntax.Variant(name, newSpan, members(), true)
-            "type" -> expect('=').let { DeclSyntax.Alias(name, newSpan, type()) }
+            "record" -> DeclSyntax.Record(name, newSpan, fields('{' to '}'), annotations)
+            "variant" -> DeclSyntax.Variant(name, newSpan, members(), false, annotations)
+            "enum" -> DeclSyntax.Variant(name, newSpan, members(), true, annotations)
+            "type" -> expect('=').let { DeclSyntax.Alias(name, newSpan, type(), annotations) }
             else -> fail(ExpectedDeclKeyword(keywordToken), kSpan)
         }
     }
@@ -273,12 +320,14 @@ internal class Parser(
     }
 
     private fun field(): FieldSyntax {
+        val annotations = annotations()
         val (text, span) = word()
         expect(':')
-        return FieldSyntax(text, span, type())
+        return FieldSyntax(text, span, type(), annotations)
     }
 
     private fun member(autoTag: Int): MemberSyntax {
+        val annotations = annotations()
         val (text, span) = word()
         var payload: List<FieldSyntax> = emptyList()
         val emptyPayloadSpanStart = here.start
@@ -286,9 +335,9 @@ internal class Parser(
             payload =
                 fields('(' to ')').ifEmpty { fail(SyntaxKind.EmptyPayload(text), SourceSpan(emptyPayloadSpanStart, prior.span.end)) }
         }
-        if (!accept('=')) return MemberSyntax(text, span, autoTag, null, payload)
+        if (!accept('=')) return MemberSyntax(text, span, autoTag, null, payload, annotations)
         val tagSpan = here
-        return MemberSyntax(text, span, int().exactInt(), tagSpan, payload)
+        return MemberSyntax(text, span, int().exactInt(), tagSpan, payload, annotations)
     }
 
     private fun <T> angled(inner: () -> T) = Enclosed(expect('<'), inner(), expect('>'))

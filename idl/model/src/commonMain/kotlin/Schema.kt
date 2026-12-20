@@ -9,11 +9,12 @@ import xyz.malefic.parz.idl.model.Decl.Variant
 
 sealed interface Decl {
     val name: String
+    val annotations: List<Annotation>
 
     data class Record(
         override val name: String,
         val fields: List<Field>,
-        val annotations: List<Annotation> = emptyList(),
+        override val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { recordShape(name, fields) }
@@ -34,7 +35,7 @@ sealed interface Decl {
         override val name: String,
         val members: List<Member>,
         val isEnum: Boolean = false,
-        val annotations: List<Annotation> = emptyList(),
+        override val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { variantShape(name, members, isEnum) }
@@ -55,7 +56,7 @@ sealed interface Decl {
     data class Alias(
         override val name: String,
         val type: Type,
-        val annotations: List<Annotation> = emptyList(),
+        override val annotations: List<Annotation> = emptyList(),
     ) : Decl {
         init {
             requireShape { aliasShape(name) }

@@ -12,16 +12,21 @@ import xyz.malefic.parz.idl.model.Decl.Alias
 import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant
+import xyz.malefic.parz.idl.model.SchemaKind.BadAnnotationArguments
 import xyz.malefic.parz.idl.model.SchemaKind.CyclicType
+import xyz.malefic.parz.idl.model.SchemaKind.DuplicateAnnotation
 import xyz.malefic.parz.idl.model.SchemaKind.DuplicateDecl
 import xyz.malefic.parz.idl.model.SchemaKind.DuplicateFieldName
 import xyz.malefic.parz.idl.model.SchemaKind.DuplicateMemberName
 import xyz.malefic.parz.idl.model.SchemaKind.DuplicateMemberTag
 import xyz.malefic.parz.idl.model.SchemaKind.DuplicateTable
+import xyz.malefic.parz.idl.model.SchemaKind.InternalReference
 import xyz.malefic.parz.idl.model.SchemaKind.InvalidMapKey
 import xyz.malefic.parz.idl.model.SchemaKind.InvalidTarget
+import xyz.malefic.parz.idl.model.SchemaKind.MisplacedAnnotation
 import xyz.malefic.parz.idl.model.SchemaKind.MisplacedTable
 import xyz.malefic.parz.idl.model.SchemaKind.MissingTable
+import xyz.malefic.parz.idl.model.SchemaKind.UnknownAnnotation
 import xyz.malefic.parz.idl.model.SchemaKind.UnknownType
 
 /**
@@ -86,28 +91,34 @@ private typealias TypeIssue = Located<TypePath, SchemaKind>
 /**
  * Validates a list of declarations, reporting any errors found at the index of the declaration they're in.
  * @param decls The declarations to validate
+ * @param known The annotations to check against; any other is reported as [UnknownAnnotation]
  * @return A list of errors found within the declarations through [Checked]
  */
-fun validate(decls: List<Decl>): Errors<SchemaIssue> =
+fun validate(
+    decls: List<Decl>,
+    known: Map<String, AnnotationSpec> = coreAnnotations,
+): Errors<SchemaIssue> =
     collecting {
         val sink = sink<SchemaIssue>()
         val distinct = decls.withIndex().distinctDecls()
         val byName = distinct.associateBy { it.value.name }
         val tables = tableTargets(distinct)
         val reportedCycles = HashSet<String>()
+        val internal = distinct.filter { it.value.annotations.hasInternal }.mapTo(HashSet()) { it.value.name }
+        val context = Context(byName, tables, known, internal)
         distinct.forEach { (val index, val decl = value) ->
             context(sink.relocated { at: DeclLocation -> SchemaLocation(index, at) }) {
-                decl.check(byName, tables, reportedCycles)
+                decl.check(context, reportedCycles)
             }
         }
 
-        val known = buildable(distinct)
-        for (start in distinct.map { it.value.name }.filter { it !in known }) {
+        val buildable = buildable(distinct)
+        for (start in distinct.map { it.value.name }.filter { it !in buildable }) {
             val path = mutableListOf<String>()
             var current = start
             while (current !in path) {
                 path += current
-                current = byName.getValue(current).value.blame(known, byName.keys)!!
+                current = byName.getValue(current).value.blame(buildable, byName.keys)!!
             }
             val cycle = path.drop(path.indexOf(current)) + current
             if (cycle.none { it in reportedCycles }) {
@@ -133,25 +144,49 @@ private fun Iterable<IndexedValue<Decl>>.distinctDecls(): IndexedDecls {
 }
 
 /**
- * Validates one declaration: its fields or members, or its aliased type.
+ * What every declaration is checked against.
+ * @property tables The names of every declaration some `table<…>` holds.
+ * @property known The annotations to check against.
+ * @property internal The names of every `@internal` declaration.
+ */
+private data class Context(
+    val byName: ByName,
+    val tables: Set<String>,
+    val known: Map<String, AnnotationSpec>,
+    val internal: Set<String>,
+) {
+    /**
+     * The `@internal` declarations a type may not refer to without [InternalReference]: none if the type is itself in an internal
+     * declaration, member or field ([public] is false), since docs don't show it.
+     */
+    fun hidden(public: Boolean) = if (public) internal else emptySet()
+}
+
+/**
+ * Validates one declaration: its annotations, and its fields or members, or its aliased type.
  * @param reportedCycles Names already in a reported cycle, so each cycle is reported once.
  */
 context(sink: Sink<DeclIssue>)
 private fun Decl.check(
-    byName: ByName,
-    tables: Set<String>,
+    context: Context,
     reportedCycles: MutableSet<String>,
 ) {
+    val byName = context.byName
+    val tables = context.tables
+    val public = !annotations.hasInternal
+    annotations.check(Target.DECL, context.known) { DeclLocation(annotation = it) }
     when (this) {
         is Record -> {
-            fields.check(null, byName, tables)
+            fields.check(null, context, public)
         }
 
         is Variant -> {
             val memberNames = mutableSetOf<String>()
             val memberTags = mutableSetOf<Int>()
             members.forEachIndexed { m, (val name, val tag, val payload) ->
-                payload.check(m, byName, tables)
+                val memberAnnotations = members[m].annotations
+                memberAnnotations.check(Target.MEMBER, context.known) { DeclLocation(member = m, annotation = it) }
+                payload.check(m, context, public && !memberAnnotations.hasInternal)
                 if (!memberNames.add(name.generatorDistinct())) {
                     sink.at(DeclLocation(member = m)).report(DuplicateMemberName(name))
                 }
@@ -169,27 +204,55 @@ private fun Decl.check(
                 }
             }
             context(sink.relocated { at: TypePath -> DeclLocation(type = at) }) {
-                type.check(byName, tables)
+                type.check(byName, tables, context.hidden(public))
             }
         }
     }
 }
 
 /**
- * Validates the fields of a record, or the payload of the variant member at index [member]: each field's type, and that no two
- * fields share a name or hold a table for the same target.
+ * Validates annotations written on a [target]: each must be known ([UnknownAnnotation], only a warning), not repeated
+ * ([DuplicateAnnotation]), allowed on [target] ([MisplacedAnnotation]), and given the arguments its spec takes
+ * ([BadAnnotationArguments]). Each annotation gets at most one issue, reported at the location [at] gives for its index.
+ */
+context(sink: Sink<DeclIssue>)
+private fun List<Annotation>.check(
+    target: Target,
+    known: Map<String, AnnotationSpec>,
+    at: (Int) -> DeclLocation,
+) {
+    val seen = HashSet<String>()
+    forEachIndexed { i, (val name, val args) ->
+        val spec = known[name]
+        val here = sink.at(at(i))
+        when {
+            spec == null -> here.report(UnknownAnnotation(name))
+            !seen.add(name) -> here.report(DuplicateAnnotation(name))
+            target !in spec.targets -> here.report(MisplacedAnnotation(name, target, spec.targets))
+            !spec.accepts(args) -> here.report(BadAnnotationArguments(name, spec, args))
+        }
+    }
+}
+
+/**
+ * Validates the fields of a record, or the payload of the variant member at index [member]: each field's annotations and type, and
+ * that no two fields share a name or hold a table for the same target.
+ * @param public Whether the record or member is shown in contract-facing docs (isn't `@internal`).
  */
 context(sink: Sink<DeclIssue>)
 private fun List<Field>.check(
     member: Int?,
-    byName: ByName,
-    tables: Set<String>,
+    context: Context,
+    public: Boolean,
 ) {
+    val byName = context.byName
+    val tables = context.tables
     val fieldNames = mutableSetOf<String>()
     val targets = mutableSetOf<String>()
-    forEachIndexed { i, (val name, val type) ->
+    forEachIndexed { i, (val name, val type, val annotations) ->
+        annotations.check(Target.FIELD, context.known) { DeclLocation(member, i, annotation = it) }
         context(sink.relocated { at: TypePath -> DeclLocation(member, i, at) }) {
-            type.check(byName, tables)
+            type.check(byName, tables, context.hidden(public && !annotations.hasInternal))
         }
         val here = sink.at(DeclLocation(member, i))
         if (!fieldNames.add(name.generatorDistinct())) {
@@ -207,20 +270,24 @@ private fun List<Field>.check(
  * - A table may only be the whole type, not nested in another ([MisplacedTable])
  * - Every map key must be allowed ([InvalidMapKey]), reported at the key
  * - Every `id<…>` and `table<…>` must target a record or variant, and every id needs a table ([targetIssue])
+ * - Names in [hidden] (`@internal` declarations, when this type isn't internal itself) should not be used ([InternalReference])
  */
 context(sink: Sink<TypeIssue>)
 private fun Type.check(
     byName: ByName,
     tables: Set<String>,
+    hidden: Set<String>,
 ) = walk().forEach { (val path, val type) ->
     val here = sink.at(path)
     when (type) {
         is Type.Ref -> {
             if (type.name !in byName) here.report(UnknownType(type.name))
+            if (type.name in hidden) here.report(InternalReference(type.name))
         }
 
         is Type.Primitive.Id -> {
             if (type.target !in byName) here.report(UnknownType(type.target))
+            if (type.target in hidden) here.report(InternalReference(type.target))
         }
 
         is Type.Collection.Map -> {

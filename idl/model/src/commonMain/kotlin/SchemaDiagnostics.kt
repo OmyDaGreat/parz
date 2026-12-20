@@ -22,6 +22,11 @@ enum class SchemaCode(
     InvalidTarget("IDL109", ERROR),
     MisplacedTable("IDL110", ERROR),
     DuplicateTable("IDL111", ERROR),
+    UnknownAnnotation("IDL112", WARNING),
+    MisplacedAnnotation("IDL113", ERROR),
+    BadAnnotationArguments("IDL114", ERROR),
+    DuplicateAnnotation("IDL115", ERROR),
+    InternalReference("IDL116", WARNING),
 }
 
 /**
@@ -112,5 +117,42 @@ sealed class SchemaKind(
         val target: String,
     ) : SchemaKind(SchemaCode.DuplicateTable) {
         override val message get() = "duplicate `table<$target>`"
+    }
+
+    data class UnknownAnnotation(
+        val name: String,
+    ) : SchemaKind(SchemaCode.UnknownAnnotation) {
+        override val message get() = "unknown annotation `@$name`"
+    }
+
+    data class MisplacedAnnotation(
+        val name: String,
+        val target: Target,
+        val allowed: Set<Target>,
+    ) : SchemaKind(SchemaCode.MisplacedAnnotation) {
+        override val message get() =
+            "`@$name` can't be on a ${target.pretty}, only on a ${Target.entries.filter { it in allowed }.joinToString(" or ") { it.pretty }}"
+    }
+
+    data class BadAnnotationArguments(
+        val name: String,
+        val spec: AnnotationSpec,
+        val actual: List<Annotation.Arg>,
+    ) : SchemaKind(SchemaCode.BadAnnotationArguments) {
+        override val message get() = "`@$name` takes ${spec.pretty}, not ${Annotation(name, actual).pretty.removePrefix("@$name").ifEmpty {
+            "no arguments"
+        }}"
+    }
+
+    data class DuplicateAnnotation(
+        val name: String,
+    ) : SchemaKind(SchemaCode.DuplicateAnnotation) {
+        override val message get() = "duplicate annotation `@$name`"
+    }
+
+    data class InternalReference(
+        val name: String,
+    ) : SchemaKind(SchemaCode.InternalReference) {
+        override val message get() = "`$name` is `@internal` but is used by something that isn't"
     }
 }

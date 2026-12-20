@@ -64,9 +64,9 @@ class Recovery {
 
     @Test
     fun lexErrorsDoNotStopParsing() {
-        val source = "record A { x: bool @ }"
+        val source = "record A { x: bool % }"
         assertEquals(listOf("A"), names(source))
-        assertEquals(listOf(UnexpectedCharacter('@'.toCodePoint())), errors(source).map { it.kind })
+        assertEquals(listOf(UnexpectedCharacter('%'.toCodePoint())), errors(source).map { it.kind })
     }
 
     @Test

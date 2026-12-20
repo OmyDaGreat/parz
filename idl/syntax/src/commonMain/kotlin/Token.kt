@@ -44,6 +44,8 @@ sealed interface Token {
 
         override val pretty: String = "end of input"
     }
+
+    fun isSymbol(c: Char) = this is Symbol && char == c
 }
 
 context(sink: Sink<SyntaxIssue>)
@@ -74,7 +76,7 @@ fun lex(source: String): List<Token> =
                     add(Token.Number(source.substring(start, i), SourceSpan(start, i)))
                 }
 
-                c in "(){}<>,;:=-." -> {
+                c in "(){}<>,;:=-.@" -> {
                     add(Token.Symbol(c, SourceSpan(i, ++i)))
                 }
 

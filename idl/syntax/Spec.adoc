@@ -14,7 +14,7 @@ variant Result { ok(payment: Payment), rejected(reason: string(200)) }
 == Lexical Rules
 * Identifiers are a letter or `\_`, followed by any number of letters, digits, or `_`
 * Numbers are ASCII digits only; a `-` before a number is a separate symbol
-* The symbols are `( ) { } < > , ; : = - .`
+* The symbols are `( ) { } < > , ; : = - . @`
 * Whitespace separates tokens and is otherwise ignored
 * There are no comments in schema text
 * Any other character is an error
@@ -43,6 +43,23 @@ A schema is a sequence of declarations, separated only by whitespace.
 * A member without `= tag` gets the previous member's tag + 1, and the first member gets 0
 * Lists of fields and members, and the parameters of `map<…>`, may end with a trailing comma; decimal parameters and options may not
 * Declarations can't be written inline inside a type
+
+[#annotations]
+== Annotations
+An annotation is `@name` or `@name(arg, ...)`, written before a declaration, a field, or a member:
+
+[source]
+----
+@internal
+record Cursor { @internal offset: u32, line: u32 }
+enum Mode { normal, @internal debug }
+----
+
+* An argument is an identifier or a non-negative integer
+* Empty parentheses are the same as none (`@name()` is `@name`), and the arguments may end with a trailing comma
+* A declaration may start with any number of annotations; so may each field and member
+* Annotations can't be written on types (`seq<@a T>`) or on the schema as a whole
+* Which annotations exist, where each may go, and the arguments each takes are covered in link:../model/Spec.adoc#annotations[the model spec]
 
 == Types
 [cols="1,4"]

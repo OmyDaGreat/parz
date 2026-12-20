@@ -7,6 +7,7 @@ import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.core.severity
+import xyz.malefic.parz.idl.model.Annotation
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.FieldLike
 import xyz.malefic.parz.idl.model.MemberLike
@@ -75,15 +76,38 @@ sealed interface TypeSyntax : PrettySyntax {
     }
 }
 
+data class AnnotationSyntax(
+    val name: String,
+    val args: List<Annotation.Arg>,
+    override val span: SourceSpan,
+) : PrettySyntax {
+    override val pretty get() = toAnnotation().pretty
+
+    fun toAnnotation() = Annotation(name, args)
+}
+
+private fun List<AnnotationSyntax>.toAnnotations() = map { it.toAnnotation() }
+
+/**
+ * These annotations written before a field or member, each followed by a space.
+ */
+private val List<AnnotationSyntax>.inline get() = joinToString("") { "${it.pretty} " }
+
+/**
+ * These annotations written before a declaration, each on its own line.
+ */
+private val List<AnnotationSyntax>.lines get() = joinToString("") { "${it.pretty}\n" }
+
 data class FieldSyntax(
     override val name: String,
     override val span: SourceSpan,
     val type: TypeSyntax,
+    val annotations: List<AnnotationSyntax> = emptyList(),
 ) : PrettySyntax,
     FieldLike {
-    override val pretty get() = "$name: ${type.pretty}"
+    override val pretty get() = "${annotations.inline}$name: ${type.pretty}"
 
-    fun toField() = Decl.Record.Field(name, type.toType())
+    fun toField() = Decl.Record.Field(name, type.toType(), annotations.toAnnotations())
 
     companion object {
         fun List<FieldSyntax>.toFields() = map { it.toField() }
@@ -96,13 +120,14 @@ data class MemberSyntax(
     override val tag: Int,
     val tagSpan: SourceSpan?,
     override val payload: List<FieldSyntax> = emptyList(),
+    val annotations: List<AnnotationSyntax> = emptyList(),
 ) : PrettySyntax,
     MemberLike {
-    override val pretty get() = "$name${payload.takeIf { it.isNotEmpty() }?.let { fields ->
+    override val pretty get() = "${annotations.inline}$name${payload.takeIf { it.isNotEmpty() }?.let { fields ->
         " (${ fields.joinToString(", ") { it.pretty } })"
     } ?: ""} = $tag"
 
-    fun toMember() = Decl.Variant.Member(name, tag, payload.map { it.toField() })
+    fun toMember() = Decl.Variant.Member(name, tag, payload.map { it.toField() }, annotations.toAnnotations())
 
     companion object {
         fun List<MemberSyntax>.toMembers() = map { it.toMember() }
@@ -116,20 +141,24 @@ sealed interface DeclSyntax : PrettySyntax {
     context(sink: Sink<AnyDiagnostic>)
     fun toDecl(): Decl?
 
+    val annotations: List<AnnotationSyntax>
+
     data class Record(
         override val name: String,
         override val span: SourceSpan,
         val fields: List<FieldSyntax>,
+        override val annotations: List<AnnotationSyntax> = emptyList(),
     ) : DeclSyntax {
         override val pretty get() =
             buildString {
+                append(annotations.lines)
                 appendLine("record $name {")
                 fields.forEach { field -> appendLine("  ${field.pretty},") }
                 append("}")
             }
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl() = shaped({ recordShape(name, fields) }) { Decl.Record(name, fields.toFields()) }
+        override fun toDecl() = shaped({ recordShape(name, fields) }) { Decl.Record(name, fields.toFields(), annotations.toAnnotations()) }
     }
 
     data class Variant(
@@ -137,27 +166,33 @@ sealed interface DeclSyntax : PrettySyntax {
         override val span: SourceSpan,
         val members: List<MemberSyntax>,
         val isEnum: Boolean = false,
+        override val annotations: List<AnnotationSyntax> = emptyList(),
     ) : DeclSyntax {
         override val pretty get() =
             buildString {
+                append(annotations.lines)
                 appendLine("${if (isEnum) "enum" else "variant"} $name {")
                 members.forEach { appendLine("  ${it.pretty},") }
                 append("}")
             }
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl() = shaped({ variantShape(name, members, isEnum) }) { Decl.Variant(name, members.toMembers(), isEnum) }
+        override fun toDecl() =
+            shaped({ variantShape(name, members, isEnum) }) {
+                Decl.Variant(name, members.toMembers(), isEnum, annotations.toAnnotations())
+            }
     }
 
     data class Alias(
         override val name: String,
         override val span: SourceSpan,
         val type: TypeSyntax,
+        override val annotations: List<AnnotationSyntax> = emptyList(),
     ) : DeclSyntax {
-        override val pretty get() = "type $name = ${type.pretty}"
+        override val pretty get() = "${annotations.lines}type $name = ${type.pretty}"
 
         context(sink: Sink<AnyDiagnostic>)
-        override fun toDecl() = shaped({ aliasShape(name) }) { Decl.Alias(name, type.toType()) }
+        override fun toDecl() = shaped({ aliasShape(name) }) { Decl.Alias(name, type.toType(), annotations.toAnnotations()) }
     }
 }
 

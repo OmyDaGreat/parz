@@ -33,7 +33,7 @@ class Lexing {
 
     @Test
     fun everySymbol() {
-        val symbols = "(){}<>,;:=-."
+        val symbols = "(){}<>,;:=-.@"
         assertEquals(symbols.toList(), tokens(symbols).value.filterIsInstance<Token.Symbol>().map { it.char })
     }
 
@@ -58,8 +58,8 @@ class Lexing {
 
     @Test
     fun unexpectedCharacterIsReportedAndSkipped() {
-        val (value, diagnostics) = tokens("a @ b")
-        assertEquals(listOf(Diagnostic(SourceSpan(2, 3), UnexpectedCharacter('@'.toCodePoint()))), diagnostics)
+        val (value, diagnostics) = tokens("a % b")
+        assertEquals(listOf(Diagnostic(SourceSpan(2, 3), UnexpectedCharacter('%'.toCodePoint()))), diagnostics)
         assertEquals(listOf("a", "b"), value.filterIsInstance<Token.Word>().map { it.text })
     }
 

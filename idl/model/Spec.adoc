@@ -139,6 +139,29 @@ Two names clash if they're equal after removing every `_` and lowercasing.
 * Field names must not clash within a record or a member's payload
 * Member names must not clash within a variant, and member tags must be distinct
 
+[#annotations]
+=== Annotations
+Declarations, fields, and members can carry annotations: a name with zero or more arguments, each a word or an integer.
+Annotations are metadata for tools.
+They never change which values a type holds or how a value is encoded.
+
+Annotations are checked against a set of known ones, each with the places it may go and the arguments it takes.
+Every schema knows the ones below; a tool can add its own (such as `@level` for IR schemas).
+
+[cols="1,2,4"]
+|===
+|annotation |on |meaning
+
+|`@internal`
+|declaration, field, member
+|kept out of contract-facing docs
+|===
+
+* An unknown annotation is only a warning, so schemas can carry annotations for tools that aren't checking them
+* A known annotation must not repeat on the same item, must be on a place it's allowed, and must have exactly the arguments it takes
+* A type outside anything `@internal` should not use an `@internal` declaration, since docs would show a reference to something they hide.
+This is a warning.
+
 == Schema Rules
 * Every name a type refers to must be declared in the schema
 * A declaration must not be impossible to build a finite value of.
@@ -183,6 +206,11 @@ A map's key type must be one of the following, directly or through aliases:
 |IDL109 |error  |an id or table target isn't a record or variant
 |IDL110 |error  |a `table<T>` is used outside a field or alias
 |IDL111 |error  |a record or member holds more than one `table<T>` for the same `T`
+|IDL112 |warning|an annotation isn't known
+|IDL113 |error  |a known annotation is on a place it isn't allowed
+|IDL114 |error  |a known annotation has the wrong arguments
+|IDL115 |error  |a known annotation repeats on the same item
+|IDL116 |warning|something not `@internal` uses an `@internal` declaration
 |IDL120 |error  |a record has no fields
 |IDL121 |error  |a variant has no members
 |IDL122 |error  |a name is empty
