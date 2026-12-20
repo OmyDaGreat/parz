@@ -1,5 +1,6 @@
 package xyz.malefic.parz.core
 
+import kotlin.comparisons.compareBy
 import kotlin.text.unicode.codePointCount
 
 enum class Severity {
@@ -16,14 +17,16 @@ interface Code {
 interface DiagnosticKind {
     val code: Code
     val message: String
-    val severity: Severity get() = code.severity
 }
+
+val DiagnosticKind.id get() = code.id
+val DiagnosticKind.severity get() = code.severity
 
 typealias Diagnostic<K> = Located<SourceSpan?, K>
 
 fun Diagnostic<DiagnosticKind>.render(source: String): String {
     if (at == null) {
-        return "${kind.severity}: ${kind.message}"
+        return "${kind.severity.name.lowercase()}[${kind.id}]: ${kind.message}"
     } else {
         val start = at.start.coerceAtMost(source.length)
         val end = at.end.coerceIn(start, source.length)
@@ -33,11 +36,15 @@ fun Diagnostic<DiagnosticKind>.render(source: String): String {
         val column = source.codePointCount(lineStart, start) + 1
         val arrows = source.codePointCount(start, end).coerceAtLeast(1)
         val text = source.substring(lineStart).substringBefore('\n')
-        return "${kind.severity}: ${kind.message} at line $line:$column\n$text\n${" ".repeat(column - 1)}${"~".repeat(arrows)}"
+        return "${kind.severity.name.lowercase()}[${kind.id}]: ${kind.message} at line $line:$column\n$text\n${" ".repeat(
+            column - 1,
+        )}${"~".repeat(arrows)}"
     }
 }
 
 typealias AnyDiagnostic = Diagnostic<DiagnosticKind>
+
+fun List<AnyDiagnostic>.renderAll(source: String) = sortedWith(compareBy(nullsLast()) { (at) -> at?.start }).map { it.render(source) }
 
 data class SourceSpan(
     val start: Int,

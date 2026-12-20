@@ -18,7 +18,7 @@ data class Checked<out R, out E>(
 /**
  * Returns true if there are no error diagnostics.
  */
-val Checked<*, Located<*, DiagnosticKind>>.ok get() = diagnostics.none { it.kind.severity == Severity.ERROR }
+val Checked<*, Located<*, DiagnosticKind>>.ok get() = diagnostics.none { it.kind.code.severity == Severity.ERROR }
 
 /**
  * A type alias for a checked result with no return value.

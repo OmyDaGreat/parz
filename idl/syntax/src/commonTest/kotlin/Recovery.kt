@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.syntax
 
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedDeclKeyword
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedSymbol
 import xyz.malefic.parz.idl.syntax.SyntaxErrorKind.ExpectedWord
@@ -18,7 +19,7 @@ class Recovery {
             .value.decls
             .map { it.name }
 
-    private fun codes(source: String) = errors(source).map { it.kind.code.id }
+    private fun codes(source: String) = errors(source).map { it.kind.id }
 
     @Test
     fun empty() {

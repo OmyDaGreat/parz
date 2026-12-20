@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidMapKey
@@ -92,11 +93,11 @@ class MapKeys {
     }
 
     @Test
-    fun unknownKeyIsOnlyReportedAsUnknown() = assertEquals(listOf("IDL101"), keyedBy(Type.Ref("Nope")).map { it.code.id })
+    fun unknownKeyIsOnlyReportedAsUnknown() = assertEquals(listOf("IDL101"), keyedBy(Type.Ref("Nope")).map { it.id })
 
     @Test
     fun cyclicAliasKeyIsOnlyReportedAsACycle() {
-        val codes = keyedBy(Type.Ref("X"), Decl.Alias("X", Type.Ref("Y")), Decl.Alias("Y", Type.Ref("X"))).map { it.code.id }
+        val codes = keyedBy(Type.Ref("X"), Decl.Alias("X", Type.Ref("Y")), Decl.Alias("Y", Type.Ref("X"))).map { it.id }
         assertTrue("IDL107" !in codes, "got $codes")
         assertTrue("IDL105" in codes, "got $codes")
     }
@@ -149,5 +150,5 @@ class MapKeys {
     }
 
     @Test
-    fun code() = assertEquals("IDL107", InvalidMapKey(Void).code.id)
+    fun code() = assertEquals("IDL107", InvalidMapKey(Void).id)
 }

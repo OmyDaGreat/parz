@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.encoding
 
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
@@ -135,12 +136,7 @@ class IdsCodec {
             diagnostics.single().kind.message,
         )
         assertEquals(text.span("3"), diagnostics.single().at)
-        assertEquals(
-            "IDL223",
-            diagnostics
-                .single()
-                .kind.code.id,
-        )
+        assertEquals("IDL223", diagnostics.single().kind.id)
     }
 
     @Test
@@ -161,7 +157,7 @@ class IdsCodec {
 
     @Test
     fun newCodes() {
-        assertEquals("IDL222", CodecErrorKind.DuplicateKey(Value.Id(1)).code.id)
-        assertEquals("IDL223", CodecErrorKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).code.id)
+        assertEquals("IDL222", CodecErrorKind.DuplicateKey(Value.Id(1)).id)
+        assertEquals("IDL223", CodecErrorKind.BadReference(Mismatch(emptyList(), Reason.MissingTable("P"))).id)
     }
 }

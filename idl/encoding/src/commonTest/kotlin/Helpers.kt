@@ -3,6 +3,7 @@ package xyz.malefic.parz.idl.encoding
 import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.assertEquals
@@ -90,7 +91,7 @@ fun decodeErrors(
     return diagnostics
 }
 
-fun codes(diagnostics: List<AnyDiagnostic>) = diagnostics.map { it.kind.code.id }
+fun codes(diagnostics: List<AnyDiagnostic>) = diagnostics.map { it.kind.id }
 
 /**
  * Asserts that [actual] is [expected] written the same way: the same number at the same scale. `==` only compares numbers.

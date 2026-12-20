@@ -3,6 +3,8 @@ package xyz.malefic.parz.idl.encoding.vector
 import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.id
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.encoding.ParzFile
 import xyz.malefic.parz.idl.encoding.vectorFiles
 import xyz.malefic.parz.idl.model.Schema
@@ -90,7 +92,7 @@ fun runCase(case: Case): List<String> {
  * These diagnostics as expectations, with positions in [text].
  */
 private fun List<AnyDiagnostic>.expects(text: String) =
-    map { (val at, val kind) -> Expect(kind.severity, kind.code.id, at?.let { At.of(text, it.start) }) }
+    map { (val at, val kind) -> Expect(kind.severity, kind.id, at?.let { At.of(text, it.start) }) }
 
 /**
  * This expectation as an `expect` line.

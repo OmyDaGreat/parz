@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
 import xyz.malefic.parz.idl.model.ShapeErrorKind.NegativeLength
 import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
@@ -60,7 +61,7 @@ class Bytes {
         val source = "type T = bytes(5..2)"
         val (at, kind) = error(source)
         assertEquals(InvalidType(EmptyRange(BigInteger(5), BigInteger(2))), kind)
-        assertEquals("IDL124", kind.code.id)
+        assertEquals("IDL124", kind.id)
         assertEquals(source.span("5"), at)
     }
 
@@ -71,7 +72,7 @@ class Bytes {
     }
 
     @Test
-    fun negativeLengthKind() = assertEquals("IDL127", InvalidType(NegativeLength(-1)).code.id)
+    fun negativeLengthKind() = assertEquals("IDL127", InvalidType(NegativeLength(-1)).id)
 
     @Test
     fun tripleDotRange() {

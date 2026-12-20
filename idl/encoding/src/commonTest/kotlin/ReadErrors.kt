@@ -2,6 +2,7 @@ package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.core.id
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,6 +60,6 @@ class ReadErrors {
     fun goodInputAfterErrors() {
         val (value, diagnostics) = read(") (a \"b\\q\") (c")
         assertEquals(listOf(list(atom("a"), str("b")), list(atom("c"))), value.withoutSpans())
-        assertEquals(listOf("IDL201", "IDL204", "IDL202"), diagnostics.map { it.kind.code.id })
+        assertEquals(listOf("IDL201", "IDL204", "IDL202"), diagnostics.map { it.kind.id })
     }
 }

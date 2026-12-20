@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.SchemaIssueKind
 import xyz.malefic.parz.idl.model.ShapeErrorKind
 import kotlin.test.Test
@@ -59,7 +60,7 @@ class Codes {
                 addAll(this@Codes.syntax)
                 addAll(this@Codes.shape)
                 addAll(this@Codes.schema)
-            }.map { it.code.id }
+            }.map { it.id }
         assertEquals(codes, codes.distinct(), "duplicate codes: ${codes.groupBy { it }.filter { it.value.size > 1 }.keys}")
     }
 
@@ -69,21 +70,21 @@ class Codes {
             addAll(this@Codes.syntax)
             addAll(this@Codes.shape)
             addAll(this@Codes.schema)
-        }.forEach { assertTrue(Regex("IDL\\d{3}").matches(it.code.id), it.code.id) }
+        }.forEach { assertTrue(Regex("IDL\\d{3}").matches(it.id), it.id) }
 
     @Test
     fun releasedCodesAreStable() {
         assertEquals(
             listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL125", "IDL126", "IDL127", "IDL128"),
-            shape.map { it.code.id },
+            shape.map { it.id },
         )
-        assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.code.id })
+        assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.id })
     }
 
     @Test
     fun invalidTypeUsesWrappedCode() {
         val wrapped = ShapeErrorKind.NonPositiveLength(0)
-        assertEquals(wrapped.code.id, SyntaxErrorKind.InvalidType(wrapped).code.id)
+        assertEquals(wrapped.id, SyntaxErrorKind.InvalidType(wrapped).id)
         assertEquals(wrapped.message, SyntaxErrorKind.InvalidType(wrapped).message)
     }
 }

@@ -3,6 +3,8 @@ package xyz.malefic.parz.idl.syntax
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.id
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.validate
 import kotlin.test.assertEquals
 
@@ -66,5 +68,5 @@ fun located(source: String): List<Pair<String, SourceSpan?>> {
             }
         }
     assertEquals(emptyList(), diagnostics.filter { it.kind.severity == Severity.ERROR })
-    return validate(value.map { it.decl }).diagnostics.map { (val at, val kind) -> kind.code.id to value.locate(at) }
+    return validate(value.map { it.decl }).diagnostics.map { (val at, val kind) -> kind.id to value.locate(at) }
 }

@@ -2,6 +2,7 @@ package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.ShapeErrorKind.EmptyRange
 import xyz.malefic.parz.idl.model.ShapeErrorKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.Type
@@ -99,7 +100,7 @@ class Types {
         val source = "type T = decimal(5..1, 0)"
         val (at, kind) = error(source)
         assertEquals(InvalidType(EmptyRange(int(5), int(1))), kind)
-        assertEquals("IDL124", kind.code.id)
+        assertEquals("IDL124", kind.id)
         assertEquals(source.span("5").start, at?.start)
     }
 
@@ -108,7 +109,7 @@ class Types {
         val source = "type T = string(0)"
         val (at, kind) = error(source)
         assertEquals(InvalidType(NonPositiveLength(0)), kind)
-        assertEquals("IDL125", kind.code.id)
+        assertEquals("IDL125", kind.id)
         assertEquals(source.span("0"), at)
     }
 

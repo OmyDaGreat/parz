@@ -8,6 +8,7 @@ import xyz.malefic.parz.core.Diagnostic
 import xyz.malefic.parz.core.Sink
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.ok
 import xyz.malefic.parz.core.sink
 import xyz.malefic.parz.idl.model.Decl
 import xyz.malefic.parz.idl.model.Resolved
@@ -28,7 +29,7 @@ fun decodeFromString(
     type: Type,
     schema: Schema = Schema.EMPTY,
 ) = decodeFromStringLenient(text, type, schema).let {
-    if (it.diagnostics.isEmpty()) it else Checked(null, it.diagnostics)
+    if (it.ok) it else Checked(null, it.diagnostics)
 }
 
 /**
@@ -42,7 +43,7 @@ fun decodeFromStringLenient(
     collecting {
         val sexps = readSexps(text)
         when (val single = sexps.singleOrNull()) {
-            null -> null.also { sink().report(Diagnostic(null, CodecErrorKind.ExpectedOneValue(sexps.size))) }
+            null -> null.also { sink().report(Diagnostic(sexps[1].span, CodecErrorKind.ExpectedOneValue(sexps.size))) }
             else -> decode(single, type, schema)
         }
     }

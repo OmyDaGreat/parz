@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.model
 
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind.DuplicateTable
@@ -250,7 +251,7 @@ class Scopes {
     fun nestedTableOfAnUnknownTargetDoesNotThrow() {
         assertEquals(
             listOf("IDL101", "IDL110"),
-            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Type.Ref("Nope"))))))).map { it.code.id }.sorted(),
+            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Type.Ref("Nope"))))))).map { it.id }.sorted(),
         )
     }
 
@@ -258,7 +259,7 @@ class Scopes {
     fun nestedTableOfAnUnnamedTypeIsAlsoMisplaced() {
         assertEquals(
             listOf("IDL109", "IDL110"),
-            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).map { it.code.id }.sorted(),
+            kinds(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).map { it.id }.sorted(),
         )
     }
 

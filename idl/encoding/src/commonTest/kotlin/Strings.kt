@@ -1,13 +1,14 @@
 package xyz.malefic.parz.idl.encoding
 
 import xyz.malefic.parz.core.SourceSpan
+import xyz.malefic.parz.core.id
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Strings {
     private fun value(source: String) = (one(source) as Sexp.Str).value
 
-    private fun codes(source: String) = read(source).diagnostics.map { it.kind.code.id }
+    private fun codes(source: String) = read(source).diagnostics.map { it.kind.id }
 
     @Test
     fun plain() = assertEquals(Sexp.Str("hello", SourceSpan(0, 7)), one("\"hello\""))
@@ -65,7 +66,7 @@ class Strings {
         ).forEach { escape ->
             val source = "\"$escape\""
             val diagnostics = read(source).diagnostics
-            assertEquals(listOf("IDL204"), diagnostics.map { it.kind.code.id }, escape)
+            assertEquals(listOf("IDL204"), diagnostics.map { it.kind.id }, escape)
             assertEquals(1, diagnostics.single().at?.start, "$escape should be underlined from its backslash")
         }
     }

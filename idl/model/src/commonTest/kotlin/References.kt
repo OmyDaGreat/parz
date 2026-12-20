@@ -2,6 +2,8 @@ package xyz.malefic.parz.idl.model
 
 import xyz.malefic.parz.core.Severity
 import xyz.malefic.parz.core.collecting
+import xyz.malefic.parz.core.id
+import xyz.malefic.parz.core.severity
 import xyz.malefic.parz.idl.model.Decl.Record.Field
 import xyz.malefic.parz.idl.model.Decl.Variant.Member
 import xyz.malefic.parz.idl.model.SchemaIssueKind.InvalidTarget
@@ -188,7 +190,7 @@ class References {
         val issues = issues(p, Decl.Record("A", listOf(Field("e", Seq(Id("P"))))))
         assertEquals(listOf(issue(1, MissingTable("P"), DeclLocation(field = 0, type = path(Inner)))), issues)
         val kind = issues.single().kind
-        assertEquals("IDL108", kind.code.id)
+        assertEquals("IDL108", kind.id)
         assertEquals("no `table<P>` for `id<P>`", kind.message)
         assertEquals(Severity.WARNING, kind.severity)
     }
@@ -222,7 +224,7 @@ class References {
         val invalid = issues(Decl.Record("A", listOf(Field("t", Seq(Table(Bool)))))).filter { it.kind is InvalidTarget }
         assertEquals(listOf(issue(0, InvalidTarget(Table(Bool)), DeclLocation(field = 0, type = path(Inner)))), invalid)
         val kind = invalid.single().kind
-        assertEquals("IDL109", kind.code.id)
+        assertEquals("IDL109", kind.id)
         assertEquals("`table` target must be a record or variant, found `bool`", kind.message)
     }
 
@@ -236,7 +238,7 @@ class References {
     fun unknownTargetsAreOnlyUnknown() =
         assertEquals(
             listOf("IDL101", "IDL101"),
-            kinds(Decl.Record("A", listOf(Field("t", Table(Type.Ref("Nope"))), Field("e", Id("Nope"))))).map { it.code.id },
+            kinds(Decl.Record("A", listOf(Field("t", Table(Type.Ref("Nope"))), Field("e", Id("Nope"))))).map { it.id },
         )
 
     @Test

@@ -1,6 +1,7 @@
 package xyz.malefic.parz.idl.model
 
 import com.ionspin.kotlin.bignum.integer.toBigInteger
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Reason.InexactLength
 import xyz.malefic.parz.idl.model.Reason.TooLong
 import xyz.malefic.parz.idl.model.Reason.TooShort
@@ -45,7 +46,7 @@ class Bytes {
         assertFailsWith<IllegalArgumentException> { Bytes(5L..2L) }
         assertEquals(NegativeLength(-1), bytesShape(-1, 5))
         assertEquals(null, bytesShape(0, 0))
-        assertEquals("IDL127", NegativeLength(-1).code.id)
+        assertEquals("IDL127", NegativeLength(-1).id)
         assertEquals("length `-1` must be non-negative", NegativeLength(-1).message)
         assertEquals(EmptyRange(5L.toBigInteger(), 2L.toBigInteger()), bytesShape(5, 2))
     }

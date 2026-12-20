@@ -105,7 +105,7 @@ data class ParzFile(
                 fun reportNull(
                     e: CodecErrorKind,
                     span: SourceSpan? = value.rootSpan,
-                ) = sink().report(Diagnostic(span, e)).let { null }
+                ) = null.also { sink().report(Diagnostic(span, e)) }
 
                 if (expected != null && value.root != expected) {
                     return@collecting reportNull(CodecErrorKind.WrongRootType(expected.name, value.root.name))

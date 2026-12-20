@@ -1,5 +1,6 @@
 package xyz.malefic.parz.idl.encoding
 
+import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Reason
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class Codes {
         )
 
     @Test
-    fun codes() = assertEquals(listOf("IDL201", "IDL202", "IDL203", "IDL204"), kinds.map { it.code.id })
+    fun codes() = assertEquals(listOf("IDL201", "IDL202", "IDL203", "IDL204"), kinds.map { it.id })
 
     @Test
     fun messages() =
@@ -56,9 +57,7 @@ class Codes {
                 "IDL220",
                 "IDL221",
             ),
-            codecKinds.map {
-                it.code.id
-            },
+            codecKinds.map { it.id },
         )
 
     @Test
