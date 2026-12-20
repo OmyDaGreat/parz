@@ -10,18 +10,21 @@ import xyz.malefic.parz.idl.syntax.accept
 import xyz.malefic.parz.idl.syntax.lex
 import xyz.malefic.parz.idl.syntax.parse
 import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class Runner {
     @Test
     fun vectorsPass() {
         val failures = mutableListOf<String>()
         val linted = lint(vectorFiles).mapTo(HashSet()) { it.file }
+        for ([path] in vectorFiles.filterKeys { it in linted }) {
+            failures += "$path: skipped, fails lint"
+        }
         for ([path, text] in vectorFiles.filterKeys { it !in linted }) {
             val cases = collecting { readArchive(path, text) }.value
             cases.forEach { failures += runCase(it) }
         }
-        assertEquals(emptyList(), failures)
+        assertTrue(failures.isEmpty(), "${failures.size} vector failure(s):\n" + failures.joinToString("\n"))
     }
 }
 

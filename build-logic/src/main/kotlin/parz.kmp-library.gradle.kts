@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
@@ -60,5 +62,12 @@ kotlin {
             "-Xname-based-destructuring=complete",
         )
         optIn.add("kotlin.text.unicode.ExperimentalUnicodeApi")
+    }
+}
+
+tasks.withType<AbstractTestTask>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = TestExceptionFormat.FULL
     }
 }
