@@ -1,13 +1,13 @@
 package xyz.malefic.parz.idl.syntax
 
 import com.ionspin.kotlin.bignum.integer.BigInteger
-import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.Annotation
 import xyz.malefic.parz.idl.model.Annotation.Arg
 import xyz.malefic.parz.idl.model.AnnotationSpec
 import xyz.malefic.parz.idl.model.ArgSpec
+import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Target
 import xyz.malefic.parz.idl.model.coreAnnotations
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
@@ -109,9 +109,9 @@ class Annotations {
 
     @Test
     fun loweringKeepsEveryAnnotation() {
-        val decl = lowered("@internal record A { @a(1) x: bool }").value.single() as xyz.malefic.parz.idl.model.Decl.Record
-        assertEquals(listOf(Annotation("internal")), decl.annotations)
-        assertEquals(listOf(Annotation("a", listOf(Arg.Number(BigInteger(1))))), decl.fields.single().annotations)
+        (val fields, val annotations) = lowered("@internal record A { @a(1) x: bool }").value.single() as Record
+        assertEquals(listOf(Annotation("internal")), annotations)
+        assertEquals(listOf(Annotation("a", listOf(Arg.Number(BigInteger(1))))), fields.single().annotations)
         val variant = lowered("enum E { @internal a }").value.single() as xyz.malefic.parz.idl.model.Decl.Variant
         assertEquals(listOf(Annotation("internal")), variant.members.single().annotations)
     }
@@ -160,7 +160,7 @@ class Annotations {
     private fun accepting(
         source: String,
         known: Map<String, AnnotationSpec> = coreAnnotations,
-    ) = collecting<_, AnyDiagnostic> { parsed(source).accept(emptyList(), known) }
+    ) = collecting { parsed(source).accept(emptyList(), known) }
 
     @Test
     fun acceptChecksAgainstTheGivenAnnotations() {

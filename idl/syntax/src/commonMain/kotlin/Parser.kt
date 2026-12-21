@@ -182,19 +182,10 @@ internal class Parser(
 
     private fun arg() =
         when (val token = current) {
-            is Token.Word -> {
-                pos++
-                Annotation.Arg.Word(token.text)
-            }
-
-            is Token.Number -> {
-                pos++
-                Annotation.Arg.Number(token.bigInt)
-            }
-
-            else -> {
-                fail(ExpectedWord(token), token.span)
-            }
+            is Token.Word -> Annotation.Arg.Word(token.text).also { pos++ }
+            is Token.Number -> Annotation.Arg.Number(token.bigInt)
+            is Token.Symbol if token.char == '-' -> Annotation.Arg.Number(signed().bigInt)
+            else -> fail(ExpectedWord(token), token.span)
         }
 
     private fun decl(): DeclSyntax {
@@ -232,6 +223,17 @@ internal class Parser(
         val token = current as? Token.Number ?: fail(ExpectedInt(current), current.span)
         pos++
         return token
+    }
+
+    private fun signed(): Token.Number {
+        val token = current
+        if (token is Token.Symbol && token.char == '-') {
+            pos++
+            (val text, val span) = current as? Token.Number ?: fail(ExpectedInt(current), current.span)
+            pos++
+            return Token.Number("-$text", SourceSpan(token.span.start, span.end))
+        }
+        return int()
     }
 
     private fun <T> delimited(
@@ -365,7 +367,7 @@ internal class Parser(
     private fun decimal(keywordSpan: SourceSpan): Primitive {
         expect('(')
         val firstSpan = here
-        val first = (if (accept('-')) -BigInteger.ONE else BigInteger.ONE) * int().bigInt
+        val first = signed().bigInt
         val bounds =
             if (peek(',')) {
                 if (first !in BigInteger.ZERO..BigInteger(38)) fail(PrecisionOutOfRange(first), firstSpan)
@@ -373,14 +375,14 @@ internal class Parser(
                 Decimal.Bounds(-bound, bound)
             } else if (accept('.') && accept('.')) {
                 if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
-                val max = (if (accept('-')) -BigInteger.ONE else BigInteger.ONE) * int().bigInt
+                val max = signed().bigInt
                 decimalShape(first, max)?.let { fail(InvalidType(it), firstSpan) }
                 Decimal.Bounds(first, max)
             } else {
                 fail(ExpectedDecimalBounds(current), current.span)
             }
         expect(',')
-        val scale = (if (accept('-')) -1 else 1) * int().exactInt()
+        val scale = signed().exactInt()
         val endSpan = expect(')').span.end
         return Primitive(Decimal(bounds, scale), SourceSpan(keywordSpan.start, endSpan))
     }
