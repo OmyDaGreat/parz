@@ -10,6 +10,7 @@ import xyz.malefic.parz.idl.model.ArgSpec
 import xyz.malefic.parz.idl.model.Decl.Record
 import xyz.malefic.parz.idl.model.Target
 import xyz.malefic.parz.idl.model.coreAnnotations
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,9 +81,9 @@ class Annotations {
 
     @Test
     fun argumentsAreWordsOrNumbers() {
-        val source = "@a(-1) type T = bool"
-        assertEquals(ExpectedWord::class, error(source).kind::class)
-        assertEquals(source.span("-"), error(source).at)
+        val source = "@a(-x) type T = bool"
+        assertEquals(ExpectedInt::class, error(source).kind::class)
+        assertEquals(source.span("x"), error(source).at)
     }
 
     @Test

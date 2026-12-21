@@ -183,7 +183,7 @@ internal class Parser(
     private fun arg() =
         when (val token = current) {
             is Token.Word -> Annotation.Arg.Word(token.text).also { pos++ }
-            is Token.Number -> Annotation.Arg.Number(token.bigInt)
+            is Token.Number -> Annotation.Arg.Number(token.bigInt).also { pos++ }
             is Token.Symbol if token.char == '-' -> Annotation.Arg.Number(signed().bigInt)
             else -> fail(ExpectedWord(token), token.span)
         }
