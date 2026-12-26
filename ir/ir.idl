@@ -1,0 +1,17 @@
+type int = decimal(-4611686018427387904..4611686018427387903, 0)
+
+type long = decimal(-9223372036854775808..9223372036854775807, 0)
+
+variant Ty {
+    void,
+    bool,
+    @internal id(target: string),
+    bytes(minLen: long, maxLen: long),
+    string(maxLen: long),
+    decimal(min: long, max: long, scale: int),
+    option(inner: Ty),
+    seq(inner: Ty),
+    @internal table(inner: Ty),
+    map(key: Ty, value: Ty),
+    ref(name: string),
+}

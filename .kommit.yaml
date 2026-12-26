@@ -11,6 +11,7 @@ scopes:
   all:
     - core
     - idl
+    - ir
     - tooling
     - lang
   chore:
