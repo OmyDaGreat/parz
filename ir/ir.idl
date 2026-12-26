@@ -23,9 +23,14 @@ variant Literal {
     bool(value: bool),
 }
 
+record CompilationUnit {
+    items: table<DataItem>,
+    programs: seq<Program>,
+}
+
 record Program {
     name: string,
-    items: table<DataItem>,
+    owns: seq<id<DataItem>>,
     paragraphs: table<Paragraph>,
     nested: seq<Program>,
 }
