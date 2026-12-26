@@ -22,3 +22,18 @@ variant Literal {
     bytes(value: bytes),
     bool(value: bool),
 }
+
+record Program {
+    name: string,
+    items: table<DataItem>,
+    paragraphs: table<Paragraph>,
+    nested: seq<Program>,
+}
+
+record DataItem {
+    name: string,
+    level: u8,
+    ty: Ty,
+    parent: option<id<DataItem>>,
+    redefines: option<id<DataItem>>,
+}
