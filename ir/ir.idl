@@ -15,3 +15,10 @@ variant Ty {
     map(key: Ty, value: Ty),
     ref(name: string),
 }
+
+variant Literal {
+    number(text: string),
+    string(value: string),
+    bytes(value: bytes),
+    bool(value: bool),
+}
