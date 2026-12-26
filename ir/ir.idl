@@ -37,3 +37,18 @@ record DataItem {
     parent: option<id<DataItem>>,
     redefines: option<id<DataItem>>,
 }
+
+record Paragraph {
+    name: string,
+    body: seq<Stmt>,
+}
+
+variant Stmt {
+    move(from: Expr, to: id<DataItem>),
+    if(cond: Expr, then: seq<Stmt>, else: seq<Stmt>),
+}
+
+variant Expr {
+    literal(value: Literal),
+    item(target: id<DataItem>),
+}
