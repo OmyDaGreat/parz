@@ -18,7 +18,7 @@ variant Ty {
 
 record Module {
     vars: table<Var>,
-    procs: seq<Proc>,
+    procs: table<Proc>,
 }
 
 record Var {
@@ -31,11 +31,11 @@ record Var {
 record Proc {
     name: string,
     returns: Ty,
+    parent: option<id<Proc>>,
     owns: seq<id<Var>>,
     locals: table<Local>,
     blocks: table<Block>,
     entry: id<Block>,
-    nested: seq<Proc>,
 }
 
 record Local {

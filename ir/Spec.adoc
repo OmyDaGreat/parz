@@ -15,13 +15,13 @@ A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`
 |declaration |meaning
 
 |`Module`
-|`vars` is every piece of storage in the program; `procs` are its top-level procedures
+|`vars` is every piece of storage in the program; `procs` is every procedure, nested or not
 
 |`Var`
 |storage holding one value of type `ty`, which can be read and written; `parent` and `overlays` describe layout, and get their meaning with storage layout (to be expanded upon)
 
 |`Proc`
-|a procedure returning a value of type `returns`: the `vars` it `owns`, its `locals`, its `blocks`, the `entry` block it starts at (whose params are the procedure's params), and the procedures `nested` in it
+|a procedure returning a value of type `returns`: the `vars` it `owns`, its `locals`, its `blocks`, and the `entry` block it starts at (whose params are the procedure's params); `parent` is the procedure it is nested in, or `none` at the top level
 
 |`Local`
 |an immutable binding to a value of type `ty`
@@ -33,8 +33,10 @@ A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`
 === Scoping
 Ids follow the model spec's reference rules: each id resolves to the nearest enclosing table of its target.
 
-* An `id<Var>` always resolves to the table of the enclosing `Module`.
+* An `id<Var>` or `id<Proc>` always resolves to the table of the enclosing `Module`.
 * An `id<Local>` or `id<Block>` resolves to its own procedure's table.
+
+A procedure's _enclosing_ procedures are its `parent`, its parent's `parent`, and so on; following `parent` never returns to the procedure it started from.
 
 A var is owned by at most one procedure.
 A procedure may use a var that it or an enclosing procedure owns, or that no procedure owns.

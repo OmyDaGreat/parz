@@ -11,6 +11,7 @@
  (procs
   (((name "abs_sum")
     (returns bool)
+    (parent none)
     (owns (0 1 2))
     (locals
      (((name "a") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
@@ -52,5 +53,4 @@
       ((name "overflow")
        (params ())
        (body (return (value (literal (value (bool (value false))))))))))
-    (entry 0)
-    (nested ())))))
+    (entry 0)))))
