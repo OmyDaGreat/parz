@@ -103,14 +103,14 @@ sealed class ConformanceKind(
     }
 
     /**
-     * The value is out of the range of the type.
+     * The value is out of the range of the type. [min] or [max] is null when that side of the type is open.
      */
     data class OutOfRange(
         val value: Value.Decimal,
-        val min: Value.Decimal,
-        val max: Value.Decimal,
+        val min: Value.Decimal?,
+        val max: Value.Decimal?,
     ) : ConformanceKind(ConformanceCode.OutOfRange) {
-        override val message get() = "`${value.text()}` is out of range `${min.text()}..${max.text()}`"
+        override val message get() = "`${value.text()}` is out of range `${min?.text() ?: ""}..${max?.text() ?: ""}`"
     }
 
     /**

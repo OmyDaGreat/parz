@@ -11,8 +11,8 @@ import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
 import xyz.malefic.parz.idl.model.ShapeKind.EmptyRecord
 import xyz.malefic.parz.idl.model.ShapeKind.EmptyVariant
 import xyz.malefic.parz.idl.model.ShapeKind.EnumPayload
+import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
 import xyz.malefic.parz.idl.model.ShapeKind.NegativeTag
-import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.ShapeKind.VariantNoPayloads
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import kotlin.test.Test
@@ -62,8 +62,8 @@ class Shape {
         assertNull(nameShape("x"))
         assertEquals(NegativeTag(-1), tagShape(-1))
         assertNull(tagShape(0))
-        assertEquals(NonPositiveLength(0), strShape(0))
-        assertNull(strShape(1))
+        assertEquals(NegativeLength(-1), strShape(-1))
+        assertNull(strShape(0))
         assertEquals(EmptyRange(BigInteger(2), BigInteger(1)), decimalShape(BigInteger(2), BigInteger(1)))
         assertNull(decimalShape(BigInteger(-1), BigInteger(-1)))
     }

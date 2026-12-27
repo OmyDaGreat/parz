@@ -114,6 +114,9 @@ Writing `a` for the left operand and `b` for the right, with bounds already resc
 
 NOTE: The result is exact: no rounding or overflow can happen.
 
+An open side is an infinite bound (`-∞` for `min`, `+∞` for `max`), and the formulas above are computed in the extended integers: an infinite term makes a sum or difference infinite, a product of an infinite bound and a nonzero bound is infinite with the usual sign, and `0 × ∞` is `0`.
+A result bound that comes out infinite is an open side.
+
 [#remainders]
 === Remainders
 Both remainders satisfy `lhs = q × rhs + r` for an integer `q`, and `|r| < |rhs|`.
@@ -132,7 +135,9 @@ The result scale is `s`, and with bounds rescaled to `s`, let `m` be the larger 
 * `rem` ranges over `-min(m, M) .. min(m, M)`, where `M` is the larger of `|a.min|` and `|a.max|`, with the negative half dropped if `a.min >= 0` and the positive half dropped if `a.max <= 0`.
 * `mod` ranges over `-m .. m`, with the negative half dropped if `b.min >= 0` and the positive half dropped if `b.max <= 0`.
 
-If `m` is negative (the divisor can only be zero), the result type is `decimal(0..0, s)`.
+NOTE: If `m` is negative (the divisor can only be zero), the result type is `decimal(0..0, s)`.
+
+NOTE: With open sides, `m` or `M` may be infinite: `min(m, M)` is then the finite one (if any), and a result bound that comes out infinite is an open side.
 
 === Division
 `div` computes the exact quotient, then fits it into `to` with `policy`, as for `convert`.

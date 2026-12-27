@@ -43,11 +43,11 @@ sealed interface Type {
         /**
          * A bytes type.
          * @param minLen The minimum length of the bytes.
-         * @param maxLen The maximum length of the bytes.
+         * @param maxLen The maximum length of the bytes, or null for no maximum.
          */
         data class Bytes(
-            val minLen: Long,
-            val maxLen: Long,
+            val minLen: Long = 0,
+            val maxLen: Long? = null,
         ) : Primitive {
             /**
              * A bytes type with an exact, predetermined length.
@@ -64,8 +64,10 @@ sealed interface Type {
             override val kind get() = "bytes"
             override val pretty get() =
                 when {
-                    maxLen == Long.MAX_VALUE && minLen == 0L -> "bytes"
+                    maxLen == null && minLen == 0L -> "bytes"
+                    maxLen == null -> "bytes($minLen..)"
                     exact -> "bytes($maxLen)"
+                    minLen == 0L -> "bytes(..$maxLen)"
                     else -> "bytes($minLen..$maxLen)"
                 }
 
@@ -81,15 +83,16 @@ sealed interface Type {
 
         /**
          * A string type. Its length is counted in Unicode code points, so a character above U+FFFF counts once.
+         * @param maxLen The maximum length, or null for no maximum. 0 is allowed: `string(0)` holds only `""`.
          */
         data class Str(
-            val maxLen: Long = Long.MAX_VALUE,
+            val maxLen: Long? = null,
         ) : Primitive {
             override val kind get() = "string"
-            override val pretty get() = if (maxLen == Long.MAX_VALUE) "string" else "string($maxLen)"
+            override val pretty get() = if (maxLen == null) "string" else "string($maxLen)"
 
             init {
-                requireShape(strShape(maxLen))
+                maxLen?.apply { requireShape(strShape(this)) }
             }
         }
 
@@ -104,19 +107,35 @@ sealed interface Type {
          * @param scale The scale of the decimal type. The number of digits to the right of the decimal point.
          */
         data class Decimal(
-            val bounds: Bounds?,
+            val bounds: Bounds,
             val scale: Int,
         ) : Primitive {
             /**
-             * An inclusive range of [BigInteger]s.
+             * An inclusive range of [BigInteger]s. A null side is open: `Bounds(0, null)` is every non-negative integer, and
+             * `Bounds(null, null)` is every integer.
              */
             data class Bounds(
-                val min: BigInteger,
-                val max: BigInteger,
-            )
+                val min: BigInteger?,
+                val max: BigInteger?,
+            ) {
+                /**
+                 * Whether [value] is within both sides that are closed.
+                 */
+                operator fun contains(value: BigInteger) = (min == null || value >= min) && (max == null || value <= max)
 
-            val min get() = bounds?.min
-            val max get() = bounds?.max
+                /**
+                 * Both sides multiplied by [factor], open sides staying open.
+                 */
+                operator fun times(factor: BigInteger) = Bounds(min?.times(factor), max?.times(factor))
+
+                /**
+                 * The range as written in a decimal type: `min..max`, with an open side left out (`0..`, `..5`, `..`).
+                 */
+                val pretty get() = "${min ?: ""}..${max ?: ""}"
+            }
+
+            val min = bounds.min
+            val max = bounds.max
 
             constructor(min: BigInteger, max: BigInteger, scale: Int) : this(Bounds(min, max), scale)
 
@@ -138,9 +157,9 @@ sealed interface Type {
 
             override val kind get() = "decimal"
             override val pretty: String get() {
-                if (bounds == null) return "decimal(.., $scale)"
+                if (min == null || max == null) return "decimal(${bounds.pretty}, $scale)"
                 val shorthand = shorthandIntegerMap[bounds].takeIf { scale == 0 }
-                val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max!! }
+                val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max }
                 return when {
                     shorthand != null -> shorthand
                     precision != null -> "decimal($precision, $scale)"
@@ -149,7 +168,7 @@ sealed interface Type {
             }
 
             init {
-                bounds?.apply { requireShape(decimalShape(min, max)) }
+                if (min != null && max != null) requireShape(decimalShape(min, max))
             }
         }
     }

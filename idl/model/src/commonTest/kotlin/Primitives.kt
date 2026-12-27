@@ -24,11 +24,16 @@ class Primitives {
 
     @Test
     fun invalidStr() {
-        assertFailsWith<IllegalArgumentException> { Str(maxLen = 0) }
         assertFailsWith<IllegalArgumentException> { Str(maxLen = -1) }
         Str(maxLen = 10).assertRejects(Value.Str("hello world"))
         Str(maxLen = 1).assertRejects(Value.Str("hello"))
         Str(maxLen = 1).assertRejects(Value.Str("😀😀"))
+    }
+
+    @Test
+    fun emptyOnlyStr() {
+        Str(maxLen = 0).assertAccepts(Value.Str(""))
+        Str(maxLen = 0).assertRejects(Value.Str("a"))
     }
 
     @Test

@@ -16,7 +16,6 @@ enum class ShapeCode(
     EmptyName("IDL122", ERROR),
     NegativeTag("IDL123", ERROR),
     EmptyRange("IDL124", ERROR),
-    NonPositiveLength("IDL125", ERROR),
     EnumPayload("IDL126", ERROR),
     NegativeLength("IDL127", ERROR),
     VariantNoPayloads("IDL128", Severity.INFO),
@@ -56,12 +55,6 @@ sealed class ShapeKind(
         val max: BigInteger,
     ) : ShapeKind(ShapeCode.EmptyRange) {
         override val message get() = "range `$min..$max` is empty"
-    }
-
-    data class NonPositiveLength(
-        val length: Long,
-    ) : ShapeKind(ShapeCode.NonPositiveLength) {
-        override val message get() = "length `$length` must be positive"
     }
 
     data class EnumPayload(

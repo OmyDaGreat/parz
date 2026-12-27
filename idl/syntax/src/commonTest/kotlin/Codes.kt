@@ -37,7 +37,6 @@ class Codes {
             ShapeKind.EmptyName,
             ShapeKind.NegativeTag(-1),
             ShapeKind.EmptyRange(BigInteger.ONE, BigInteger.ZERO),
-            ShapeKind.NonPositiveLength(0),
             ShapeKind.EnumPayload("m"),
             ShapeKind.NegativeLength(-1),
             ShapeKind.VariantNoPayloads,
@@ -75,7 +74,7 @@ class Codes {
     @Test
     fun releasedCodesAreStable() {
         assertEquals(
-            listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL125", "IDL126", "IDL127", "IDL128"),
+            listOf("IDL120", "IDL121", "IDL122", "IDL123", "IDL124", "IDL126", "IDL127", "IDL128"),
             shape.map { it.id },
         )
         assertEquals(listOf("IDL101", "IDL102", "IDL103", "IDL104", "IDL105", "IDL106"), schema.map { it.id })
@@ -83,7 +82,7 @@ class Codes {
 
     @Test
     fun invalidTypeUsesWrappedCode() {
-        val wrapped = ShapeKind.NonPositiveLength(0)
+        val wrapped = ShapeKind.NegativeLength(-1)
         assertEquals(wrapped.id, SyntaxKind.InvalidType(wrapped).id)
         assertEquals(wrapped.message, SyntaxKind.InvalidType(wrapped).message)
     }

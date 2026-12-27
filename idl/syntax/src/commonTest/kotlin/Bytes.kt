@@ -23,7 +23,10 @@ class Bytes {
 
     @Test
     fun forms() {
-        assertEquals(Bytes(0L..Long.MAX_VALUE), typeOf("bytes").toType())
+        assertEquals(Bytes(), typeOf("bytes").toType())
+        assertEquals(Bytes(), typeOf("bytes(..)").toType())
+        assertEquals(Bytes(3L, null), typeOf("bytes(3..)").toType())
+        assertEquals(Bytes(0L, 5L), typeOf("bytes(..5)").toType())
         assertEquals(Bytes(4L), typeOf("bytes(4)").toType())
         assertEquals(Bytes(0L), typeOf("bytes(0)").toType())
         assertEquals(Bytes(1L..5L), typeOf("bytes(1..5)").toType())
@@ -38,11 +41,15 @@ class Bytes {
         assertEquals("bytes(4)", typeOf("bytes(4..4)").pretty)
         assertEquals("bytes(0)", typeOf("bytes(0..0)").pretty)
         assertEquals("bytes(1..5)", typeOf("bytes(1..5)").pretty)
-        assertEquals("bytes(0..5)", typeOf("bytes(0..5)").pretty)
+        assertEquals("bytes(..5)", typeOf("bytes(0..5)").pretty)
+        assertEquals("bytes(3..)", typeOf("bytes(3..)").pretty)
+        assertEquals("bytes", typeOf("bytes(..)").pretty)
     }
 
     @Test
-    fun roundTrips() = listOf("bytes", "bytes(0)", "bytes(4)", "bytes(0..0)", "bytes(1..5)", "bytes(3..3)").forEach(::assertRoundTrips)
+    fun roundTrips() =
+        listOf("bytes", "bytes(0)", "bytes(4)", "bytes(0..0)", "bytes(1..5)", "bytes(3..3)", "bytes(3..)", "bytes(..5)")
+            .forEach(::assertRoundTrips)
 
     @Test
     fun spans() {
@@ -89,9 +96,12 @@ class Bytes {
     }
 
     @Test
-    fun missingUpperBound() {
-        val source = "type T = bytes(1..)"
-        assertEquals(ExpectedInt(Token.Symbol(')', source.span(")"))), error(source).kind)
+    fun missingUpperBoundIsOpen() = assertEquals(Bytes(1L, null), typeOf("bytes(1..)").toType())
+
+    @Test
+    fun threeDots() {
+        val source = "type T = bytes(1...5)"
+        assertEquals(ExpectedDecimalBounds(Token.Symbol('.', source.span(".", 2))), error(source).kind)
     }
 
     @Test

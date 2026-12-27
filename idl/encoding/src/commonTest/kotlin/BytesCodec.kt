@@ -19,7 +19,7 @@ import kotlin.test.assertFailsWith
 class BytesCodec {
     private fun bytes(vararg values: Int) = Value.Bytes(values.map { it.toByte() }.toByteArray())
 
-    private val any = Bytes(0L..Long.MAX_VALUE)
+    private val any = Bytes()
 
     private val yes = Value.Bool(true)
 

@@ -149,9 +149,9 @@ fun Type.checkInto(
             expect<Value.Bytes>(kind, v, path) {
                 val size = it.size.toLong()
                 if (exact) {
-                    if (size != maxLen) issue(path, InexactLength(maxLen, size))
+                    if (size != maxLen) issue(path, InexactLength(maxLen!!, size))
                 } else {
-                    if (size > maxLen) issue(path, TooLong(maxLen, size))
+                    if (maxLen != null && size > maxLen) issue(path, TooLong(maxLen, size))
                     if (size < minLen) issue(path, TooShort(minLen, size))
                 }
             }
@@ -159,8 +159,10 @@ fun Type.checkInto(
 
         is Type.Primitive.Str -> {
             expect<Value.Str>(kind, v, path) {
-                val length = it.v.codePointCount(0, it.v.length)
-                if (length > maxLen) issue(path, TooLong(maxLen, length.toLong()))
+                maxLen?.apply {
+                    val length = it.v.codePointCount(0, it.v.length)
+                    if (length > this) issue(path, TooLong(this, length.toLong()))
+                }
             }
         }
 
@@ -169,10 +171,8 @@ fun Type.checkInto(
                 if (!dec.isExactAt(scale)) issue(path, InexactScale(scale, dec.scale))
                 val common = maxOf(scale, dec.scale)
                 val factor = BigInteger.TEN.pow(common - scale)
-                bounds?.let { (val min, val max) ->
-                    if (dec.rescale(common, PROHIBITED).unscaled !in min * factor..max * factor) {
-                        issue(path, OutOfRange(dec, Value.Decimal(min, scale), Value.Decimal(max, scale)))
-                    }
+                if (dec.rescale(common, PROHIBITED).unscaled !in bounds * factor) {
+                    issue(path, OutOfRange(dec, min?.let { Value.Decimal(it, scale) }, max?.let { Value.Decimal(it, scale) }))
                 }
             }
         }

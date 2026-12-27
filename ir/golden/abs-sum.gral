@@ -5,20 +5,20 @@
 ; blocks: 0 entry, 1 join(v), 2 overflow
 (gral 1 (schema ir 0) Module)
 ((vars
-  (((name "x") (ty (decimal (bounds (some ((min -999) (max 999)))) (scale 0))) (parent none) (overlays none))
-   ((name "y") (ty (decimal (bounds (some ((min -999) (max 999)))) (scale 0))) (parent none) (overlays none))
-   ((name "total") (ty (decimal (bounds (some ((min -99999) (max 99999)))) (scale 2))) (parent none) (overlays none))))
+  (((name "x") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))) (parent none) (overlays none))
+   ((name "y") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))) (parent none) (overlays none))
+   ((name "total") (ty (decimal (min (some -99999)) (max (some 99999)) (scale 2))) (parent none) (overlays none))))
  (procs
   (((name "abs_sum")
     (owns (0 1 2))
     (locals
-     (((name "a") (ty (decimal (bounds (some ((min -999) (max 999)))) (scale 0))))
-      ((name "b") (ty (decimal (bounds (some ((min -999) (max 999)))) (scale 0))))
-      ((name "s") (ty (decimal (bounds (some ((min -1998) (max 1998)))) (scale 0))))
+     (((name "a") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
+      ((name "b") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
+      ((name "s") (ty (decimal (min (some -1998)) (max (some 1998)) (scale 0))))
       ((name "c") (ty bool))
-      ((name "n") (ty (decimal (bounds (some ((min -1998) (max 1998)))) (scale 0))))
-      ((name "v") (ty (decimal (bounds (some ((min -1998) (max 1998)))) (scale 0))))
-      ((name "w") (ty (decimal (bounds (some ((min -99999) (max 99999)))) (scale 2))))))
+      ((name "n") (ty (decimal (min (some -1998)) (max (some 1998)) (scale 0))))
+      ((name "v") (ty (decimal (min (some -1998)) (max (some 1998)) (scale 0))))
+      ((name "w") (ty (decimal (min (some -99999)) (max (some 99999)) (scale 2))))))
     (blocks
      (((name "entry")
        (params ())
@@ -43,7 +43,7 @@
        (body
         (let (bind (some 6))
          (value
-          (convert (to (decimal (bounds (some ((min -99999) (max 99999)))) (scale 2))) (from (local (at 5)))
+          (convert (to (decimal (min (some -99999)) (max (some 99999)) (scale 2))) (from (local (at 5)))
            (policy ((overflow (handler (to 2))) (rounding prohibited)))))
          (body
           (let (bind none) (value (assign (to (var (target 2))) (value (local (at 6)))))

@@ -14,7 +14,6 @@ import xyz.malefic.parz.idl.model.ShapeKind.EmptyVariant
 import xyz.malefic.parz.idl.model.ShapeKind.EnumPayload
 import xyz.malefic.parz.idl.model.ShapeKind.NegativeLength
 import xyz.malefic.parz.idl.model.ShapeKind.NegativeTag
-import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.ShapeKind.VariantNoPayloads
 
 /*
@@ -44,15 +43,15 @@ fun tagShape(tag: Int): ShapeKind? = if (tag < 0) NegativeTag(tag) else null
 
 fun bytesShape(
     min: Long,
-    max: Long,
+    max: Long?,
 ): ShapeKind? =
     when {
         min < 0 -> NegativeLength(min)
-        min > max -> EmptyRange(min.toBigInteger(), max.toBigInteger())
+        max != null && min > max -> EmptyRange(min.toBigInteger(), max.toBigInteger())
         else -> null
     }
 
-fun strShape(maxLen: Long): ShapeKind? = if (maxLen <= 0) NonPositiveLength(maxLen) else null
+fun strShape(maxLen: Long): ShapeKind? = if (maxLen < 0) NegativeLength(maxLen) else null
 
 fun decimalShape(
     min: BigInteger,

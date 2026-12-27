@@ -4,7 +4,6 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import xyz.malefic.parz.core.SourceSpan
 import xyz.malefic.parz.core.id
 import xyz.malefic.parz.idl.model.ShapeKind.EmptyRange
-import xyz.malefic.parz.idl.model.ShapeKind.NonPositiveLength
 import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
@@ -13,6 +12,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
 import xyz.malefic.parz.idl.model.Type.Primitive.Void
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDecimalBounds
+import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedWord
 import xyz.malefic.parz.idl.syntax.SyntaxKind.InlineDecl
@@ -105,13 +105,7 @@ class Types {
     }
 
     @Test
-    fun nonPositiveLength() {
-        val source = "type T = string(0)"
-        val (at, kind) = error(source)
-        assertEquals(InvalidType(NonPositiveLength(0)), kind)
-        assertEquals("IDL125", kind.id)
-        assertEquals(source.span("0"), at)
-    }
+    fun zeroLengthStringIsValid() = assertEquals(Str(0), typeOf("string(0)").toType())
 
     @Test
     fun missingDecimalBounds() {
@@ -121,31 +115,45 @@ class Types {
 
     @Test
     fun unboundedDecimal() {
-        assertEquals(Decimal(null, 9), typeOf("decimal(.., 9)").toType())
-        assertEquals(Decimal(null, -2), typeOf("decimal(.., -2)").toType())
-        assertEquals("decimal(.., 9)", typeOf("decimal(.., 9)").pretty)
+        assertEquals(Decimal(Decimal.Bounds(null, null), 9), typeOf("decimal(.., 9)").toType())
+        assertEquals(Decimal(Decimal.Bounds(null, null), -2), typeOf("decimal(.., -2)").toType())
     }
 
     @Test
-    fun unboundedDecimalNeedsAScale() {
+    fun oneSidedDecimal() {
+        assertEquals(Decimal(Decimal.Bounds(int(0), null), 0), typeOf("decimal(0.., 0)").toType())
+        assertEquals(Decimal(Decimal.Bounds(int(-3), null), 2), typeOf("decimal(-3.., 2)").toType())
+        assertEquals(Decimal(Decimal.Bounds(null, int(5)), 0), typeOf("decimal(..5, 0)").toType())
+        assertEquals(Decimal(Decimal.Bounds(null, int(-5)), 1), typeOf("decimal(..-5, 1)").toType())
+    }
+
+    @Test
+    fun openRangesPrintAsWritten() {
+        listOf("decimal(.., 9)", "decimal(0.., 0)", "decimal(..-5, 1)").forEach { text ->
+            assertEquals(text, typeOf(text).pretty)
+            assertEquals(text, typeOf(text).toType().pretty)
+        }
+    }
+
+    @Test
+    fun openDecimalNeedsAScale() {
         val source = "type T = decimal(..)"
-        assertEquals(ExpectedSymbol(',', Token.Symbol(')', source.span(")"))), error(source).kind)
+        assertEquals(ExpectedInt(Token.Symbol(')', source.span(")"))), error(source).kind)
     }
 
     @Test
-    fun unboundedDecimalRejectsAThirdDot() {
-        val source = "type T = decimal(..., 9)"
-        val (at, kind) = error(source)
-        assertEquals(ExpectedDecimalBounds::class, kind::class)
-        assertEquals(source.span(".", 2), at)
+    fun openDecimalRejectsAThirdDot() {
+        listOf("type T = decimal(..., 9)", "type T = decimal(0..., 9)").forEach { source ->
+            val (at, kind) = error(source)
+            assertEquals(ExpectedDecimalBounds::class, kind::class, source)
+            assertEquals(source.span(".", 2), at, source)
+        }
     }
 
     @Test
-    fun halfOpenDecimalIsRejected() {
-        val source = "type T = decimal(..5, 0)"
-        val (at, kind) = error(source)
-        assertEquals(ExpectedSymbol::class, kind::class)
-        assertEquals(source.span("5"), at)
+    fun oneSidedRangeIsNotAPrecision() {
+        // `decimal(5.., 0)` is 5 or more, not precision 5.
+        assertEquals(Decimal(Decimal.Bounds(int(5), null), 0), typeOf("decimal(5.., 0)").toType())
     }
 
     @Test

@@ -21,16 +21,16 @@ How a schema is written as text is covered in link:../syntax/Spec.adoc[the synta
 |a non-negative integer indexing the `table<target>` in the same value (see <<references>>)
 
 |bytes
-|`minLen`, `maxLen`: lengths in bytes, with `0 ≤ minLen ≤ maxLen`
-|a byte sequence whose length is in `minLen..maxLen`
+|`minLen` (default 0), `maxLen` (absent: no maximum): lengths in bytes, with `0 ≤ minLen ≤ maxLen`
+|a byte sequence at least `minLen` long and, if `maxLen` is present, at most `maxLen` long
 
 |string
-|`maxLen`: a positive length, unbounded by default
-|a Unicode string at most `maxLen` long, counted in Unicode code points
+|`maxLen` (absent: no maximum): a non-negative length
+|a Unicode string at most `maxLen` long (if present), counted in Unicode code points
 
 |decimal
-|`min` and `max` (both, or neither for an unbounded type), `scale` (see <<decimals>>)
-|an exact decimal number `unscaled × 10^-scale^`, with `unscaled` in `min..max` if bounded
+|`min` and `max`, each optional, and `scale` (see <<decimals>>)
+|an exact decimal number `unscaled × 10^-scale^`, with `unscaled` in `min..max`
 
 |option<T>
 |inner type `T`
@@ -60,9 +60,10 @@ For example, `min = -999`, `max = 999`, `scale = 2` holds `-9.99` to `9.99` in s
 
 `scale` may be negative, in which case values are multiples of `10^-scale^`; `scale = -2` holds `0`, `100`, `-300`, and so on.
 
-A decimal type may be unbounded: it has no `min` or `max`, and any unscaled value fits.
+Either bound may be left out, which leaves that side _open_: with no `min` any value at most `max` fits, with no `max` any value at least `min` fits, and with neither any value fits.
+A closed range must not be empty; a range with an open side never is.
 
-A value is valid only if it is exact at `scale` and, if the type is bounded, its unscaled value is in `min..max`.
+A value is valid only if it is exact at `scale` and its unscaled value is within every closed side.
 
 Two decimal values are equal when their numbers are, however they're written: `1.0`, `1.00` and `1` are one value, so they are one map key.
 
@@ -94,12 +95,12 @@ Each IR operation that fits a number into a type gives its own policy (see link:
 
 [cols="1,3"]
 |===
-|overflow |result when the rounded value is outside range
+|overflow |result when the rounded value is outside range (only a closed side can be passed)
 
 |`error` |the conversion fails
-|`truncate_high` |drops higher-order digits, keeping as many digits as the wider of `min` and `max` has (fails if still out of range)
-|`wrap` |wraps modulo the size of the range, so `-128..127` at scale 0 behaves like a signed byte
-|`saturate` |clamps to `min` or `max`
+|`truncate_high` |drops higher-order digits, keeping as many digits as the wider of the closed bounds has (fails if still out of range)
+|`wrap` |wraps modulo the size of the range, so `-128..127` at scale 0 behaves like a signed byte; fails if a side is open
+|`saturate` |clamps to the bound that was passed
 |===
 
 == Declarations
@@ -131,7 +132,7 @@ These are checked for every declaration on its own, before the schema as a whole
 * Member tags must be non-negative
 * An enum's members must not have payloads
 * Decimal ranges must not be empty (`min <= max`), and neither may byte length ranges
-* A string's `maxLen` must be positive, and a byte length must not be negative
+* A length must not be negative; `string(0)` and `bytes(0)` are valid and hold only the empty value
 
 === Naming
 Two names clash if they're equal after removing every `_` and lowercasing.
@@ -218,9 +219,8 @@ A map's key type must be one of the following, directly or through aliases:
 |IDL122 |error  |a name is empty
 |IDL123 |error  |a member tag is negative
 |IDL124 |error  |a range is empty
-|IDL125 |error  |a string length isn't positive
 |IDL126 |error  |an enum member has a payload
-|IDL127 |error  |a byte length is negative
+|IDL127 |error  |a length is negative
 |IDL128 |info   |no member of a variant has a payload, so it could be an `enum`
 |IDL301 |error  |a value is a different kind than its type
 |IDL302 |error  |a variant value names a member the type lacks

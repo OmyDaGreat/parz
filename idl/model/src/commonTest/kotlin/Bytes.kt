@@ -23,7 +23,7 @@ class Bytes {
 
     private fun bytesOfSize(size: Int) = Value.Bytes(ByteArray(size))
 
-    private val any = Bytes(0L..Long.MAX_VALUE)
+    private val any = Bytes()
 
     @Test fun nonBytes() = any.assertRejectsOtherKinds()
 

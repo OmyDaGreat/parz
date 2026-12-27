@@ -184,14 +184,16 @@ data class DecimalPolicy(
 
 /**
  * Coerce a decimal [value] into this type under [policy]: rescale it to [scale] with its rounding, then apply its overflow if the
- * result falls outside [min]..[max].
+ * result falls outside [bounds]. A value can only overflow a closed side.
  *
- * [Overflow.TRUNCATE_HIGH] keeps as many low-order digits as the wider of [min] and [max] has, keeping the sign.
+ * [Overflow.TRUNCATE_HIGH] keeps as many low-order digits as the wider of the closed sides has, keeping the sign.
  *
- * [Overflow.WRAP] wraps modulo the size of the range, so -128..127 at scale 0 behaves like a signed byte.
+ * [Overflow.WRAP] wraps modulo the size of the range, so -128..127 at scale 0 behaves like a signed byte. It needs both sides closed.
+ *
+ * [Overflow.SATURATE] clamps to the side that was overflowed.
  *
  * @throws ArithmeticException if rounding is prohibited and the value is inexact, if the overflow is [Overflow.ERROR] and the value
- * is out of range, or if truncation still leaves it out of range
+ * is out of range, if truncation still leaves it out of range, or if the overflow is [Overflow.WRAP] and a side is open
  */
 fun Decimal.coerce(
     value: Value.Decimal,
@@ -199,32 +201,33 @@ fun Decimal.coerce(
 ): Value.Decimal {
     val rounded = value.rescale(scale, policy.rounding)
     val unscaled = rounded.unscaled
-    val (min, max) = bounds ?: return rounded
-    if (unscaled in min..max) return rounded
+    if (unscaled in bounds) return rounded
+    val range = bounds.pretty
 
     val coerced =
         when (policy.overflow) {
             Overflow.ERROR -> {
-                throw ArithmeticException("Decimal overflow: $rounded is outside $min..$max at scale $scale")
+                throw ArithmeticException("Decimal overflow: $rounded is outside $range at scale $scale")
             }
 
             Overflow.TRUNCATE_HIGH -> {
-                val digits = maxOf(min.numberOfDecimalDigits(), max.numberOfDecimalDigits())
+                val digits = listOfNotNull(min, max).maxOf { it.numberOfDecimalDigits() }
                 (unscaled % BigInteger.TEN.pow(digits)).also {
-                    if (it !in min..max) {
-                        throw ArithmeticException(
-                            "Decimal overflow: $rounded is outside $min..$max at scale $scale after truncation",
-                        )
+                    if (it !in bounds) {
+                        throw ArithmeticException("Decimal overflow: $rounded is outside $range at scale $scale after truncation")
                     }
                 }
             }
 
             Overflow.WRAP -> {
+                if (min == null || max == null) {
+                    throw ArithmeticException("Decimal overflow: can't wrap $rounded into $range, which has an open side")
+                }
                 min + ((unscaled - min) mod (max - min + 1))
             }
 
             Overflow.SATURATE -> {
-                if (unscaled < min) min else max
+                if (min != null && unscaled < min) min else max!!
             }
         }
 

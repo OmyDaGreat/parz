@@ -1,19 +1,14 @@
 type bound = decimal(.., 0)
 
-record Bounds {
-    min: bound,
-    max: bound,
-}
-
 type length = decimal(0..9223372036854775807, 0)
 
 variant Ty {
     void,
     bool,
     id(target: string),
-    bytes(minLen: length, maxLen: length),
-    string(maxLen: length),
-    decimal(bounds: option<Bounds>, scale: i32),
+    bytes(minLen: length, maxLen: option<length>),
+    string(maxLen: option<length>),
+    decimal(min: option<bound>, max: option<bound>, scale: i32),
     option(inner: Ty),
     seq(inner: Ty),
     table(inner: Ty),
