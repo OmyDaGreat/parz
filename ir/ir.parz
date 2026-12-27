@@ -3,7 +3,7 @@ type bound = decimal(.., 0)
 type length = decimal(0..9223372036854775807, 0)
 
 variant Ty {
-    void,
+    unit,
     bool,
     id(target: string),
     bytes(minLen: length, maxLen: option<length>),
@@ -54,10 +54,11 @@ variant Atom {
 }
 
 variant Literal {
-    number(text: string),
-    string(value: string),
-    bytes(value: bytes),
+    unit,
     bool(value: bool),
+    bytes(value: bytes),
+    string(value: string),
+    number(text: string),
 }
 
 variant Place {
