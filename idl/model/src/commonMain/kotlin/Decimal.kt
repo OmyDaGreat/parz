@@ -199,6 +199,7 @@ fun Decimal.coerce(
 ): Value.Decimal {
     val rounded = value.rescale(scale, policy.rounding)
     val unscaled = rounded.unscaled
+    val (min, max) = bounds ?: return rounded
     if (unscaled in min..max) return rounded
 
     val coerced =

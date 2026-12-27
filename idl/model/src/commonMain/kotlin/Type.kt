@@ -99,10 +99,12 @@ sealed interface Type {
          *
          * A type is only a set of values. How a computed number is fitted into one (rounding and overflow) is a [DecimalPolicy] given
          * to [coerce], not part of the type.
+         *
+         * @param bounds The inclusive range of unscaled values. If null, the range is unbounded.
+         * @param scale The scale of the decimal type. The number of digits to the right of the decimal point.
          */
         data class Decimal(
-            val min: BigInteger,
-            val max: BigInteger,
+            val bounds: Bounds?,
             val scale: Int,
         ) : Primitive {
             /**
@@ -113,7 +115,10 @@ sealed interface Type {
                 val max: BigInteger,
             )
 
-            constructor(bounds: Bounds, scale: Int) : this(bounds.min, bounds.max, scale)
+            val min get() = bounds?.min
+            val max get() = bounds?.max
+
+            constructor(min: BigInteger, max: BigInteger, scale: Int) : this(Bounds(min, max), scale)
 
             companion object {
                 val integerShorthandMap =
@@ -133,8 +138,9 @@ sealed interface Type {
 
             override val kind get() = "decimal"
             override val pretty: String get() {
-                val shorthand = shorthandIntegerMap[Bounds(min, max)].takeIf { scale == 0 }
-                val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max }
+                if (bounds == null) return "decimal($scale)"
+                val shorthand = shorthandIntegerMap[bounds].takeIf { scale == 0 }
+                val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max!! }
                 return when {
                     shorthand != null -> shorthand
                     precision != null -> "decimal($precision, $scale)"
@@ -143,7 +149,7 @@ sealed interface Type {
             }
 
             init {
-                requireShape(decimalShape(min, max))
+                bounds?.apply { requireShape(decimalShape(min, max)) }
             }
         }
     }

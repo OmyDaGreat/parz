@@ -169,8 +169,8 @@ fun Type.checkInto(
                 if (!dec.isExactAt(scale)) issue(path, InexactScale(scale, dec.scale))
                 val common = maxOf(scale, dec.scale)
                 val factor = BigInteger.TEN.pow(common - scale)
-                if (dec.rescale(common, PROHIBITED).unscaled !in min * factor..max * factor) {
-                    issue(path, OutOfRange(dec, Value.Decimal(min, scale), Value.Decimal(max, scale)))
+                if (bounds != null && dec.rescale(common, PROHIBITED).unscaled !in min!! * factor..max!! * factor) {
+                    issue(path, OutOfRange(dec, Value.Decimal(min!!, scale), Value.Decimal(max!!, scale)))
                 }
             }
         }
