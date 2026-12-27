@@ -43,9 +43,9 @@ class Paths {
         assertEquals(
             listOf(
                 ConformanceIssue(listOf(Segment.Index(1)), ConformanceKind.WrongKind("bool", "string")),
-                ConformanceIssue(listOf(Segment.Index(3)), ConformanceKind.WrongKind("bool", "void")),
+                ConformanceIssue(listOf(Segment.Index(3)), ConformanceKind.WrongKind("bool", "unit")),
             ),
-            Seq(Bool) check Value.Seq(listOf(Value.Bool(true), Value.Str(""), Value.Bool(false), Value.Void)),
+            Seq(Bool) check Value.Seq(listOf(Value.Bool(true), Value.Str(""), Value.Bool(false), Value.Unit)),
         )
 
     @Test

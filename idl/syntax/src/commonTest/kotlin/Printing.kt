@@ -21,7 +21,7 @@ class Printing {
 
     @Test fun enum() = assertEquals("enum E {\n  a = 0,\n}", parsed("enum E { a }").pretty)
 
-    @Test fun declsSeparatedByBlankLine() = assertEquals("type A = bool\n\ntype B = void", parsed("type A = bool type B = void").pretty)
+    @Test fun declsSeparatedByBlankLine() = assertEquals("type A = bool\n\ntype B = unit", parsed("type A = bool type B = unit").pretty)
 
     @Test fun roundTripAlias() = assertRoundTrips("type A = seq<option<B>>")
 

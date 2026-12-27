@@ -8,7 +8,7 @@ How a schema is written as text is covered in link:../syntax/Spec.adoc[the synta
 |===
 |type |parameters |values
 
-|void
+|unit
 |none
 |exactly one value, carrying no information
 

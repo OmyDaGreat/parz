@@ -10,7 +10,7 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedDecimalBounds
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedInt
 import xyz.malefic.parz.idl.syntax.SyntaxKind.ExpectedSymbol
@@ -27,7 +27,7 @@ class Types {
 
     @Test
     fun primitives() {
-        assertEquals(Void, typeOf("void").toType())
+        assertEquals(Unit, typeOf("unit").toType())
         assertEquals(Bool, typeOf("bool").toType())
         assertEquals(Str(), typeOf("string").toType())
         assertEquals(Str(10), typeOf("string(10)").toType())

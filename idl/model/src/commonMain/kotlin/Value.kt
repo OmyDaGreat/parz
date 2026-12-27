@@ -16,8 +16,8 @@ sealed interface Value {
      */
     val pretty: String
 
-    data object Void : Value {
-        override val kind get() = "void"
+    data object Unit : Value {
+        override val kind get() = "unit"
         override val pretty get() = "()"
     }
 

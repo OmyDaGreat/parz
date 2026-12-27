@@ -46,7 +46,7 @@ fun path(vararg steps: Step): TypePath = steps.toList()
  */
 private val samples =
     listOf(
-        Value.Void,
+        Value.Unit,
         Value.Bool(true),
         dec(0),
         Value.Str(""),
@@ -55,7 +55,7 @@ private val samples =
         Value.Map(emptyMap()),
         Value.Record(emptyMap()),
         Value.Variant(""),
-        Value.Some(Value.Void),
+        Value.Some(Value.Unit),
         Value.None,
     )
 

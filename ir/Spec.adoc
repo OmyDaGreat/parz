@@ -68,7 +68,7 @@ The low level is an implementation of A-normal form.
 * Each local is bound exactly once: by a `let`, or as a param of a block.
 * A local may only be used inside the `body` of the `let` that binds it, or inside the block that has it as a param. A value used in another block must be passed as an argument.
 * A `jump` passes exactly as many arguments as the block has params, and each argument's type equals its param's type.
-* The entry block should have no params.
+* The entry block's params are the procedure's params.
 * Every `atom` a procedure can return has the same type.
 
 == Places
@@ -82,7 +82,7 @@ Places are read with `load` and written with `assign`; they aren't atoms, becaus
 |operation |operands |result
 
 |`load(from)` |a place |the place's type
-|`assign(to, value)` |a place, and a value of exactly its type |`void`
+|`assign(to, value)` |a place, and a value of exactly its type |`unit`
 |`arith(op, lhs, rhs)` |two decimals |exact; see <<exact>>
 |`neg(arg)` |a decimal |exact; see <<exact>>
 |`not(arg)` |a `bool` |`bool`
@@ -175,15 +175,16 @@ A literal's type comes from the literal itself:
 |===
 |literal |type
 
-|`number(text)` |`decimal(u..u, scale)`, where `text` is a decimal in canonical form (see link:../idl/encoding/Spec.adoc[the encoding spec]), `scale` is its number of fractional digits, and `u` is its unscaled value: `"12.50"` is `decimal(1250..1250, 2)`
-|`string(value)` |`string(n)`, where `n` is the length of `value` in code points
-|`bytes(value)` |`bytes(n)`, where `n` is the length of `value`
+|`unit` |`unit`
 |`bool(value)` |`bool`
+|`bytes(value)` |`bytes(n)`, where `n` is the length of `value`
+|`string(value)` |`string(n)`, where `n` is the length of `value` in code points
+|`number(text)` |`decimal(u..u, scale)`, where `text` is a decimal in canonical form (see link:../idl/encoding/Spec.adoc[the encoding spec]), `scale` is its number of fractional digits, and `u` is its unscaled value: `"12.50"` is `decimal(1250..1250, 2)`
 |===
 
-NOTE: Exact arithmetic and `compare` take any two decimal types, so a number literal needs no conversion there.
-
-NOTE: `assign` needs equal types, so a literal is converted to the place's type first.
+* Exact arithmetic and `compare` take any two decimal types, so a number literal needs no conversion there.
+* `assign` needs equal types, so a literal is converted to the place's type first.
+* `returns` should be the type of the `atom` returned by a procedure from Expr's `return` expressions.
 
 === Type equality
 Types are equal only if they are identical: `decimal(0..99, 0)` and `decimal(0..999, 0)` are different types, and neither is used where the other is expected.

@@ -66,8 +66,8 @@ enum Mode { normal, @internal debug }
 |===
 |type |form
 
-|void
-|`void`
+|unit
+|`unit`
 
 |bool
 |`bool`

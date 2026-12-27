@@ -131,8 +131,8 @@ fun Type.checkInto(
     path: List<Segment> = emptyList(),
 ) {
     when (this) {
-        Type.Primitive.Void -> {
-            expect<Value.Void>(kind, v, path)
+        Type.Primitive.Unit -> {
+            expect<Value.Unit>(kind, v, path)
         }
 
         Type.Primitive.Bool -> {

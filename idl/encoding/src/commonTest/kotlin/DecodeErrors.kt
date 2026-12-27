@@ -12,7 +12,7 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -47,8 +47,8 @@ class DecodeErrors {
 
     @Test fun wrongFormForEachType() {
         listOf(
-            "x" to Void,
-            "(())" to Void,
+            "x" to Unit,
+            "(())" to Unit,
             "\"true\"" to Bool,
             "TRUE" to Bool,
             "()" to Bool,

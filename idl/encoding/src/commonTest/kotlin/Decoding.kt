@@ -5,7 +5,7 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
  * [decode] and [decodeFromString] on well-formed input, including the forms accepted beyond the canonical one.
  */
 class Decoding {
-    @Test fun void() = assertEquals(Value.Void, decodeOk("()", Void))
+    @Test fun unit() = assertEquals(Value.Unit, decodeOk("()", Unit))
 
     @Test fun bools() {
         assertEquals(Value.Bool(true), decodeOk("true", Bool))

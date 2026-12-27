@@ -61,8 +61,8 @@ fun decode(
     schema: Schema = Schema.EMPTY,
 ): Value? =
     when (type) {
-        Type.Primitive.Void -> {
-            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Void else sexp.fail(DecodeKind.Expected("`()`"))
+        Type.Primitive.Unit -> {
+            if (sexp is Sexp.List && sexp.items.isEmpty()) Value.Unit else sexp.fail(DecodeKind.Expected("`()`"))
         }
 
         Type.Primitive.Bool -> {

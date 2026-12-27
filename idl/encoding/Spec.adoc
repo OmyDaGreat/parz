@@ -28,7 +28,7 @@ A `;` outside a string starts a comment that runs to the end of the line. Commen
 |===
 |type |form |written as |example
 
-|void
+|unit
 |list
 |`()`
 |`()`

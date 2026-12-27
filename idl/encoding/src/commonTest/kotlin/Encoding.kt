@@ -6,7 +6,7 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +16,7 @@ import kotlin.test.assertFailsWith
  * [encode] and [encodeToString]: the canonical text for each kind of value.
  */
 class Encoding {
-    @Test fun void() = assertEquals("()", encoded(Value.Void, Void))
+    @Test fun unit() = assertEquals("()", encoded(Value.Unit, Unit))
 
     @Test fun bools() {
         assertEquals("true", encoded(Value.Bool(true), Bool))
@@ -117,7 +117,7 @@ class Encoding {
             strValue("too long!") to Str(8),
             Value.Record(mapOf("amount" to dec(1, 2))) to line,
             Value.Variant("unknown") to status,
-            Value.Seq(listOf(Value.Void)) to Seq(Bool),
+            Value.Seq(listOf(Value.Unit)) to Seq(Bool),
         ).forEach { [value, type] ->
             assertFailsWith<IllegalArgumentException>("$value as $type") { encode(value, type, shop) }
         }

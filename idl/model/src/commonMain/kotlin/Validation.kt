@@ -325,7 +325,7 @@ private fun Type.targetIssue(
 }
 
 /**
- * Whether this type can key a map: any primitive but void or a ref to an enum variant, directly or through aliases.
+ * Whether this type can key a map: any primitive but unit or a ref to an enum variant, directly or through aliases.
  *
  * Unknown refs and alias cycles aren't dealt with, since they're already reported as [UnknownType] and [CyclicType] elsewhere.
  */
@@ -335,7 +335,7 @@ private fun Type.isAllowedKey(
 ): Boolean =
     when (this) {
         is Type.Primitive -> {
-            this !is Type.Primitive.Void
+            this !is Type.Primitive.Unit
         }
 
         is Type.Collection -> {

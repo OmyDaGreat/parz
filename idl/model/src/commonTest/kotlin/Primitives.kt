@@ -3,18 +3,18 @@ package xyz.malefic.parz.idl.model
 import xyz.malefic.parz.idl.model.ConformanceKind.TooLong
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * Conformance of values to the void, bool, and string types.
+ * Conformance of values to the unit, bool, and string types.
  */
 class Primitives {
-    @Test fun nonVoid() = Void.assertRejectsOtherKinds()
+    @Test fun nonUnit() = Unit.assertRejectsOtherKinds()
 
-    @Test fun isVoid() = Void.assertAccepts(Value.Void)
+    @Test fun isUnit() = Unit.assertAccepts(Value.Unit)
 
     @Test fun nonBool() = Bool.assertRejectsOtherKinds()
 

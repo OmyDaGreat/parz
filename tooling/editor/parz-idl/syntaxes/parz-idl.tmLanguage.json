@@ -116,7 +116,7 @@
       "patterns": [
         { "include": "#typeWithArgs" },
         {
-          "match": "\\b(?:void|bool|id|bytes|string|decimal|[ui](?:8|16|32|64))\\b",
+          "match": "\\b(?:unit|bool|id|bytes|string|decimal|[ui](?:8|16|32|64))\\b",
           "name": "support.type.primitive.parz-idl"
         },
         {

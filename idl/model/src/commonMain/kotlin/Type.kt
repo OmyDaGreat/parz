@@ -10,15 +10,15 @@ sealed interface Type {
     val pretty: String
 
     /**
-     * A primitive type. Can be a void, bool, str, or decimal
+     * A primitive type. Can be a unit, bool, str, or decimal
      */
     sealed interface Primitive : Type {
         /**
-         * A void type. Analogous to [Unit].
+         * A unit type.
          */
-        data object Void : Primitive {
-            override val kind get() = "void"
-            override val pretty get() = "void"
+        data object Unit : Primitive {
+            override val kind get() = "unit"
+            override val pretty get() = "unit"
         }
 
         /**

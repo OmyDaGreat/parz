@@ -33,7 +33,7 @@ private fun encodeChecked(
     schema: Schema = Schema.EMPTY,
 ): Sexp =
     when (type) {
-        is Type.Primitive.Void -> {
+        is Type.Primitive.Unit -> {
             Sexp.List()
         }
 

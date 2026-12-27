@@ -11,7 +11,7 @@ class Printing {
 
     @Test
     fun primitivesPrintAsInAGralFile() {
-        assertEquals("()", Value.Void.pretty)
+        assertEquals("()", Value.Unit.pretty)
         assertEquals("true", Value.Bool(true).pretty)
         assertEquals("3", Value.Id(3).pretty)
         assertEquals("#xc1c2", Value.Bytes(byteArrayOf(0xc1.toByte(), 0xc2.toByte())).pretty)
@@ -22,7 +22,7 @@ class Printing {
     @Test
     fun containersPrintAsInAGralFile() {
         assertEquals("none", Value.None.pretty)
-        assertEquals("(some (some ()))", Value.Some(Value.Some(Value.Void)).pretty)
+        assertEquals("(some (some ()))", Value.Some(Value.Some(Value.Unit)).pretty)
         assertEquals("(true false)", Value.Seq(listOf(Value.Bool(true), Value.Bool(false))).pretty)
         assertEquals("((\"hi\" 1) (\"yo\" 2))", Value.Map(mapOf(hi to dec(1), Value.Str("yo") to dec(2))).pretty)
         assertEquals("((x \"hi\") (y none))", Value.Record(mapOf("x" to hi, "y" to Value.None)).pretty)

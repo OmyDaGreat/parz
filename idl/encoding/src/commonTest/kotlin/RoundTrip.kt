@@ -5,7 +5,7 @@ import xyz.malefic.parz.idl.model.Type.Collection.Single.Option
 import xyz.malefic.parz.idl.model.Type.Collection.Single.Seq
 import xyz.malefic.parz.idl.model.Type.Primitive.Bool
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import xyz.malefic.parz.idl.model.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class RoundTrip {
     private val samples: List<Pair<Value, Type>> =
         listOf(
-            Value.Void to Void,
+            Value.Unit to Unit,
             Value.Bool(true) to Bool,
             dec(-5, 2) to money,
             dec(0, 2) to money,
@@ -25,9 +25,9 @@ class RoundTrip {
             strValue("") to Str(),
             strValue("tab\there \"quoted\" \\ \u0000 \u001b café 😀 中文") to Str(),
             strValue((0..0x7f).map { it.toChar() }.joinToString("")) to Str(),
-            Value.None to Option(Option(Void)),
-            some(Value.None) to Option(Option(Void)),
-            some(some(Value.Void)) to Option(Option(Void)),
+            Value.None to Option(Option(Unit)),
+            some(Value.None) to Option(Option(Unit)),
+            some(some(Value.Unit)) to Option(Option(Unit)),
             Value.Seq(emptyList()) to Seq(Seq(Bool)),
             Value.Seq(listOf(Value.Seq(emptyList()), Value.Seq(listOf(Value.Bool(false))))) to Seq(Seq(Bool)),
             lineValue(1234, "note") to line,

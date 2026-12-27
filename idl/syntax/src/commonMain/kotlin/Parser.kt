@@ -10,7 +10,7 @@ import xyz.malefic.parz.idl.model.Type.Primitive.Bytes
 import xyz.malefic.parz.idl.model.Type.Primitive.Decimal
 import xyz.malefic.parz.idl.model.Type.Primitive.Id
 import xyz.malefic.parz.idl.model.Type.Primitive.Str
-import xyz.malefic.parz.idl.model.Type.Primitive.Void
+import xyz.malefic.parz.idl.model.Type.Primitive.Unit
 import xyz.malefic.parz.idl.model.bytesShape
 import xyz.malefic.parz.idl.model.decimalShape
 import xyz.malefic.parz.idl.model.strShape
@@ -116,8 +116,8 @@ internal class Parser(
     private fun type(): TypeSyntax {
         val (text, span) = word()
         return when (text) {
-            "void" -> {
-                Primitive(Void, span)
+            "unit" -> {
+                Primitive(Unit, span)
             }
 
             "bool" -> {
