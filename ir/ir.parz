@@ -30,12 +30,19 @@ record Var {
 
 record Proc {
     name: string,
+    params: seq<Param>,
     returns: Ty,
     parent: option<id<Proc>>,
-    owns: seq<id<Var>>,
+    statics: seq<id<Var>>,
+    frame: seq<id<Var>>,
     locals: table<Local>,
     blocks: table<Block>,
     entry: id<Block>,
+}
+
+variant Param {
+    value(local: id<Local>),
+    place(var: id<Var>),
 }
 
 record Local {
@@ -76,6 +83,12 @@ variant Op {
     remainder(op: RemainderOp, lhs: Atom, rhs: Atom, zero: OnZero),
     div(lhs: Atom, rhs: Atom, to: Ty, policy: Policy, zero: OnZero),
     convert(to: Ty, from: Atom, policy: Policy),
+    call(target: id<Proc>, args: seq<Arg>),
+}
+
+variant Arg {
+    value(value: Atom),
+    place(target: Place),
 }
 
 enum ArithOp {

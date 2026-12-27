@@ -21,7 +21,10 @@ A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`
 |storage holding one value of type `ty`, which can be read and written; `parent` and `overlays` describe layout, and get their meaning with storage layout (to be expanded upon)
 
 |`Proc`
-|a procedure returning a value of type `returns`: the `vars` it `owns`, its `locals`, its `blocks`, and the `entry` block it starts at (whose params are the procedure's params); `parent` is the procedure it is nested in, or `none` at the top level
+|a procedure taking in `params` and returning a value of type `returns`: its `statics` and its `frame` vars (see <<lifetimes>>), its `locals`, its `blocks`, and the `entry` block it starts at; `parent` is the procedure it is nested in, or `none` at the top level
+
+|`Param`
+|a parameter: `value(local)` binds a local to a value argument, and `place(var)` makes a var name the storage of a place argument (see <<calls>>)
 
 |`Local`
 |an immutable binding to a value of type `ty`
@@ -38,8 +41,22 @@ Ids follow the model spec's reference rules: each id resolves to the nearest enc
 
 A procedure's _enclosing_ procedures are its `parent`, its parent's `parent`, and so on; following `parent` never returns to the procedure it started from.
 
-A var is owned by at most one procedure.
-A procedure may use a var that it or an enclosing procedure owns, or that no procedure owns.
+[#lifetimes]
+=== Storage lifetimes
+A var belongs to at most one procedure, and appears only once in that procedure's `statics`, `frame` or `place` params.
+Which of these it is in sets its lifetime:
+
+[cols="1,4"]
+|===
+|var |lifetime
+
+|in `statics` |static: one copy for the whole program, shared by every call of the procedure, recursive calls included
+|in `frame` |per call: a fresh copy for each call of the procedure, gone when the call returns
+|a `place` param |per call: for each call, it names the storage the caller passed as the matching argument
+|in none of these |static
+|===
+
+A procedure may use a var that belongs to it or to an enclosing procedure, or that belongs to no procedure.
 A frontend can be stricter than this (COBOL makes only `GLOBAL` items visible to nested programs), but the IR doesn't need to know, as that can be dealt with at its respective level.
 
 == Expressions
@@ -70,7 +87,7 @@ The low level is an implementation of A-normal form.
 * Each local is bound exactly once: by a `let`, or as a param of a block.
 * A local may only be used inside the `body` of the `let` that binds it, or inside the block that has it as a param. A value used in another block must be passed as an argument.
 * A `jump` passes exactly as many arguments as the block has params, and each argument's type equals its param's type.
-* The entry block's params are the procedure's params.
+* The entry block should have no params; a call binds the procedure's params.
 * Every value a procedure returns (by `return`) has type `returns`.
 
 == Places
@@ -92,6 +109,7 @@ Places are read with `load` and written with `assign`; they aren't atoms, becaus
 |`remainder(op, lhs, rhs, zero)` |two decimals |exact; see <<remainders>>
 |`div(lhs, rhs, to, policy, zero)` |two decimals |`to`
 |`convert(to, from, policy)` |a decimal |`to`, a decimal type
+|`call(target, args)` |arguments matching `target`'s `params`; see <<calls>> |`target`'s `returns`
 |===
 
 NOTE: `assign` copies the value, and behaves as if the value went through a temporary, so a source and target that share storage are well-defined.
@@ -168,6 +186,18 @@ The IR adds one overflow mode:
 |===
 
 NOTE: Only decimal-to-decimal conversions exist so far.
+
+[#calls]
+=== Calls
+`call(target, args)` runs the procedure `target`, which may be any procedure in the module, the caller included.
+
+* `args` has exactly as many entries as `target` has `params`, in the same order.
+* A `value(value)` argument matches a `value(local)` param, and the argument's type equals the local's type.
+* A `place(target)` argument matches a `place(var)` param, and the place's type equals the var's `ty`.
+
+The call binds each `value` param to its argument and each `place` param to its argument's storage, creates fresh `frame` vars, and runs `target`'s entry block.
+Its result is the value `target` returns.
+If `target` fails, the program fails.
 
 == Types
 === Literals

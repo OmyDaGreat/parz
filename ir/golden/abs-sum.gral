@@ -10,9 +10,11 @@
    ((name "total") (ty (decimal (min (some -99999)) (max (some 99999)) (scale 2))) (parent none) (overlays none))))
  (procs
   (((name "abs_sum")
+    (params ())
     (returns bool)
     (parent none)
-    (owns (0 1 2))
+    (statics (0 1 2))
+    (frame ())
     (locals
      (((name "a") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
       ((name "b") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
