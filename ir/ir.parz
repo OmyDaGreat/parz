@@ -131,7 +131,6 @@ enum RoundingPolicy {
 }
 
 variant Expr {
-    atom(value: Atom),
     let(bind: option<id<Local>>, value: Op, body: Expr),
     if(cond: Atom, then: Expr, else: Expr),
     jump(to: id<Block>, args: seq<Atom>),

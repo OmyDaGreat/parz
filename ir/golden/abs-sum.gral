@@ -48,9 +48,9 @@
            (policy ((overflow (handler (to 2))) (rounding prohibited)))))
          (body
           (let (bind none) (value (assign (to (var (target 2))) (value (local (at 6)))))
-           (body (atom (value (literal (value (bool (value true))))))))))))
+           (body (return (value (literal (value (bool (value true))))))))))))
       ((name "overflow")
        (params ())
-       (body (atom (value (literal (value (bool (value false))))))))))
+       (body (return (value (literal (value (bool (value false))))))))))
     (entry 0)
     (nested ())))))

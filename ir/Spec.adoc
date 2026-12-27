@@ -47,9 +47,6 @@ The low level is an implementation of A-normal form.
 |===
 |form |meaning
 
-|`atom(value)`
-|the procedure returns `value`
-
 |`let(bind, value, body)`
 |runs the operation `value`, binds its result to the local `bind` (or discards it if `bind` is `none`), then runs `body`
 
@@ -72,7 +69,7 @@ The low level is an implementation of A-normal form.
 * A local may only be used inside the `body` of the `let` that binds it, or inside the block that has it as a param. A value used in another block must be passed as an argument.
 * A `jump` passes exactly as many arguments as the block has params, and each argument's type equals its param's type.
 * The entry block's params are the procedure's params.
-* Every value a procedure can return (by `atom` or `return`) has type `returns`.
+* Every value a procedure returns (by `return`) has type `returns`.
 
 == Places
 A `Place` names storage: `var(target)` is the whole var.
