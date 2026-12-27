@@ -178,8 +178,8 @@ infix fun Value.Decimal.isExactAt(newScale: Int) = newScale >= scale || unscaled
  * an annotation, once those exist), and an IR operation can give its own.
  */
 data class DecimalPolicy(
-    val rounding: Rounding = Rounding.TOWARDS_ZERO,
-    val overflow: Overflow = Overflow.ERROR,
+    val rounding: Rounding,
+    val overflow: Overflow,
 )
 
 /**
@@ -195,7 +195,7 @@ data class DecimalPolicy(
  */
 fun Decimal.coerce(
     value: Value.Decimal,
-    policy: DecimalPolicy = DecimalPolicy(),
+    policy: DecimalPolicy,
 ): Value.Decimal {
     val rounded = value.rescale(scale, policy.rounding)
     val unscaled = rounded.unscaled

@@ -71,7 +71,8 @@ variant Op {
     neg(arg: Atom),
     not(arg: Atom),
     compare(op: CompareOp, lhs: Atom, rhs: Atom),
-    div(lhs: Atom, rhs: Atom, to: Ty, policy: Policy),
+    remainder(op: RemainderOp, lhs: Atom, rhs: Atom, zero: OnZero),
+    div(lhs: Atom, rhs: Atom, to: Ty, policy: Policy, zero: OnZero),
     convert(to: Ty, from: Atom, policy: Policy),
 }
 
@@ -79,7 +80,16 @@ enum ArithOp {
     add,
     sub,
     mul,
+}
+
+enum RemainderOp {
+    rem,
     mod,
+}
+
+variant OnZero {
+    error,
+    handler(to: id<Block>),
 }
 
 enum CompareOp {

@@ -71,7 +71,7 @@ Validating or decoding a value never rounds or clamps: an inexact or out of rang
 ==== Conversion policy
 Fitting a computed number into a decimal type takes a _policy_: a rounding mode for when it isn't exact at `scale`, then an overflow mode for when the rounded value is still out of range.
 The policy is not part of the type, so `decimal(9, 2)` is one type whatever policy is used with it.
-A schema or field gives a default policy (as an annotation, not yet specified), and an operation in the IR can give its own; with neither, the defaults below apply.
+Each IR operation that fits a number into a type gives its own policy (see link:../../ir/Spec.adoc[the IR spec]).
 
 [cols="2,5"]
 |===
@@ -80,7 +80,7 @@ A schema or field gives a default policy (as an annotation, not yet specified), 
 |`floor` |towards negative infinity
 |`ceiling` |towards positive infinity
 |`away_from_zero` |away from zero
-|`towards_zero` (default) |towards zero
+|`towards_zero` |towards zero
 |`round_half_away_from_zero` |nearest; ties away from zero
 |`round_half_towards_zero` |nearest; ties towards zero
 |`round_half_ceiling` |nearest; ties towards positive infinity
@@ -94,7 +94,7 @@ A schema or field gives a default policy (as an annotation, not yet specified), 
 |===
 |overflow |result when the rounded value is outside range
 
-|`error` (default) |the conversion fails
+|`error` |the conversion fails
 |`truncate_high` |drops higher-order digits, keeping as many digits as the wider of `min` and `max` has (fails if still out of range)
 |`wrap` |wraps modulo the size of the range, so `-128..127` at scale 0 behaves like a signed byte
 |`saturate` |clamps to `min` or `max`

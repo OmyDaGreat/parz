@@ -1,0 +1,55 @@
+; total := |x + y|, rescaled to 2 places; returns false if it doesn't fit.
+;
+; vars:   0 x, 1 y, 2 total
+; locals: 0 a, 1 b, 2 s, 3 c, 4 n, 5 v, 6 w
+; blocks: 0 entry, 1 join(v), 2 overflow
+(gral 1 (schema ir 0) Module)
+((vars
+  (((name "x") (ty (decimal (min -999) (max 999) (scale 0))) (parent none) (overlays none))
+   ((name "y") (ty (decimal (min -999) (max 999) (scale 0))) (parent none) (overlays none))
+   ((name "total") (ty (decimal (min -99999) (max 99999) (scale 2))) (parent none) (overlays none))))
+ (procs
+  (((name "abs_sum")
+    (owns (0 1 2))
+    (locals
+     (((name "a") (ty (decimal (min -999) (max 999) (scale 0))))
+      ((name "b") (ty (decimal (min -999) (max 999) (scale 0))))
+      ((name "s") (ty (decimal (min -1998) (max 1998) (scale 0))))
+      ((name "c") (ty bool))
+      ((name "n") (ty (decimal (min -1998) (max 1998) (scale 0))))
+      ((name "v") (ty (decimal (min -1998) (max 1998) (scale 0))))
+      ((name "w") (ty (decimal (min -99999) (max 99999) (scale 2))))))
+    (blocks
+     (((name "entry")
+       (params ())
+       (body
+        (let (bind (some 0)) (value (load (from (var (target 0)))))
+         (body
+          (let (bind (some 1)) (value (load (from (var (target 1)))))
+           (body
+            (let (bind (some 2))
+             (value (arith (op add) (lhs (local (at 0))) (rhs (local (at 1)))))
+             (body
+              (let (bind (some 3))
+               (value (compare (op ge) (lhs (local (at 2))) (rhs (literal (value (number (text "0")))))))
+               (body
+                (if (cond (local (at 3)))
+                 (then (jump (to 1) (args ((local (at 2))))))
+                 (else
+                  (let (bind (some 4)) (value (neg (arg (local (at 2)))))
+                   (body (jump (to 1) (args ((local (at 4)))))))))))))))))))
+      ((name "join")
+       (params (5))
+       (body
+        (let (bind (some 6))
+         (value
+          (convert (to (decimal (min -99999) (max 99999) (scale 2))) (from (local (at 5)))
+           (policy ((overflow (handler (to 2))) (rounding prohibited)))))
+         (body
+          (let (bind none) (value (assign (to (var (target 2))) (value (local (at 6)))))
+           (body (atom (value (literal (value (bool (value true))))))))))))
+      ((name "overflow")
+       (params ())
+       (body (atom (value (literal (value (bool (value false))))))))))
+    (entry 0)
+    (nested ())))))

@@ -115,7 +115,7 @@ class Decimal {
         assertFailsWith<ArithmeticException> { Decimal(ZERO, BigInteger(500), 0).coerce(dec(600), truncating) }
 
         val byte = Decimal(BigInteger(-128), BigInteger(127), 0)
-        val wrapping = DecimalPolicy(overflow = Overflow.WRAP)
+        val wrapping = DecimalPolicy(rounding = Rounding.TOWARDS_ZERO, overflow = Overflow.WRAP)
         assertExact(dec(-128), byte.coerce(dec(128), wrapping))
         assertExact(dec(127), byte.coerce(dec(-129), wrapping))
         assertExact(dec(44), byte.coerce(dec(300), wrapping))
@@ -125,9 +125,8 @@ class Decimal {
     @Test
     fun coerceDefaultsToTowardsZeroThenError() {
         val pic = Decimal(-TEN.pow(3), TEN.pow(3), 2)
-        assertEquals(DecimalPolicy(Rounding.TOWARDS_ZERO, Overflow.ERROR), DecimalPolicy())
-        assertExact(dec(-999, 2), pic.coerce(dec(-9999, 3)))
-        assertFailsWith<ArithmeticException> { pic.coerce(dec(1001, 2)) }
+        assertExact(dec(-999, 2), pic.coerce(dec(-9999, 3), DecimalPolicy(Rounding.TOWARDS_ZERO, Overflow.ERROR)))
+        assertFailsWith<ArithmeticException> { pic.coerce(dec(1001, 2), DecimalPolicy(Rounding.TOWARDS_ZERO, Overflow.ERROR)) }
     }
 
     @Test

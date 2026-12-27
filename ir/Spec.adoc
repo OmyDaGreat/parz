@@ -1,0 +1,195 @@
+= parz IR
+
+This spec defines what an IR program means and when it is well-formed.
+The IR's shape (its node kinds and their fields) is the schema in link:ir.parz[`ir.parz`], and programs are written as Gral files under it (see link:../idl/encoding/Spec.adoc[the encoding spec]).
+Decimal types and conversion policies are defined in link:../idl/model/Spec.adoc[the model spec].
+
+NOTE: This spec covers the low level.
+Constructs from one source language are `@level(high)` nodes that lower into the nodes here.
+
+== Programs
+A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`) that use it.
+
+[cols="1,4"]
+|===
+|declaration |meaning
+
+|`Module`
+|`vars` is every piece of storage in the program; `procs` are its top-level procedures
+
+|`Var`
+|storage holding one value of type `ty`, which can be read and written; `parent` and `overlays` describe layout, and get their meaning with storage layout (to be expanded upon)
+
+|`Proc`
+|a procedure: the `vars` it `owns`, its `locals`, its `blocks`, the `entry` block it starts at, and the procedures `nested` in it
+
+|`Local`
+|an immutable binding to a value of type `ty`
+
+|`Block`
+|a join point: a body entered only by `jump` (or as the entry), binding its `params` to the jump's arguments
+|===
+
+=== Scoping
+Ids follow the model spec's reference rules: each id resolves to the nearest enclosing table of its target.
+
+* An `id<Var>` always resolves to the table of the enclosing `Module`.
+* An `id<Local>` or `id<Block>` resolves to its own procedure's table.
+
+A var is owned by at most one procedure.
+A procedure may use a var that it or an enclosing procedure owns, or that no procedure owns.
+A frontend can be stricter than this (COBOL makes only `GLOBAL` items visible to nested programs), but the IR doesn't need to know, as that can be dealt with at its respective level.
+
+== Expressions
+The low level is an implementation of A-normal form.
+
+[cols="1,4"]
+|===
+|form |meaning
+
+|`atom(value)`
+|the procedure returns `value`
+
+|`let(bind, value, body)`
+|runs the operation `value`, binds its result to the local `bind` (or discards it if `bind` is `none`), then runs `body`
+
+|`if(cond, then, else)`
+|runs `then` if `cond` is true, otherwise `else`; `cond` must be a `bool`
+
+|`jump(to, args)`
+|runs block `to` with its params bound to `args`
+|===
+
+* An `Atom` is a literal or a local; evaluating one has no effect.
+* Operations run in the order their `let` s are nested, so evaluation order is always explicit.
+* `if` only appears in tail position; to use its result, both branches jump to a block that takes it as a param and evaluates it.
+
+=== Locals and blocks
+* Each local is bound exactly once: by a `let`, or as a param of a block.
+* A local may only be used inside the `body` of the `let` that binds it, or inside the block that has it as a param. A value used in another block must be passed as an argument.
+* A `jump` passes exactly as many arguments as the block has params, and each argument's type equals its param's type.
+* The entry block should have no params.
+* Every `atom` a procedure can return has the same type.
+
+== Places
+A `Place` names storage: `var(target)` is the whole var.
+Its type is the var's `ty`.
+Places are read with `load` and written with `assign`; they aren't atoms, because reading storage has to happen at a definite point.
+
+== Operations
+[cols="1,3,3"]
+|===
+|operation |operands |result
+
+|`load(from)` |a place |the place's type
+|`assign(to, value)` |a place, and a value of exactly its type |`void`
+|`arith(op, lhs, rhs)` |two decimals |exact; see <<exact>>
+|`neg(arg)` |a decimal |exact; see <<exact>>
+|`not(arg)` |a `bool` |`bool`
+|`compare(op, lhs, rhs)` |two decimals, or (`eq` and `ne` only) two `bool`s |`bool`
+|`remainder(op, lhs, rhs, zero)` |two decimals |exact; see <<remainders>>
+|`div(lhs, rhs, to, policy, zero)` |two decimals |`to`
+|`convert(to, from, policy)` |a decimal |`to`, a decimal type
+|===
+
+NOTE: `assign` copies the value, and behaves as if the value went through a temporary, so a source and target that share storage are well-defined.
+
+NOTE: `compare` compares decimals by value, so `1.0` equals `1.00`.
+
+[#exact]
+=== Exact arithmetic
+Write each decimal operand as `decimal(min..max, scale)`, and let `s` be the larger of the two scales.
+_Rescaling_ a bound to `s` multiplies it by `10^(s - scale)^`.
+Writing `a` for the left operand and `b` for the right, with bounds already rescaled to `s`:
+
+[cols="1,3,1"]
+|===
+|op |result range |result scale
+
+|`add` |`a.min + b.min .. a.max + b.max` |`s`
+|`sub` |`a.min - b.max .. a.max - b.min` |`s`
+|`mul` |the smallest to the largest of the four products of `a`'s and `b`'s bounds, *not* rescaled |`a.scale + b.scale`
+|`neg` |`-a.max .. -a.min` |`a.scale`
+|===
+
+NOTE: The result is exact: no rounding or overflow can happen.
+
+[#remainders]
+=== Remainders
+Both remainders satisfy `lhs = q × rhs + r` for an integer `q`, and `|r| < |rhs|`.
+They differ in how `q` is rounded, which sets the sign of `r` (the result):
+
+[cols="2,7"]
+|===
+|op |sign of a nonzero `r`
+
+|`rem` |the dividend's (`q` rounds towards zero)
+|`mod` |the divisor's (`q` rounds towards negative infinity)
+|===
+
+The result scale is `s`, and with bounds rescaled to `s`, let `m` be the larger of `|b.min|` and `|b.max|`, minus 1:
+
+* `rem` ranges over `-min(m, M) .. min(m, M)`, where `M` is the larger of `|a.min|` and `|a.max|`, with the negative half dropped if `a.min >= 0` and the positive half dropped if `a.max <= 0`.
+* `mod` ranges over `-m .. m`, with the negative half dropped if `b.min >= 0` and the positive half dropped if `b.max <= 0`.
+
+If `m` is negative (the divisor can only be zero), the result type is `decimal(0..0, s)`.
+
+=== Division
+`div` computes the exact quotient, then fits it into `to` with `policy`, as for `convert`.
+
+=== Division by zero
+`remainder` and `div` with a zero divisor follow `zero`:
+
+[cols="1,4"]
+|===
+|`zero` |result
+
+|`error` |the program fails
+|`handler(to)` |jumps to block `to`, which must have no params
+|===
+
+=== Conversions
+`convert` fits a decimal into the decimal type `to`, using the conversion policy in the model spec: `rounding` first, then `overflow`.
+Where the model spec says a conversion fails, the program fails.
+The IR adds one overflow mode:
+
+[cols="1,4"]
+|===
+|overflow |result
+
+|`handler(to)` |jumps to block `to`, which must have no params
+|===
+
+NOTE: Only decimal-to-decimal conversions exist so far.
+
+== Types
+=== Literals
+A literal's type comes from the literal itself:
+
+[cols="1,3"]
+|===
+|literal |type
+
+|`number(text)` |`decimal(u..u, scale)`, where `text` is a decimal in canonical form (see link:../idl/encoding/Spec.adoc[the encoding spec]), `scale` is its number of fractional digits, and `u` is its unscaled value: `"12.50"` is `decimal(1250..1250, 2)`
+|`string(value)` |`string(n)`, where `n` is the length of `value` in code points
+|`bytes(value)` |`bytes(n)`, where `n` is the length of `value`
+|`bool(value)` |`bool`
+|===
+
+NOTE: Exact arithmetic and `compare` take any two decimal types, so a number literal needs no conversion there.
+
+NOTE: `assign` needs equal types, so a literal is converted to the place's type first.
+
+=== Type equality
+Types are equal only if they are identical: `decimal(0..99, 0)` and `decimal(0..999, 0)` are different types, and neither is used where the other is expected.
+
+* A local from a `let` has exactly the type its operation computes.
+* An operation that needs a type wider than its operands', or the same type from two branches, should use a `convert`.
+
+=== Decimal limits
+Every decimal type in a program, written or computed, has bounds within `-(10^38^ - 1) .. 10^38^ - 1`.
+An operation whose exact result would go past this is ill-typed; the frontend should convert its operands first.
+
+== Failure
+When the program fails (an `error` policy, `prohibited` rounding of an inexact value, or a zero divisor with `zero` set to `error`), it stops.
+How a failure is reported is up to the runtime.
