@@ -16,44 +16,39 @@ variant Ty {
     ref(name: string),
 }
 
-variant Literal {
-    number(text: string),
-    string(value: string),
-    bytes(value: bytes),
-    bool(value: bool),
-}
-
-record CompilationUnit {
-    items: table<DataItem>,
-    programs: seq<Program>,
-}
-
-record Program {
+record Proc {
     name: string,
-    owns: seq<id<DataItem>>,
-    paragraphs: table<Paragraph>,
-    nested: seq<Program>,
+    owns: seq<id<Var>>,
+    locals: table<Local>,
+    blocks: table<Block>,
+    entry: id<Block>,
+    nested: seq<Proc>,
 }
 
-record DataItem {
+record Local {
     name: string,
-    level: u8,
     ty: Ty,
-    parent: option<id<DataItem>>,
-    redefines: option<id<DataItem>>,
 }
 
-record Paragraph {
+record Block {
     name: string,
-    body: seq<Stmt>,
+    params: seq<id<Local>>,
+    body: Expr,
 }
 
-variant Stmt {
-    move(from: Expr, to: id<DataItem>),
-    if(cond: Expr, then: seq<Stmt>, else: seq<Stmt>),
+variant Atom {
+    literal(value: Literal),
+    local(at: id<Local>),
+}
+
+variant Op {
+    load(from: Place),
+    assign(to: Place, value: Atom),
 }
 
 variant Expr {
-    literal(value: Literal),
-    item(target: id<DataItem>),
+    atom(value: Atom),
+    let(bind: option<id<Local>>, value: Op, body: Expr),
+    if(cond: Atom, then: Expr, else: Expr),
+    jump(to: id<Block>, args: seq<Atom>),
 }
