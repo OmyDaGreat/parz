@@ -16,6 +16,18 @@ variant Ty {
     ref(name: string),
 }
 
+record Module {
+    vars: table<Var>,
+    procs: seq<Proc>,
+}
+
+record Var {
+    name: string,
+    ty: Ty,
+    parent: option<id<Var>>,
+    overlays: option<id<Var>>,
+}
+
 record Proc {
     name: string,
     owns: seq<id<Var>>,
@@ -41,9 +53,69 @@ variant Atom {
     local(at: id<Local>),
 }
 
+variant Literal {
+    number(text: string),
+    string(value: string),
+    bytes(value: bytes),
+    bool(value: bool),
+}
+
+variant Place {
+    var(target: id<Var>),
+}
+
 variant Op {
     load(from: Place),
     assign(to: Place, value: Atom),
+    arith(op: ArithOp, lhs: Atom, rhs: Atom),
+    neg(arg: Atom),
+    not(arg: Atom),
+    compare(op: CompareOp, lhs: Atom, rhs: Atom),
+    div(lhs: Atom, rhs: Atom, to: Ty, policy: Policy),
+    convert(to: Ty, from: Atom, policy: Policy),
+}
+
+enum ArithOp {
+    add,
+    sub,
+    mul,
+    mod,
+}
+
+enum CompareOp {
+    eq,
+    ne,
+    lt,
+    le,
+    gt,
+    ge,
+}
+
+record Policy {
+    overflow: OverflowPolicy,
+    rounding: RoundingPolicy,
+}
+
+variant OverflowPolicy {
+    error,
+    truncate_high,
+    wrap,
+    saturate,
+    handler(to: id<Block>),
+}
+
+enum RoundingPolicy {
+    floor,
+    ceiling,
+    away_from_zero,
+    towards_zero,
+    round_half_away_from_zero,
+    round_half_towards_zero,
+    round_half_ceiling,
+    round_half_floor,
+    round_half_to_even,
+    round_half_to_odd,
+    prohibited,
 }
 
 variant Expr {
