@@ -10,6 +10,7 @@
    ((name "total") (ty (decimal (min (some -99999)) (max (some 99999)) (scale 2))) (parent none) (overlays none))))
  (procs
   (((name "abs_sum")
+    (returns bool)
     (owns (0 1 2))
     (locals
      (((name "a") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))

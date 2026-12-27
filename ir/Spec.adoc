@@ -21,7 +21,7 @@ A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`
 |storage holding one value of type `ty`, which can be read and written; `parent` and `overlays` describe layout, and get their meaning with storage layout (to be expanded upon)
 
 |`Proc`
-|a procedure: the `vars` it `owns`, its `locals`, its `blocks`, the `entry` block it starts at, and the procedures `nested` in it
+|a procedure returning a value of type `returns`: the `vars` it `owns`, its `locals`, its `blocks`, the `entry` block it starts at (whose params are the procedure's params), and the procedures `nested` in it
 
 |`Local`
 |an immutable binding to a value of type `ty`
@@ -58,6 +58,9 @@ The low level is an implementation of A-normal form.
 
 |`jump(to, args)`
 |runs block `to` with its params bound to `args`
+
+|`return(value)`
+|the procedure returns `value`
 |===
 
 * An `Atom` is a literal or a local; evaluating one has no effect.
@@ -69,7 +72,7 @@ The low level is an implementation of A-normal form.
 * A local may only be used inside the `body` of the `let` that binds it, or inside the block that has it as a param. A value used in another block must be passed as an argument.
 * A `jump` passes exactly as many arguments as the block has params, and each argument's type equals its param's type.
 * The entry block's params are the procedure's params.
-* Every `atom` a procedure can return has the same type.
+* Every value a procedure can return (by `atom` or `return`) has type `returns`.
 
 == Places
 A `Place` names storage: `var(target)` is the whole var.
@@ -184,7 +187,6 @@ A literal's type comes from the literal itself:
 
 * Exact arithmetic and `compare` take any two decimal types, so a number literal needs no conversion there.
 * `assign` needs equal types, so a literal is converted to the place's type first.
-* `returns` should be the type of the `atom` returned by a procedure from Expr's `return` expressions.
 
 === Type equality
 Types are equal only if they are identical: `decimal(0..99, 0)` and `decimal(0..999, 0)` are different types, and neither is used where the other is expected.
