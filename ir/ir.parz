@@ -30,6 +30,7 @@ record Var {
 
 record Proc {
     name: string,
+    returns: Ty,
     owns: seq<id<Var>>,
     locals: table<Local>,
     blocks: table<Block>,
@@ -134,4 +135,5 @@ variant Expr {
     let(bind: option<id<Local>>, value: Op, body: Expr),
     if(cond: Atom, then: Expr, else: Expr),
     jump(to: id<Block>, args: seq<Atom>),
+    return(value: Atom),
 }
