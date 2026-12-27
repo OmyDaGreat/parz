@@ -8,11 +8,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.text.unicode.codePointCount
 
-private val inputs = setOf("input.parz", "input.hex")
-private val outputs = setOf("canonical.parz", "expect")
+private val inputs = setOf("input.gral", "input.hex")
+private val outputs = setOf("canonical.gral", "expect")
 private val known =
     buildSet {
-        addAll(setOf("schema.idl"))
+        addAll(setOf("schema.parz"))
         addAll(inputs)
         addAll(outputs)
     }
@@ -50,7 +50,7 @@ private fun lintCase(case: Case) {
         message: String,
     ) = sink.report(ArchiveProblem(case.file, line, "${case.name}: $message"))
     (case.sections.keys - known).forEach { problem(case.sections.getValue(it).line - 1, "unknown section `$it`") }
-    if ("schema.idl" !in case.sections) problem(case.line, "missing `schema.idl`")
+    if ("schema.parz" !in case.sections) problem(case.line, "missing `schema.parz`")
     if (case.sections.keys.count { it in inputs } != 1) problem(case.line, "needs exactly one of ${inputs.quoted()}")
     if (case.sections.keys.count { it in outputs } != 1) problem(case.line, "needs exactly one of ${outputs.quoted()}")
 
@@ -61,7 +61,7 @@ private fun lintCase(case: Case) {
         if (severity != known.severity) {
             problem(line, "`$code` is ${known.severity.name.lowercase()}, not ${severity.name.lowercase()}")
         }
-        val section = if (code in schemaIds) case.sections["schema.idl"] else case.input
+        val section = if (code in schemaIds) case.sections["schema.parz"] else case.input
         if (at != null && section != null && !section.contains(at)) problem(line, "`$code` at $at is outside its section")
     }
     val used = expects.map { (val expect) -> expect.code }.filter { it in codes }.toSet()

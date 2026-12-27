@@ -12,7 +12,7 @@ It also checks value files against the session's declarations (see `#check`).
 |`parz`
 |from a terminal, starts an interactive session with line editing and history (kept in `~/.parz_history`)
 
-|`parz < payment.idl`
+|`parz < payment.parz`
 |with piped input, runs every entry in the input as if it were typed, then exits
 
 |`--debug`, `-d`

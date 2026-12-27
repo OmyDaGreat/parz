@@ -11,7 +11,7 @@ sealed interface Value {
     val kind: String
 
     /**
-     * This value as it would be written in a `.parz` file, as near as that can be told without its type: a decimal keeps its own
+     * This value as it would be written in a `.gral` file, as near as that can be told without its type: a decimal keeps its own
      * scale, and a table prints like a seq.
      */
     val pretty: String
@@ -141,12 +141,12 @@ sealed interface Value {
 }
 
 /**
- * Fields as a `.parz` file writes them inside a record or variant: `(name value) ...`.
+ * Fields as a `.gral` file writes them inside a record or variant: `(name value) ...`.
  */
 private val Value.Fields.pretty get() = entries.joinToString(" ") { "(${it.key} ${it.value.pretty})" }
 
 /**
- * [s] as a `.parz` string literal, escaped the way the encoder escapes it.
+ * [s] as a `.gral` string literal, escaped the way the encoder escapes it.
  */
 private fun quoted(s: String) =
     buildString {

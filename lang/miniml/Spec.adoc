@@ -3,10 +3,10 @@
 MiniML is parz's small test language: an untyped ML from the CS 51 final project, with a menhir parser and substitution, dynamic and lexical evaluators.
 Its abstract syntax is small, recursive and already written in OCaml, so it exercises the IDL and the encoding before a larger language does.
 
-This spec covers how MiniML's abstract syntax is described as a parz schema, and how programs are stored as parz files.
+This spec covers how MiniML's abstract syntax is described as a parz schema, and how programs are stored as gral files.
 
 == Schema
-link:miniml.idl[`miniml.idl`] describes the abstract syntax in link:../../idl/syntax/Spec.adoc[schema syntax]:
+link:miniml.parz[`miniml.parz`] describes the abstract syntax in link:../../idl/syntax/Spec.adoc[schema syntax]:
 
 [source]
 ----
@@ -43,7 +43,7 @@ Each declaration matches a type in link:expr.ml[`expr.ml`]:
 
 [cols="2,2,3"]
 |===
-|`expr.ml` |`miniml.idl` |notes
+|`expr.ml` |`miniml.parz` |notes
 
 |`unop`
 |`UnOp`
@@ -80,11 +80,11 @@ From parz 1.0.0, each such change bumps the schema version (`miniml 1` to `minim
 Before 1.0.0 the schema is experimental, and it changes in place as `miniml 1`.
 
 == Program Files
-A program is stored as a parz file whose root is `Expr`, written in link:../../idl/encoding/Spec.adoc[the encoding]:
+A program is stored as a gral file whose root is `Expr`, written in link:../../idl/encoding/Spec.adoc[the encoding]:
 
 [source]
 ----
-(parz 1 (schema miniml 1) Expr)
+(gral 1 (schema miniml 1) Expr)
 <Expr value>
 ----
 
@@ -92,7 +92,7 @@ For example, `let f = fun x -> "x = " ^ string_of_int (x * 2) in f 21` is:
 
 [source]
 ----
-(parz 1 (schema miniml 1) Expr)
+(gral 1 (schema miniml 1) Expr)
 (let
   (name "f")
   (def
@@ -122,19 +122,19 @@ A _golden file_ is a checked-in program file that holds a known-correct encoding
 It is changed only on purpose, and tests compare against it byte for byte.
 
 * Golden files are written in link:../../idl/encoding/Spec.adoc#canonical_form[canonical form], so that comparing bytes is the same as comparing values.
-* Each golden file must pass a check against `miniml.idl`.
+* Each golden file must pass a check against `miniml.parz`.
 
-link:golden.parz[`golden.parz`] holds the example program above.
+link:golden.gral[`golden.gral`] holds the example program above.
 
 === Checking
 Load the schema, then check a golden file against it with the link:../../tooling/cli/Spec.adoc[CLI]:
 
 [source]
 ----
-parz> #load lang/miniml/miniml.idl
-parz> #check lang/miniml/golden.parz Expr
+parz> #load lang/miniml/miniml.parz
+parz> #check lang/miniml/golden.gral Expr
 ok (canonical): Expr in schema miniml 1
-(parz 1 (schema miniml 1) Expr)
+(gral 1 (schema miniml 1) Expr)
 (let
   (name "f")
 ...

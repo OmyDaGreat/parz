@@ -10,7 +10,7 @@ class Printing {
     private val hi = Value.Str("hi")
 
     @Test
-    fun primitivesPrintAsInAParzFile() {
+    fun primitivesPrintAsInAGralFile() {
         assertEquals("()", Value.Void.pretty)
         assertEquals("true", Value.Bool(true).pretty)
         assertEquals("3", Value.Id(3).pretty)
@@ -20,7 +20,7 @@ class Printing {
     }
 
     @Test
-    fun containersPrintAsInAParzFile() {
+    fun containersPrintAsInAGralFile() {
         assertEquals("none", Value.None.pretty)
         assertEquals("(some (some ()))", Value.Some(Value.Some(Value.Void)).pretty)
         assertEquals("(true false)", Value.Seq(listOf(Value.Bool(true), Value.Bool(false))).pretty)

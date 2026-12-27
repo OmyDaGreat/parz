@@ -1,7 +1,7 @@
 package xyz.malefic.parz.tooling.cli
 
 import xyz.malefic.parz.core.renderAll
-import xyz.malefic.parz.idl.encoding.ParzFile
+import xyz.malefic.parz.idl.encoding.GralFile
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Type
 import kotlin.io.path.Path
@@ -43,20 +43,20 @@ val directives: Map<String, Directive> =
                 }
             val schema = Schema(decls.values.map { it.decl })
             val expectedRoot = args.getOrNull(1)?.let(Type::Ref)
-            val [file, diags] = ParzFile.decodeLenient(text, schema, expected = expectedRoot)
+            val [file, diags] = GralFile.decodeLenient(text, schema, expected = expectedRoot)
             diags.renderAll(text).let { rendered ->
                 if (rendered.isNotEmpty()) {
                     println(rendered.joinToString("\n\n"))
                 } else {
                     val (id, root, value) = file!!
-                    val canonical = ParzFile.encode(value, root, schema, id)
+                    val canonical = GralFile.encode(value, root, schema, id)
                     val note =
                         when {
                             text == canonical -> "canonical"
-                            ParzFile.sameUpToLayout(text, canonical) -> "canonical up to layout"
+                            GralFile.sameUpToLayout(text, canonical) -> "canonical up to layout"
                             else -> "not canonical"
                         }
-                    println("ok ($note): ${root.name} in schema $id\n${ParzFile.format(value, root, schema, id)}")
+                    println("ok ($note): ${root.name} in schema $id\n${GralFile.format(value, root, schema, id)}")
                 }
             }
         },

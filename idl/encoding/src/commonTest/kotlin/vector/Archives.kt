@@ -21,13 +21,13 @@ class Archives {
             archiveOk(
                 lines(
                     "== shorthand ==",
-                    "-- schema.idl --",
+                    "-- schema.parz --",
                     "alias A = u8",
-                    "-- input.parz --",
-                    "(parz 1 (schema t 1) A)",
+                    "-- input.gral --",
+                    "(gral 1 (schema t 1) A)",
                     "1",
-                    "-- canonical.parz --",
-                    "(parz 1 (schema t 1) A)",
+                    "-- canonical.gral --",
+                    "(gral 1 (schema t 1) A)",
                     "1",
                 ),
             ).single()
@@ -35,9 +35,9 @@ class Archives {
         assertEquals("shorthand", case.name)
         assertEquals(
             mapOf(
-                "schema.idl" to "alias A = u8\n",
-                "input.parz" to "(parz 1 (schema t 1) A)\n1\n",
-                "canonical.parz" to "(parz 1 (schema t 1) A)\n1\n",
+                "schema.parz" to "alias A = u8\n",
+                "input.gral" to "(gral 1 (schema t 1) A)\n1\n",
+                "canonical.gral" to "(gral 1 (schema t 1) A)\n1\n",
             ),
             texts(case),
         )
@@ -108,7 +108,7 @@ class Archives {
 
     @Test
     fun inputIsTheParzSection() {
-        assertEquals("x\n", archiveOk(lines("== a ==", "-- input.parz --", "x")).single().input?.text)
+        assertEquals("x\n", archiveOk(lines("== a ==", "-- input.gral --", "x")).single().input?.text)
     }
 
     @Test
@@ -118,6 +118,6 @@ class Archives {
 
     @Test
     fun noInputSection() {
-        assertNull(archiveOk(lines("== a ==", "-- schema.idl --")).single().input)
+        assertNull(archiveOk(lines("== a ==", "-- schema.parz --")).single().input)
     }
 }

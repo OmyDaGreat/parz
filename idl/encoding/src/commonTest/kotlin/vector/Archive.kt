@@ -3,9 +3,9 @@ package xyz.malefic.parz.idl.encoding.vector
 import xyz.malefic.parz.core.Sink
 
 /**
- * The case's input text, from `input.parz` or the already decoded `input.hex`.
+ * The case's input text, from `input.gral` or the already decoded `input.hex`.
  */
-val Case.input get() = sections["input.parz"] ?: sections["input.hex"]
+val Case.input get() = sections["input.gral"] ?: sections["input.hex"]
 
 /**
  * A problem with the archive's structure, at [line] of [file] described by [message].

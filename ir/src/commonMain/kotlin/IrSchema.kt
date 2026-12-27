@@ -29,10 +29,10 @@ fun checkIrSchema(): Checked<List<Accepted>, AnyDiagnostic> = collecting { parse
 /**
  * The IR schema, built from [irSchemaText].
  *
- * The IR's own schema must be clean: any diagnostic, even a warning, is a bug in `ir.idl`, so this throws with every diagnostic rendered.
+ * The IR's own schema must be clean: any diagnostic, even a warning, is a bug in `ir.parz`, so this throws with every diagnostic rendered.
  */
 val irSchema: Schema by lazy {
     val (value, diagnostics) = checkIrSchema()
-    check(diagnostics.isEmpty()) { "ir.idl is not clean:\n" + diagnostics.renderAll(irSchemaText).joinToString("\n") }
+    check(diagnostics.isEmpty()) { "ir.parz is not clean:\n" + diagnostics.renderAll(irSchemaText).joinToString("\n") }
     Schema(value.map { it.decl })
 }

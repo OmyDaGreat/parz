@@ -230,11 +230,12 @@ A reader must not return a value from input that has errors.
 A reader may offer a recovery mode that returns a value despite errors in the S-expressions themselves, such as a missing `)`, as long as it still reports them.
 
 == Files
-A file is a header followed by a body:
+An encoded file is a _Gral file_, with the extension `.gral`; a schema is a `.parz` file.
+A Gral file is a header followed by a body:
 
 [source]
 ----
-(parz <format version> (schema <name> <schema version>) <root>)
+(gral <format version> (schema <name> <schema version>) <root>)
 <value>
 ----
 
@@ -244,7 +245,7 @@ A file is a header followed by a body:
 
 [source]
 ----
-(parz 1 (schema payments 3) Result)
+(gral 1 (schema payments 3) Result)
 (ok (payment ((number 1042) (amount 19.99) (status settled))))
 ----
 
@@ -271,7 +272,7 @@ A value's identity, and any hash of it, is over these bytes. Readers accept any 
 [#formatting]
 === Formatting
 Writers may also lay a file out for reading. This changes neither the value nor its canonical form.
-The recommended layout, used by `ParzFile.format`, fits the value to a width (80 by default):
+The recommended layout, used by `GralFile.format`, fits the value to a width (80 by default):
 a list is written on one line, with single spaces between items, if it fits in the space left on the line.
 Otherwise, its first item follows the `(` directly and each later item starts a new line, indented two more spaces than the `(`.
 The `)` follows the last item directly.

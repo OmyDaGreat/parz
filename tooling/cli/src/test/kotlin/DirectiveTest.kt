@@ -56,7 +56,7 @@ class DirectiveTest {
 
     @Test
     fun load() {
-        val file = createTempFile(suffix = ".idl")
+        val file = createTempFile(suffix = ".parz")
         try {
             file.writeText("record A { x: bool }")
             session.directiveOutput("#load $file")
@@ -68,7 +68,7 @@ class DirectiveTest {
 
     private fun check(text: String): String {
         session.output("record Line { amount: decimal(9, 2), note: option<string> }")
-        val file = createTempFile(suffix = ".parz")
+        val file = createTempFile(suffix = ".gral")
         try {
             file.writeText(text)
             return session.directiveOutput("#check $file")
@@ -77,7 +77,7 @@ class DirectiveTest {
         }
     }
 
-    private val header = "(parz 1 (schema shop 1) Line)"
+    private val header = "(gral 1 (schema shop 1) Line)"
 
     @Test
     fun checkCanonical() =
@@ -116,7 +116,7 @@ class DirectiveTest {
     }
 
     @Test
-    fun loadMissingFile() = assertContains(session.directiveOutput("#load /no/such/file.idl"), "file not found: `/no/such/file.idl`")
+    fun loadMissingFile() = assertContains(session.directiveOutput("#load /no/such/file.parz"), "file not found: `/no/such/file.parz`")
 
     @Test
     fun loadUsage() = assertEquals("usage: #load <file>\n", session.directiveOutput("#load"))

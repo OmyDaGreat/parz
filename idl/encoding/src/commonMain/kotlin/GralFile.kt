@@ -17,7 +17,7 @@ const val FORMAT_VERSION = 1
 /**
  * A representation of an S Expression file
  */
-data class ParzFile(
+data class GralFile(
     val id: SchemaId,
     val root: Type.Ref,
     val rootSpan: SourceSpan?,
@@ -126,7 +126,7 @@ data class ParzFile(
             text: String,
             schema: Schema,
             id: SchemaId? = null,
-        ): Checked<ParzFile?, AnyDiagnostic> =
+        ): Checked<GralFile?, AnyDiagnostic> =
             collecting {
                 fun fail(
                     kind: DecodeKind,
@@ -136,13 +136,13 @@ data class ParzFile(
                 val sexps = readSexps(text)
                 val parts = (sexps.firstOrNull() as? Sexp.List)?.items
                 val header = parts?.firstOrNull() as? Sexp.Atom
-                if (header?.text != "parz") {
+                if (header?.text != "gral") {
                     return@collecting fail(DecodeKind.MissingHeader, sexps.firstOrNull()?.span)
                 }
 
                 fun malformed(span: SourceSpan? = null) =
                     fail(
-                        DecodeKind.Expected("`(parz <version> (schema <name> <version>) <Root>)`"),
+                        DecodeKind.Expected("`(gral <version> (schema <name> <version>) <Root>)`"),
                         span ?: sexps.first().span,
                     )
 
@@ -175,7 +175,7 @@ data class ParzFile(
 
                 if ((parts.getOrNull(4)) != null) return@collecting malformed(parts[4].span)
 
-                ParzFile(headerId, Type.Ref(rText), rSpan, sexps.drop(1))
+                GralFile(headerId, Type.Ref(rText), rSpan, sexps.drop(1))
             }
     }
 }
@@ -183,7 +183,7 @@ data class ParzFile(
 /**
  * A representation of a decoded S Expression file
  *
- * Importantly, distinct from [ParzFile] as the latter contains a variable amount of body S Expressions
+ * Importantly, distinct from [GralFile] as the latter contains a variable amount of body S Expressions
  */
 data class DecodedFile(
     val id: SchemaId,
@@ -212,7 +212,7 @@ data class SchemaId(
 }
 
 /**
- * A representation of a Parz file through S Expressions, consisting of a header and a body. The header contains the format version, schema information, and the root type. The body contains the actual data.
+ * A representation of a Gral file through S Expressions, consisting of a header and a body. The header contains the format version, schema information, and the root type. The body contains the actual data.
  */
 data class SexpFile(
     val header: Sexp.List,
@@ -220,10 +220,10 @@ data class SexpFile(
 )
 
 /**
- * The first part of every file: `(parz <version> (schema <name> <version>) <Root>)`.
+ * The first part of every file: `(gral <version> (schema <name> <version>) <Root>)`.
  * This is the header of the file, which contains the format version, schema information, and the root type.
  */
 private fun header(
     id: SchemaId,
     root: Type.Ref,
-) = Sexp.List(Sexp.Atom("parz"), Sexp.Atom("$FORMAT_VERSION"), id.toSexp(), Sexp.Atom(root.name))
+) = Sexp.List(Sexp.Atom("gral"), Sexp.Atom("$FORMAT_VERSION"), id.toSexp(), Sexp.Atom(root.name))
