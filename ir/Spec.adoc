@@ -186,10 +186,6 @@ Types are equal only if they are identical: `decimal(0..99, 0)` and `decimal(0..
 * A local from a `let` has exactly the type its operation computes.
 * An operation that needs a type wider than its operands', or the same type from two branches, should use a `convert`.
 
-=== Decimal limits
-Every decimal type in a program, written or computed, has bounds within `-(10^38^ - 1) .. 10^38^ - 1`.
-An operation whose exact result would go past this is ill-typed; the frontend should convert its operands first.
-
 == Failure
 When the program fails (an `error` policy, `prohibited` rounding of an inexact value, or a zero divisor with `zero` set to `error`), it stops.
 How a failure is reported is up to the runtime.

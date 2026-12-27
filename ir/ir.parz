@@ -1,4 +1,9 @@
-type decBound = decimal(38, 0)
+type bound = decimal(.., 0)
+
+record Bounds {
+    min: bound,
+    max: bound,
+}
 
 type length = decimal(0..9223372036854775807, 0)
 
@@ -8,7 +13,7 @@ variant Ty {
     id(target: string),
     bytes(minLen: length, maxLen: length),
     string(maxLen: length),
-    decimal(min: decBound, max: decBound, scale: i32),
+    decimal(bounds: option<Bounds>, scale: i32),
     option(inner: Ty),
     seq(inner: Ty),
     table(inner: Ty),

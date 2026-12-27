@@ -366,25 +366,38 @@ internal class Parser(
 
     private fun decimal(keywordSpan: SourceSpan): Primitive {
         expect('(')
-        val firstSpan = here
-        val first = signed().bigInt
-        val bounds =
-            if (peek(',')) {
-                if (first !in BigInteger.ZERO..BigInteger(38)) fail(PrecisionOutOfRange(first), firstSpan)
-                val bound = BigInteger.TEN.pow(first).dec()
-                Decimal.Bounds(-bound, bound)
-            } else if (accept('.') && accept('.')) {
-                if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
-                val max = signed().bigInt
-                decimalShape(first, max)?.let { fail(InvalidType(it), firstSpan) }
-                Decimal.Bounds(first, max)
-            } else {
-                fail(ExpectedDecimalBounds(current), current.span)
-            }
+        val bounds = if (accept('.')) unbounded() else bounds()
         expect(',')
         val scale = signed().exactInt()
         val endSpan = expect(')').span.end
         return Primitive(Decimal(bounds, scale), SourceSpan(keywordSpan.start, endSpan))
+    }
+
+    /**
+     * The rest of an open range `..`, after its first `.`: no bounds.
+     */
+    private fun unbounded(): Decimal.Bounds? {
+        if (!accept('.')) fail(ExpectedDecimalBounds(current), current.span)
+        if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
+        return null
+    }
+
+    /**
+     * Either a precision or a `min..max` range.
+     */
+    private fun bounds(): Decimal.Bounds {
+        val firstSpan = here
+        val first = signed().bigInt
+        if (peek(',')) {
+            if (first !in BigInteger.ZERO..BigInteger(38)) fail(PrecisionOutOfRange(first), firstSpan)
+            val bound = BigInteger.TEN.pow(first).dec()
+            return Decimal.Bounds(-bound, bound)
+        }
+        if (!(accept('.') && accept('.'))) fail(ExpectedDecimalBounds(current), current.span)
+        if (peek('.')) fail(ExpectedDecimalBounds(current), current.span)
+        val max = signed().bigInt
+        decimalShape(first, max)?.let { fail(InvalidType(it), firstSpan) }
+        return Decimal.Bounds(first, max)
     }
 
     private fun Token.Number.exactInt(): Int =

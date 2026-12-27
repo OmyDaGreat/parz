@@ -29,8 +29,8 @@ How a schema is written as text is covered in link:../syntax/Spec.adoc[the synta
 |a Unicode string at most `maxLen` long, counted in Unicode code points
 
 |decimal
-|`min`, `max`, `scale` (see <<decimals>>)
-|an exact decimal number `unscaled × 10^-scale^`, with `unscaled` in `min..max`
+|`min` and `max` (both, or neither for an unbounded type), `scale` (see <<decimals>>)
+|an exact decimal number `unscaled × 10^-scale^`, with `unscaled` in `min..max` if bounded
 
 |option<T>
 |inner type `T`
@@ -60,7 +60,9 @@ For example, `min = -999`, `max = 999`, `scale = 2` holds `-9.99` to `9.99` in s
 
 `scale` may be negative, in which case values are multiples of `10^-scale^`; `scale = -2` holds `0`, `100`, `-300`, and so on.
 
-A value is valid only if it is exact at `scale` and its unscaled value is in `min..max`.
+A decimal type may be unbounded: it has no `min` or `max`, and any unscaled value fits.
+
+A value is valid only if it is exact at `scale` and, if the type is bounded, its unscaled value is in `min..max`.
 
 Two decimal values are equal when their numbers are, however they're written: `1.0`, `1.00` and `1` are one value, so they are one map key.
 

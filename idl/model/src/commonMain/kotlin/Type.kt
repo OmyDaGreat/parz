@@ -138,7 +138,7 @@ sealed interface Type {
 
             override val kind get() = "decimal"
             override val pretty: String get() {
-                if (bounds == null) return "decimal($scale)"
+                if (bounds == null) return "decimal(.., $scale)"
                 val shorthand = shorthandIntegerMap[bounds].takeIf { scale == 0 }
                 val precision = (0..38).firstOrNull { BigInteger.TEN.pow(it).dec() == max }.takeIf { min == -max!! }
                 return when {

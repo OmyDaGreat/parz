@@ -120,6 +120,35 @@ class Types {
     }
 
     @Test
+    fun unboundedDecimal() {
+        assertEquals(Decimal(null, 9), typeOf("decimal(.., 9)").toType())
+        assertEquals(Decimal(null, -2), typeOf("decimal(.., -2)").toType())
+        assertEquals("decimal(.., 9)", typeOf("decimal(.., 9)").pretty)
+    }
+
+    @Test
+    fun unboundedDecimalNeedsAScale() {
+        val source = "type T = decimal(..)"
+        assertEquals(ExpectedSymbol(',', Token.Symbol(')', source.span(")"))), error(source).kind)
+    }
+
+    @Test
+    fun unboundedDecimalRejectsAThirdDot() {
+        val source = "type T = decimal(..., 9)"
+        val (at, kind) = error(source)
+        assertEquals(ExpectedDecimalBounds::class, kind::class)
+        assertEquals(source.span(".", 2), at)
+    }
+
+    @Test
+    fun halfOpenDecimalIsRejected() {
+        val source = "type T = decimal(..5, 0)"
+        val (at, kind) = error(source)
+        assertEquals(ExpectedSymbol::class, kind::class)
+        assertEquals(source.span("5"), at)
+    }
+
+    @Test
     fun decimalOptionsAreRejected() {
         val source = "type T = decimal(9, 2, floor)"
         val (at, kind) = error(source)

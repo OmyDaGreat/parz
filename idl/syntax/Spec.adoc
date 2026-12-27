@@ -82,7 +82,7 @@ enum Mode { normal, @internal debug }
 |`string` (any length) or `string(max)`
 
 |decimal
-|`decimal(precision, scale)`, `decimal(min..max, scale)`, or an <<integer_shorthands,integer shorthand>>
+|`decimal(precision, scale)`, `decimal(min..max, scale)`, `decimal(.., scale)` (unbounded), or an <<integer_shorthands,integer shorthand>>
 
 |ref
 |`name`
@@ -103,6 +103,7 @@ enum Mode { normal, @internal debug }
 === Decimals
 * `precision` must be between 0 and 38, and gives the range `-(10^p^ - 1)..10^p^ - 1`; `decimal(9, 2)` holds `-9999999.99` to `9999999.99`
 * `min`, `max`, and `scale` may be negative: `decimal(-5..5, -2)`
+* `decimal(.., scale)` has no bounds: `decimal(.., 0)` is any integer. There is no one-sided form, and `decimal(scale)` is an error, so it can't be misread as a precision
 
 Rounding and overflow aren't part of a decimal type.
 How a number is fitted into a decimal type is covered in link:../model/Spec.adoc#decimal_policy[the model spec].
