@@ -13,3 +13,5 @@ xcuserdata
 kotlin-js-store
 *.properties
 *.md
+!CLAUDE.md
+!.claude/skills/**/SKILL.md

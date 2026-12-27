@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-kotlin.sh 2>/dev/null || true",
+            "timeout": 120,
+            "statusMessage": "Formatting Kotlin"
+          }
+        ]
+      }
+    ]
+  }
+}

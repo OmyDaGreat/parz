@@ -19,6 +19,7 @@ scopes:
     - gradle
     - license
     - kommit
+    - claude
   ci:
     - docs
     - gradle
