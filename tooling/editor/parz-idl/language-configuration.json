@@ -1,0 +1,9 @@
+{
+  "comments": {},
+  "brackets": [["{", "}"], ["(", ")"], ["<", ">"]],
+  "autoClosingPairs": [
+    {"open": "{", "close": "}"},
+    {"open": "(", "close": ")"},
+    {"open": "<", "close": ">"}
+  ]
+}

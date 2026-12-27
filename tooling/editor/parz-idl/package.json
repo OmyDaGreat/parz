@@ -1,0 +1,26 @@
+{
+  "name": "Parz IDL",
+  "version": "0.0.1",
+  "description": "Parz IDL syntax highlighting",
+  "engines": {
+    "vscode": "^1.0.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "parz-idl",
+        "extensions": [
+          ".parz"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "parz-idl",
+        "scopeName": "source.parz-idl",
+        "path": "./syntaxes/parz-idl.tmLanguage.json"
+      }
+    ]
+  }
+}

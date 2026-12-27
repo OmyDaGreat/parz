@@ -1,0 +1,172 @@
+{
+  "name": "parz-idl",
+  "displayName": "Parz IDL",
+  "scopeName": "source.parz-idl",
+  "patterns": [
+    { "include": "#annotation" },
+    { "include": "#variantDecl" },
+    { "include": "#recordDecl" },
+    { "include": "#aliasDecl" },
+    { "include": "#type" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "annotation": {
+      "patterns": [
+        {
+          "begin": "(@)([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(\\()",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.annotation.parz-idl" },
+            "2": { "name": "storage.type.annotation.parz-idl" },
+            "3": { "name": "punctuation.section.parens.begin.parz-idl" }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": { "name": "punctuation.section.parens.end.parz-idl" }
+          },
+          "patterns": [
+            { "include": "#number" },
+            { "include": "#operator" },
+            {
+              "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+              "name": "variable.parameter.annotation.parz-idl"
+            },
+            { "include": "#punctuation" }
+          ]
+        },
+        {
+          "match": "(@)([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": {
+            "1": { "name": "punctuation.definition.annotation.parz-idl" },
+            "2": { "name": "storage.type.annotation.parz-idl" }
+          }
+        }
+      ]
+    },
+    "variantDecl": {
+      "begin": "\\b(variant|enum)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "beginCaptures": {
+        "1": { "name": "keyword.declaration.parz-idl" },
+        "2": { "name": "entity.name.type.parz-idl" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.block.end.parz-idl" }
+      },
+      "patterns": [
+        { "include": "#annotation" },
+        { "include": "#memberPayload" },
+        { "include": "#member" },
+        { "include": "#number" },
+        { "include": "#operator" },
+        { "include": "#punctuation" }
+      ]
+    },
+    "memberPayload": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.parens.begin.parz-idl" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.parens.end.parz-idl" }
+      },
+      "patterns": [
+        { "include": "#annotation" },
+        { "include": "#field" },
+        { "include": "#type" },
+        { "include": "#punctuation" }
+      ]
+    },
+    "recordDecl": {
+      "begin": "\\b(record)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "beginCaptures": {
+        "1": { "name": "keyword.declaration.parz-idl" },
+        "2": { "name": "entity.name.type.parz-idl" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.block.end.parz-idl" }
+      },
+      "patterns": [
+        { "include": "#annotation" },
+        { "include": "#field" },
+        { "include": "#type" },
+        { "include": "#punctuation" }
+      ]
+    },
+    "aliasDecl": {
+      "match": "\\b(type)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "keyword.declaration.parz-idl" },
+        "2": { "name": "entity.name.type.parz-idl" }
+      }
+    },
+    "field": {
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*:)",
+      "captures": {
+        "1": { "name": "variable.other.property.parz-idl" }
+      }
+    },
+    "member": {
+      "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+      "name": "entity.name.function.member.parz-idl"
+    },
+    "type": {
+      "patterns": [
+        { "include": "#typeWithArgs" },
+        {
+          "match": "\\b(?:void|bool|id|bytes|string|decimal|[ui](?:8|16|32|64))\\b",
+          "name": "support.type.primitive.parz-idl"
+        },
+        {
+          "match": "\\b(?:option|seq|map|table)\\b",
+          "name": "support.type.parz-idl"
+        },
+        { "include": "#number" },
+        { "include": "#operator" },
+        {
+          "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+          "name": "entity.name.type.parz-idl"
+        }
+      ]
+    },
+    "typeWithArgs": {
+      "begin": "\\b(decimal|bytes|[ui](?:8|16|32|64))\\s*(\\()",
+      "beginCaptures": {
+        "1": { "name": "support.type.primitive.parz-idl" },
+        "2": { "name": "punctuation.section.parens.begin.parz-idl" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.parens.end.parz-idl" }
+      },
+      "patterns": [
+        { "include": "#number" },
+        { "include": "#operator" },
+        {
+          "match": "\\b(?:floor|ceiling|away_from_zero|towards_zero|round_half_away_from_zero|round_half_towards_zero|round_half_ceiling|round_half_floor|round_half_to_even|round_half_to_odd|prohibited|error|truncate_high|wrap|saturate)\\b",
+          "name": "constant.language.parz-idl"
+        },
+        { "include": "#punctuation" }
+      ]
+    },
+    "number": {
+      "match": "\\b[0-9]+\\b",
+      "name": "constant.numeric.parz-idl"
+    },
+    "operator": {
+      "match": "\\.\\.|=|-",
+      "name": "keyword.operator.parz-idl"
+    },
+    "punctuation": {
+      "patterns": [
+        { "match": "[{}]", "name": "punctuation.section.block.parz-idl" },
+        { "match": "[()]", "name": "punctuation.section.parens.parz-idl" },
+        { "match": "[<>]", "name": "punctuation.definition.typeparameters.parz-idl" },
+        { "match": "[,;]", "name": "punctuation.separator.parz-idl" },
+        { "match": ":", "name": "punctuation.separator.colon.parz-idl" }
+      ]
+    }
+  }
+}
