@@ -93,13 +93,12 @@ kotlin {
             dependencies {
                 api(project(":idl:model"))
                 api(project(":idl:syntax"))
+                api(project(":idl:encoding"))
             }
         }
         commonTest {
             kotlin.srcDir(generateGolden)
-            dependencies {
-                implementation(project(":idl:encoding"))
-            }
+            dependencies { }
         }
     }
 }

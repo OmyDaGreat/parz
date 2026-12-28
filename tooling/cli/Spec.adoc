@@ -63,6 +63,12 @@ parz> type Money = decimal(9, 2)
 |`#check <file> [Root]`
 |check a value file against the session
 
+|`#ir check <file>`
+|check an IR file against the built-in IR schema (no `#load` needed), and say whether it is canonical
+
+|`#ir show <file>`
+|check an IR file, then print it as readable text: names in place of ids, each local's and var's type where it is bound, and policies in brackets; the text is for reading only and has no fixed format
+
 |`#quit`
 |exit
 |===

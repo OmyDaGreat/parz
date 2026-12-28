@@ -4,11 +4,13 @@ import xyz.malefic.parz.core.AnyDiagnostic
 import xyz.malefic.parz.core.Checked
 import xyz.malefic.parz.core.collecting
 import xyz.malefic.parz.core.renderAll
+import xyz.malefic.parz.idl.encoding.SchemaId
 import xyz.malefic.parz.idl.model.Annotation
 import xyz.malefic.parz.idl.model.AnnotationSpec
 import xyz.malefic.parz.idl.model.ArgSpec
 import xyz.malefic.parz.idl.model.Schema
 import xyz.malefic.parz.idl.model.Target
+import xyz.malefic.parz.idl.model.Type
 import xyz.malefic.parz.idl.model.coreAnnotations
 import xyz.malefic.parz.idl.syntax.Accepted
 import xyz.malefic.parz.idl.syntax.accept
@@ -20,6 +22,9 @@ companion val Annotation.LEVEL = "level"
 val levelArg = listOf(ArgSpec.Word(setOf("high", "low")))
 
 val irAnnotations = coreAnnotations + (Annotation.LEVEL to AnnotationSpec(setOf(Target.DECL, Target.MEMBER), levelArg))
+
+val irSchemaId = SchemaId("ir", 0)
+val irSchemaRoot = Type.Ref("Module")
 
 /**
  * Lexes, parses and accepts [irSchemaText] against [irAnnotations], collecting every diagnostic (warnings included).

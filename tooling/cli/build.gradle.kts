@@ -7,6 +7,7 @@ plugins {
 dependencies {
     implementation(project(":idl:syntax"))
     implementation(project(":idl:encoding"))
+    implementation(project(":ir"))
     implementation(libs.bundles.jline)
 }
 

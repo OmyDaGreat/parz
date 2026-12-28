@@ -137,7 +137,7 @@ sealed interface Type {
             val min = bounds.min
             val max = bounds.max
 
-            constructor(min: BigInteger, max: BigInteger, scale: Int) : this(Bounds(min, max), scale)
+            constructor(min: BigInteger?, max: BigInteger?, scale: Int) : this(Bounds(min, max), scale)
 
             companion object {
                 val integerShorthandMap =
