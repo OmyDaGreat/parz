@@ -15,13 +15,16 @@ A program is a `Module`: a table of storage (`vars`) and the procedures (`procs`
 |declaration |meaning
 
 |`Module`
-|`vars` is every piece of storage in the program; `procs` is every procedure, nested or not
+|`vars` declares every var in the program, whatever its lifetime; `statics` are the static vars that belong to no procedure (see <<lifetimes>>); `procs` is every procedure, nested or not
 
 |`Var`
 |storage holding one value of type `ty`, which can be read and written; `parent` and `overlays` describe layout, and get their meaning with storage layout (to be expanded upon)
 
 |`Proc`
 |a procedure taking in `params` and returning a value of type `returns`: its `statics` and its `frame` vars (see <<lifetimes>>), its `locals`, its `blocks`, and the `entry` block it starts at; `parent` is the procedure it is nested in, or `none` at the top level
+
+|`Static`
+|a static var: `var`, and the value `init` it starts with (see <<lifetimes>>)
 
 |`Param`
 |a parameter: `value(local)` binds a local to a value argument, and `place(var)` makes a var name the storage of a place argument (see <<calls>>)
@@ -43,18 +46,25 @@ A procedure's _enclosing_ procedures are its `parent`, its parent's `parent`, an
 
 [#lifetimes]
 === Storage lifetimes
-A var belongs to at most one procedure, and appears only once in that procedure's `statics`, `frame` or `place` params.
-Which of these it is in sets its lifetime:
+Every var appears exactly once in all of the module's `statics` and each procedure's `statics`, `frame` and `place` params.
+Where it appears sets its lifetime, and the procedure it belongs to (if any):
 
 [cols="1,4"]
 |===
 |var |lifetime
 
-|in `statics` |static: one copy for the whole program, shared by every call of the procedure, recursive calls included
+|in the module's `statics` |static, and belongs to no procedure: one copy for the whole program
+|in a procedure's `statics` |static: one copy for the whole program, shared by every call of the procedure, recursive calls included
 |in `frame` |per call: a fresh copy for each call of the procedure, gone when the call returns
 |a `place` param |per call: for each call, it names the storage the caller passed as the matching argument
-|in none of these |static
 |===
+
+A static var holds its `init` value before the program starts.
+`init` must fit the var's `ty` exactly, with no rounding or overflow: a `number` within the bounds and with no more fractional digits than the scale, a `string` or `bytes` within the length limits, a `bool` for `bool`, `unit` for `unit`.
+
+NOTE: Only vars whose type has a literal can be static for now; starting values for other types come with storage layout.
+
+A `frame` var has no starting value: every path through the procedure assigns it before reading it.
 
 A procedure may use a var that belongs to it or to an enclosing procedure, or that belongs to no procedure.
 A frontend can be stricter than this (COBOL makes only `GLOBAL` items visible to nested programs), but the IR doesn't need to know, as that can be dealt with at its respective level.
@@ -198,6 +208,9 @@ NOTE: Only decimal-to-decimal conversions exist so far.
 The call binds each `value` param to its argument and each `place` param to its argument's storage, creates fresh `frame` vars, and runs `target`'s entry block.
 Its result is the value `target` returns.
 If `target` fails, the program fails.
+
+A `place` param is the caller's storage, not a copy of it.
+Two `place` arguments may name the same or overlapping storage, and the callee may also reach a place argument's storage through another var; a write through any of these names is seen through all of them.
 
 == Types
 === Literals

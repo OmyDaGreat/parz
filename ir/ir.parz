@@ -18,6 +18,7 @@ variant Ty {
 
 record Module {
     vars: table<Var>,
+    statics: seq<Static>,
     procs: table<Proc>,
 }
 
@@ -28,12 +29,17 @@ record Var {
     overlays: option<id<Var>>,
 }
 
+record Static {
+    var: id<Var>,
+    init: Literal,
+}
+
 record Proc {
     name: string,
     params: seq<Param>,
     returns: Ty,
     parent: option<id<Proc>>,
-    statics: seq<id<Var>>,
+    statics: seq<Static>,
     frame: seq<id<Var>>,
     locals: table<Local>,
     blocks: table<Block>,

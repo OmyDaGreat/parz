@@ -8,12 +8,16 @@
   (((name "x") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))) (parent none) (overlays none))
    ((name "y") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))) (parent none) (overlays none))
    ((name "total") (ty (decimal (min (some -99999)) (max (some 99999)) (scale 2))) (parent none) (overlays none))))
+ (statics ())
  (procs
   (((name "abs_sum")
     (params ())
     (returns bool)
     (parent none)
-    (statics (0 1 2))
+    (statics
+     (((var 0) (init (number (text "0"))))
+      ((var 1) (init (number (text "0"))))
+      ((var 2) (init (number (text "0.00"))))))
     (frame ())
     (locals
      (((name "a") (ty (decimal (min (some -999)) (max (some 999)) (scale 0))))
