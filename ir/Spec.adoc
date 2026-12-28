@@ -66,8 +66,8 @@ NOTE: Only vars whose type has a literal can be static for now; starting values 
 
 A `frame` var has no starting value: every path through the procedure assigns it before reading it.
 
-A procedure may use a var that belongs to it or to an enclosing procedure, or that belongs to no procedure.
-A frontend can be stricter than this (COBOL makes only `GLOBAL` items visible to nested programs), but the IR doesn't need to know, as that can be dealt with at its respective level.
+A procedure may use a var that belongs to it, a static var of an enclosing procedure, or a var that belongs to no procedure. It may not use `frame` vars of another procedure.
+A frontend can be stricter than this, but the IR doesn't need to know, as that can be dealt with at its respective level.
 
 == Expressions
 The low level is an implementation of A-normal form.
